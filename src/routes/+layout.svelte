@@ -1,6 +1,7 @@
 <script>
   import '../app.css';
   import { page, navigating } from '$app/state';
+  import logo from '../../logo.jpeg';
   import {
     LayoutDashboard,
     Camera,
@@ -278,9 +279,7 @@
             </div>
           {:else}
             <div class="flex items-center gap-2.5">
-              <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-xs">
-                <Building2 class="h-4 w-4" />
-              </div>
+              <img src={logo} alt="Logo PT Trisula" class="h-10 w-10 rounded-xl border border-slate-200 bg-white object-cover shadow-xs" />
               <div>
                 <span class="text-sm font-bold text-slate-900 block leading-tight">Presensi Karyawan</span>
                 <span class="text-[10px] text-indigo-700 font-semibold tracking-wide">Portal Kehadiran</span>
@@ -322,26 +321,27 @@
 
       <!-- Bottom Bar (Mobile Karyawan - Thumb-Friendly Elevated Bar) -->
       {#if isKaryawan}
-        <nav class="fixed right-0 bottom-0 left-0 z-40 flex h-16 items-center justify-around border-t border-slate-200/80 bg-white/95 px-4 backdrop-blur-lg sm:hidden shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
-          <a
-            href="/presensi"
-            class="flex flex-col items-center gap-1 text-xs py-1 px-3 rounded-xl transition {page.url.pathname === '/presensi' ? 'font-bold text-indigo-700 bg-indigo-50' : 'text-slate-500 hover:text-slate-700'}"
-          >
-            <Camera class="h-5 w-5" />
-            <span>Presensi</span>
-          </a>
-
+        <nav aria-label="Navigasi karyawan" class="employee-bottom-nav fixed right-0 bottom-0 left-0 z-40 grid h-[76px] grid-cols-3 items-center border-t border-slate-200/80 bg-white/95 px-3 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg sm:hidden shadow-[0_-5px_22px_rgba(19,34,102,0.08)]">
           <a
             href="/riwayat"
-            class="flex flex-col items-center gap-1 text-xs py-1 px-3 rounded-xl transition {page.url.pathname === '/riwayat' ? 'font-bold text-indigo-700 bg-indigo-50' : 'text-slate-500 hover:text-slate-700'}"
+            aria-current={page.url.pathname === '/riwayat' ? 'page' : undefined}
+            class="nav-choice {page.url.pathname === '/riwayat' ? 'nav-choice-active' : ''}"
           >
             <History class="h-5 w-5" />
             <span>Riwayat</span>
           </a>
-
+          <a
+            href="/presensi"
+            aria-current={page.url.pathname === '/presensi' ? 'page' : undefined}
+            class="nav-choice {page.url.pathname === '/presensi' ? 'nav-choice-active' : ''}"
+          >
+            <Camera class="h-5 w-5" />
+            <span>Presensi</span>
+          </a>
           <a
             href="/profil"
-            class="flex flex-col items-center gap-1 text-xs py-1 px-3 rounded-xl transition {page.url.pathname === '/profil' ? 'font-bold text-indigo-700 bg-indigo-50' : 'text-slate-500 hover:text-slate-700'}"
+            aria-current={page.url.pathname === '/profil' ? 'page' : undefined}
+            class="nav-choice {page.url.pathname === '/profil' ? 'nav-choice-active' : ''}"
           >
             <UserCircle class="h-5 w-5" />
             <span>Profil</span>

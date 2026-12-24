@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
-test('app.css provides global warm palette and consistent theme tokens', async () => {
+test('app.css provides logo-matched blue and gold palette tokens', async () => {
   const css = await readFile(new URL('../src/app.css', import.meta.url), 'utf8');
-  assert.match(css, /--color-paper:\s*#f7f3ea;/);
-  assert.match(css, /--color-surface:\s*#fffcf6;/);
-  assert.match(css, /--color-brand:\s*#a94d21;/);
+  assert.match(css, /--color-paper:\s*#f7f8fc;/);
+  assert.match(css, /--color-surface:\s*#ffffff;/);
+  assert.match(css, /--color-brand:\s*#1728b8;/);
+  assert.match(css, /--color-gold:\s*#f6b900;/);
   assert.match(css, /\.app-theme/);
 });
 
@@ -48,7 +49,7 @@ test('admin dashboard uses balanced two-column content grid without nested page 
 
 test('settings form aligns three-column inputs and uses concise single-line labels', async () => {
   const settings = await readFile(new URL('../src/routes/admin/pengaturan/+page.svelte', import.meta.url), 'utf8');
-  assert.match(settings, />Toleransi \(Menit\)</);
+  assert.match(settings, />Tambahan Toleransi \(Menit\)</);
   assert.match(settings, />Radius \(Meter\)</);
   assert.match(settings, /class="flex flex-col"/);
   assert.match(settings, /mt-auto/);

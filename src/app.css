@@ -2,35 +2,36 @@
 
 @theme {
   --font-sans: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
-  --color-paper: #f7f3ea;
-  --color-surface: #fffcf6;
-  --color-ink: #28251f;
-  --color-muted: #736c61;
-  --color-rule: #e9e1d5;
-  --color-brand: #a94d21;
-  --color-brand-hover: #893c19;
-  --color-brand-soft: #faecdc;
-  --color-slate-50: #f7f3ea;
-  --color-slate-100: #f1eadf;
-  --color-slate-200: #e9e1d5;
-  --color-slate-300: #d1c5b4;
-  --color-slate-400: #8f8475;
-  --color-slate-500: #736c61;
-  --color-slate-600: #625a4f;
-  --color-slate-700: #4d463b;
-  --color-slate-800: #363128;
-  --color-slate-900: #28251f;
-  --color-slate-950: #191710;
-  --color-indigo-50: #fcf2e7;
-  --color-indigo-100: #f7e6d3;
-  --color-indigo-200: #edc9a6;
-  --color-indigo-300: #e2a77a;
-  --color-indigo-400: #d88a54;
-  --color-indigo-500: #c56b35;
-  --color-indigo-600: #a94d21;
-  --color-indigo-700: #893c19;
-  --color-indigo-800: #71341d;
-  --color-indigo-900: #582a1a;
+  --color-paper: #f7f8fc;
+  --color-surface: #ffffff;
+  --color-ink: #171a2b;
+  --color-muted: #686d80;
+  --color-rule: #e4e7f1;
+  --color-brand: #1728b8;
+  --color-brand-hover: #101d8a;
+  --color-brand-soft: #fff3c4;
+  --color-gold: #f6b900;
+  --color-slate-50: #f7f8fc;
+  --color-slate-100: #eff1f8;
+  --color-slate-200: #e4e7f1;
+  --color-slate-300: #cbd0e1;
+  --color-slate-400: #9298ae;
+  --color-slate-500: #686d80;
+  --color-slate-600: #50556a;
+  --color-slate-700: #393e52;
+  --color-slate-800: #262a3c;
+  --color-slate-900: #171a2b;
+  --color-slate-950: #0d1020;
+  --color-indigo-50: #eef0ff;
+  --color-indigo-100: #dfe3ff;
+  --color-indigo-200: #c0c8ff;
+  --color-indigo-300: #9da9ff;
+  --color-indigo-400: #7785f5;
+  --color-indigo-500: #4e60e4;
+  --color-indigo-600: #1728b8;
+  --color-indigo-700: #14239a;
+  --color-indigo-800: #111d7c;
+  --color-indigo-900: #10195f;
   --radius-xl: 9px;
   --radius-2xl: 12px;
   --radius-3xl: 14px;
@@ -122,6 +123,57 @@
 .auth-card { background: var(--color-surface); border: 1px solid var(--color-rule); box-shadow: var(--shadow-sm); border-radius: 14px; }
 .brand-mark { background: var(--color-brand); color: #fffaf1; border-radius: 10px; }
 
+/* Employee mobile navigation: the selected destination becomes the tactile center pill. */
+.employee-bottom-nav .nav-choice {
+  min-height: 48px;
+  justify-self: center;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  color: #777d91;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+.employee-bottom-nav .nav-choice-active {
+  min-width: 112px;
+  flex-direction: row;
+  gap: 8px;
+  padding-inline: 18px;
+  color: #fff;
+  background: #1728b8;
+  box-shadow: 0 7px 16px #1728b83d;
+  font-size: 12px;
+  font-weight: 700;
+}
+.employee-bottom-nav .nav-choice:active { transform: scale(.96); }
+.attendance-hero {
+  background: linear-gradient(138deg, #192bbd 0%, #101d87 100%);
+  box-shadow: 0 12px 28px #1728b82b;
+}
+.attendance-hero::after {
+  content: '';
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  right: -100px;
+  top: -125px;
+  border: 1px solid #f6b90066;
+  border-radius: 50%;
+  box-shadow: 0 0 0 22px #f6b90012, 0 0 0 48px #ffffff08;
+  pointer-events: none;
+}
+.attendance-hero > * { position: relative; z-index: 1; }
+@media (max-width: 639px) {
+  .attendance-hero { padding: 20px; }
+  .employee-bottom-nav { height: calc(72px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); }
+}
+
 /* Global Navigation Loading Indicator */
 .nav-loading-bar {
   position: fixed;
@@ -129,7 +181,7 @@
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, #d88a54, #a94d21, #d5743c, #893c19);
+  background: linear-gradient(90deg, #f6b900, #1728b8, #4e60e4, #f6b900);
   background-size: 200% 100%;
   animation: navProgress 1.4s ease-in-out infinite;
   z-index: 9999;

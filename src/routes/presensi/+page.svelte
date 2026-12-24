@@ -19,6 +19,7 @@
   } from '@lucide/svelte';
   import { getBrowserInfo, getOrCreateDeviceId } from '$lib/device.js';
   import { calculateDistance } from '$lib/geo.js';
+  import { getAttendanceWindow } from '$lib/attendance-time.js';
 
   let { data } = $props();
 
@@ -73,40 +74,31 @@
   let currentDeviceInfo = $state({ deviceName: '', browser: '', os: '' });
 
   // Validasi waktu kerja
-  function parseTimeString(timeStr) {
-    const [hours, minutes] = timeStr.split(':').map(Number);
-    return hours * 60 + minutes; // Convert to minutes since midnight
-  }
-
   function getCurrentMinutes() {
-    const now = new Date();
-    return now.getHours() * 60 + now.getMinutes();
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false
+    }).formatToParts(new Date());
+    return Number(parts.find((part) => part.type === 'hour')?.value || 0) * 60 +
+      Number(parts.find((part) => part.type === 'minute')?.value || 0);
   }
-
-  const workStartMinutes = $derived(parseTimeString(data.settings.work_start));
-  const workEndMinutes = $derived(parseTimeString(data.settings.work_end));
-  let currentMinutes = $state(getCurrentMinutes());
 
   const timeStatus = $derived.by(() => {
-    const now = currentMinutes;
-    if (now < workStartMinutes) {
-      const diff = workStartMinutes - now;
-      const hours = Math.floor(diff / 60);
-      const mins = diff % 60;
-      return {
-        allowed: false,
-        message: `Presensi belum dibuka. Dibuka pada ${data.settings.work_start} WIB (dalam ${hours}j ${mins}m)`
-      };
-    } else if (now > workEndMinutes) {
-      return {
-        allowed: false,
-        message: `Presensi sudah ditutup. Jam kerja berakhir pada ${data.settings.work_end} WIB`
-      };
+    const window = getAttendanceWindow({
+      currentMinutes,
+      workStart: data.settings.work_start,
+      workEnd: data.settings.work_end,
+      toleranceMinutes: data.settings.late_tolerance_min
+    });
+    if (window.phase === 'closed') {
+      return { allowed: false, message: `Presensi masuk sudah ditutup pada ${data.settings.work_end} WIB` };
     }
-    return {
-      allowed: true,
-      message: `Dalam jam kerja: ${data.settings.work_start} - ${data.settings.work_end} WIB`
-    };
+    if (window.phase === 'before_deadline') {
+      return { allowed: true, message: `Presensi tersedia. Batas tepat waktu ${data.settings.work_start} WIB` };
+    }
+    if (window.phase === 'tolerance') {
+      return { allowed: true, message: `Masa toleransi hingga ${data.settings.work_start} WIB + ${data.settings.late_tolerance_min} menit` };
+    }
+    return { allowed: true, message: `Terlambat ${window.lateMinutes} menit dari batas ${data.settings.work_start} WIB` };
   });
 
   function updateClock() {
@@ -475,16 +467,16 @@
   {/if}
 
   <!-- Header Widget & Live Clock -->
-  <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 p-6 text-white shadow-xl shadow-emerald-700/20 sm:p-8">
+  <div class="attendance-hero relative overflow-hidden rounded-3xl p-6 text-white shadow-xl sm:p-8">
     <div class="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-100">Presensi Hari Ini (WIB)</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-amber-200">Presensi Hari Ini (WIB)</p>
         <p class="mt-1 text-sm text-emerald-100/90 font-medium">
-          {new Intl.DateTimeFormat('id-ID', { dateStyle: 'full' }).format(new Date())}
+          {new Intl.DateTimeFormat('id-ID', { dateStyle: 'full', timeZone: 'Asia/Jakarta' }).format(new Date())}
         </p>
       </div>
       <div class="flex items-center gap-2 rounded-2xl bg-white/10 px-4 py-2 backdrop-blur-md">
-        <Clock class="h-5 w-5 text-emerald-200" />
+        <Clock class="h-5 w-5 text-amber-300" />
         <span class="font-mono text-2xl font-bold tracking-tight text-white">{currentTime || '--:--:--'}</span>
       </div>
     </div>
@@ -492,8 +484,9 @@
     <!-- Info Jam Kerja & Lokasi Penempatan -->
     <div class="mt-6 flex flex-wrap gap-4 border-t border-white/15 pt-4 text-xs text-emerald-50">
       <div>
-        <span class="opacity-75">Jam Masuk:</span>
+        <span class="opacity-75">Batas Tepat Waktu:</span>
         <strong class="ml-1 font-semibold">{data.settings.work_start} WIB</strong>
+        <span class="ml-1 text-white/70">(+{data.settings.late_tolerance_min}m toleransi)</span>
       </div>
       <div>
         <span class="opacity-75">Jam Pulang:</span>

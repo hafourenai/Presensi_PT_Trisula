@@ -114,7 +114,7 @@
       >
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div class="flex flex-col">
-            <label for="work_start" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-700 leading-snug">Jam Masuk (WIB)</label>
+            <label for="work_start" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-700 leading-snug">Batas Jam Masuk Tepat Waktu (WIB)</label>
             <input
               id="work_start"
               type="time"
@@ -138,7 +138,7 @@
           </div>
 
           <div class="flex flex-col">
-            <label for="late_tolerance_min" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-700 leading-snug">Toleransi (Menit)</label>
+            <label for="late_tolerance_min" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-700 leading-snug">Tambahan Toleransi (Menit)</label>
             <input
               id="late_tolerance_min"
               type="number"
@@ -150,6 +150,9 @@
             />
           </div>
         </div>
+        <p class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-[11px] leading-relaxed text-amber-950">
+          Jam Masuk adalah batas mulai keterlambatan, bukan waktu dibukanya presensi. Toleransi ditambahkan ke batas tersebut; contoh 08:00 + 15 menit berarti tetap tepat waktu sampai 08:15. Presensi masuk dapat dilakukan sebelum batas Jam Masuk dan ditutup setelah Jam Pulang.
+        </p>
 
         <!-- Input Cepat Link Google Maps Kantor -->
         <div class="rounded-2xl border border-emerald-200/70 bg-emerald-50/40 p-3.5 space-y-2">

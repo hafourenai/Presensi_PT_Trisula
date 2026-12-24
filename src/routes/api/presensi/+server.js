@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import { supabaseAdmin } from '$lib/server/admin.js';
 import { calculateDistance } from '$lib/geo.js';
+import { getAttendanceWindow } from '$lib/attendance-time.js';
 import { createAuditLog } from '$lib/server/audit.js';
 import { alertUnrecognizedDevice } from '$lib/server/notifications.js';
 
@@ -138,6 +139,17 @@ export async function POST({ request, locals, getClientAddress }) {
 
     // Ambil settings kantor
     const { data: settings } = await supabaseAdmin.from('settings').select('*').eq('id', 1).single();
+    const [currentHour, currentMinute] = timeFormatted.split(':').map(Number);
+    const currentTotalMin = currentHour * 60 + currentMinute;
+    const timeWindow = getAttendanceWindow({
+      currentMinutes: currentTotalMin,
+      workStart: settings?.work_start || '08:00',
+      workEnd: settings?.work_end || '16:00',
+      toleranceMinutes: settings?.late_tolerance_min || 0
+    });
+    if (type === 'in' && timeWindow.phase === 'closed') {
+      return json({ success: false, message: `Batas presensi masuk telah ditutup pada ${settings?.work_end || '16:00'} WIB.` }, { status: 400 });
+    }
 
     // Tentukan koordinat target (utamakan profil khusus karyawan, fallback ke pengaturan kantor)
     const targetLat = profile?.work_lat ?? settings?.office_lat;
@@ -180,20 +192,8 @@ export async function POST({ request, locals, getClientAddress }) {
         return json({ success: false, message: 'Anda sudah melakukan presensi masuk hari ini.' }, { status: 400 });
       }
 
-      const [currentHour, currentMinute] = timeFormatted.split(':').map(Number);
-      const currentTotalMin = currentHour * 60 + currentMinute;
-
-      const [startHour, startMinute] = (settings?.work_start || '08:00').split(':').map(Number);
-      const startTotalMin = startHour * 60 + startMinute;
-      const tolerance = settings?.late_tolerance_min || 0;
-
-      let status = 'tepat_waktu';
-      let lateMinutes = 0;
-
-      if (currentTotalMin > startTotalMin + tolerance) {
-        status = 'terlambat';
-        lateMinutes = currentTotalMin - startTotalMin;
-      }
+      const status = timeWindow.late ? 'terlambat' : 'tepat_waktu';
+      const lateMinutes = timeWindow.lateMinutes;
 
       const insertPayload = {
         user_id: user.id,

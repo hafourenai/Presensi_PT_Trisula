@@ -63,7 +63,7 @@ Jika Anda menggunakan alur Git lain, unggah isi folder proyek sebagai root repos
 
 ## Deployment VPS
 
-Deployment produksi menggunakan image Node.js 22 dan Docker Compose, dengan Caddy bawaan atau Nginx existing. Buka [portal dokumentasi](https://hafourenai.github.io/Presensi_PT_Trisula/) untuk panduan Build, Deployment, Operasional, dan Troubleshooting. Referensi lengkap versi Markdown tetap tersedia di [docs/deployment-vps.md](./docs/deployment-vps.md).
+Deployment produksi menggunakan image Node.js 22 dan Docker Compose, dengan Caddy bawaan atau Nginx existing. Untuk update standar dari VPS, jalankan `sudo bash deploy-vps.sh`. Script memverifikasi working tree, membuat backup terkompresi untuk PostgreSQL lokal yang aktif, mengambil `main` secara fast-forward-only, membangun ulang image aplikasi, menjalankan Compose, lalu memeriksa endpoint `/login`. Konfigurasi dapat diubah melalui `APP_DIR`, `APP_USER`, `BACKUP_DIR`, `COMPOSE_FILE`, dan `HEALTH_URL`. Untuk database eksternal, script melewati dump lokal; pastikan backup database eksternal tetap dijadwalkan. Panduan detail: [portal dokumentasi](https://hafourenai.github.io/Presensi_PT_Trisula/) dan [docs/deployment-vps.md](./docs/deployment-vps.md).
 
 ## Pemeriksaan Fase 0
 
