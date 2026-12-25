@@ -523,9 +523,10 @@
 
   <!-- Device Info & Anti-Joki Status Card -->
   {#if deviceSyncLoading}
-    <div class="flex items-center gap-2 rounded-2xl border border-rule/80 bg-white p-4 text-xs shadow-xs text-text-secondary animate-pulse">
-      <Smartphone class="h-4 w-4 text-text-muted" />
-      <span>Memeriksa status perangkat pada database...</span>
+    <div class="rounded-2xl border border-rule/80 bg-white p-4 shadow-xs" aria-label="Memeriksa status perangkat">
+      <div class="skeleton-shimmer h-4 w-2/3 rounded-md" aria-hidden="true"></div>
+      <div class="skeleton-shimmer mt-3 h-3 w-1/2 rounded-md" aria-hidden="true"></div>
+      <span class="sr-only">Memeriksa status perangkat pada database...</span>
     </div>
   {:else if deviceSyncData?.isTrusted}
     <!-- Perangkat Utama Terverifikasi -->
@@ -573,7 +574,11 @@
     </div>
 
     {#if locationLoading && locationData.lat === null}
-      <p class="text-[11px] text-text-secondary animate-pulse">Mengunci sinyal satelit GPS perangkat...</p>
+      <div class="space-y-2" role="status" aria-label="Mengunci sinyal GPS">
+        <div class="skeleton-shimmer h-3 w-3/4 rounded-md"></div>
+        <div class="skeleton-shimmer h-3 w-1/2 rounded-md"></div>
+        <span class="sr-only">Mengunci sinyal satelit GPS perangkat...</span>
+      </div>
     {:else if locationData.lat !== null}
       <div class="space-y-1.5 text-[11px]">
         <div class="flex items-center justify-between">

@@ -6,7 +6,6 @@
     EyeOff,
     LogIn,
     ShieldAlert,
-    Building2,
     ShieldCheck,
     Smartphone,
     AlertTriangle
@@ -58,11 +57,11 @@
   <div class="relative mx-auto w-full max-w-md">
     <!-- Brand Header -->
     <div class="text-center">
-      <div class="brand-mark mx-auto inline-flex h-14 w-14 items-center justify-center">
-        <Building2 class="h-7 w-7" />
+      <div class="brand-logo-frame mx-auto h-20 w-20 rounded-2xl p-2 shadow-sm">
+        <img src="/logo.jpeg" alt="Trisula Security Service" class="object-contain" />
       </div>
       <h1 class="mt-4 text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
-        {isAdminPortal ? 'Portal Admin' : 'Presensi Karyawan'}
+        {isAdminPortal ? 'Portal Admin' : 'Trisula Security Service'}
       </h1>
       <p class="mt-2 text-xs text-text-secondary sm:text-sm">
         {isAdminPortal ? 'Backoffice Administrator dan Admin HR' : 'Sistem Presensi GPS & Deteksi Wajah Internal Perusahaan'}
@@ -174,7 +173,7 @@
                 }
               }}
               placeholder="Masukkan NIP atau Email"
-              class="w-full rounded-xl border border-rule bg-paper/50 px-4 py-3.5 text-xs sm:text-sm text-text-primary transition placeholder:text-text-muted hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+              class="w-full rounded-xl border border-rule bg-paper/50 px-4 py-3.5 text-xs sm:text-sm text-text-primary transition placeholder:text-text-muted hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
             />
           </div>
           <p class="mt-1 text-[11px] text-text-muted">Gunakan NIP/Username yang diberikan oleh Admin HR.</p>
@@ -193,7 +192,7 @@
               required
               bind:value={passwordInput}
               placeholder="Masukkan kata sandi"
-              class="w-full rounded-xl border border-rule bg-paper/50 px-4 py-3.5 pr-12 text-xs sm:text-sm text-text-primary transition placeholder:text-text-muted hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+              class="w-full rounded-xl border border-rule bg-paper/50 px-4 py-3.5 pr-12 text-xs sm:text-sm text-text-primary transition placeholder:text-text-muted hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
             />
             <button
               type="button"

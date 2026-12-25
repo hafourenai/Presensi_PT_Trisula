@@ -76,7 +76,7 @@
         name="bulan"
         value={data.monthParam}
         onchange={(e) => e.target.form.submit()}
-        class="rounded-xl border border-rule bg-white px-3.5 py-2 text-xs font-semibold text-text-primary shadow-xs hover:border-border-strong focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+        class="rounded-xl border border-rule bg-white px-3.5 py-2 text-xs font-semibold text-text-primary shadow-xs hover:border-border-strong focus:outline-none focus:ring-4 focus:ring-brand/10"
       />
     </form>
   </div>
@@ -88,7 +88,7 @@
         <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Tepat Waktu</span>
         <CheckCircle2 class="h-4 w-4 text-emerald-600" />
       </div>
-      <p class="mt-2 text-2xl font-bold text-text-primary">{data.summary.totalHadir}</p>
+      <p class="mt-2 text-2xl font-bold tabular-nums text-text-primary">{data.summary.totalHadir}</p>
       <p class="text-[11px] text-text-muted">Hari</p>
     </div>
 
@@ -97,7 +97,7 @@
         <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Terlambat</span>
         <Clock class="h-4 w-4 text-amber-600" />
       </div>
-      <p class="mt-2 text-2xl font-bold text-text-primary">{data.summary.totalTerlambat}</p>
+      <p class="mt-2 text-2xl font-bold tabular-nums text-text-primary">{data.summary.totalTerlambat}</p>
       <p class="text-[11px] text-text-muted">Hari</p>
     </div>
 
@@ -106,7 +106,7 @@
         <span class="text-[11px] font-bold uppercase tracking-wider text-red-700">Tidak Hadir</span>
         <XCircle class="h-4 w-4 text-red-600" />
       </div>
-      <p class="mt-2 text-2xl font-bold text-text-primary">{data.summary.totalTidakHadir}</p>
+      <p class="mt-2 text-2xl font-bold tabular-nums text-text-primary">{data.summary.totalTidakHadir}</p>
       <p class="text-[11px] text-text-muted">Hari</p>
     </div>
   </div>
@@ -199,7 +199,7 @@
 
       <div class="mt-4 flex min-h-64 items-center justify-center rounded-2xl bg-surface-muted overflow-hidden">
         {#if photoLoading}
-          <div class="h-6 w-6 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent"></div>
+          <div class="skeleton-shimmer h-56 w-full rounded-xl" role="status" aria-label="Memuat foto"></div>
         {:else if selectedPhotoUrl}
           <img src={selectedPhotoUrl} alt="Foto Presensi" class="w-full object-cover" />
         {:else}

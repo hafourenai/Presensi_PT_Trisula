@@ -2,7 +2,6 @@
   import { onMount } from 'svelte';
   import { enhance } from '$app/forms';
   import {
-    ShieldCheck,
     Lock,
     Eye,
     EyeOff,
@@ -115,8 +114,8 @@
   <div class="relative mx-auto w-full max-w-lg">
     <!-- Header -->
     <div class="text-center">
-      <div class="brand-mark mx-auto inline-flex h-14 w-14 items-center justify-center">
-        <ShieldCheck class="h-7 w-7" />
+      <div class="brand-logo-frame mx-auto h-20 w-20 rounded-2xl p-2 shadow-sm">
+        <img src="/logo.jpeg" alt="Trisula Security Service" class="object-contain" />
       </div>
       <h1 class="mt-4 text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
         {pageHeading}
@@ -213,7 +212,7 @@
                   minlength="8"
                   bind:value={newPasswordInput}
                   placeholder="Minimal 8 karakter"
-                  class="w-full rounded-xl border border-rule bg-paper/50 px-4 py-3.5 pr-12 text-sm text-text-primary transition placeholder:text-text-muted hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+                  class="w-full rounded-xl border border-rule bg-paper/50 px-4 py-3.5 pr-12 text-sm text-text-primary transition placeholder:text-text-muted hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
                 />
                 <button
                   type="button"
@@ -243,7 +242,7 @@
                   minlength="8"
                   bind:value={confirmPasswordInput}
                   placeholder="Ketik ulang kata sandi baru"
-                  class="w-full rounded-xl border border-rule bg-paper/50 px-4 py-3.5 pr-12 text-sm text-text-primary transition placeholder:text-text-muted hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+                  class="w-full rounded-xl border border-rule bg-paper/50 px-4 py-3.5 pr-12 text-sm text-text-primary transition placeholder:text-text-muted hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
                 />
                 <button
                   type="button"

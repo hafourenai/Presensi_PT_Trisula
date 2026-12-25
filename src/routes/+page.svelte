@@ -6,7 +6,12 @@
 
 <div class="mx-auto flex min-h-svh max-w-5xl flex-col px-6 sm:px-10">
   <header class="flex items-center justify-between gap-4 border-b border-rule py-7">
-    <p class="text-lg font-bold tracking-tight">Presensi<span class="text-muted"> / Karyawan</span></p>
+    <div class="flex items-center gap-3">
+      <div class="brand-logo-frame h-12 w-12 rounded-xl p-1.5 shadow-sm">
+        <img src="/logo.jpeg" alt="Trisula Security Service" class="object-contain" />
+      </div>
+      <p class="text-base font-bold tracking-tight text-text-primary sm:text-lg">Trisula Security Service<span class="text-text-secondary"> / Presensi</span></p>
+    </div>
     <p class="text-sm text-muted">WIB</p>
   </header>
 
