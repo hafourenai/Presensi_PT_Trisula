@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { createLocalDbClient } from '../src/lib/server/local-db.js';
+import { getAttendanceWindow } from '../src/lib/attendance-time.js';
 import {
   clearVerifiedAuthCache,
   getAuthCookieFingerprint,
@@ -226,6 +227,71 @@ test('Standalone local_schema.sql and createLocalDbClient support all app query 
   const { data: oldAdmin } = await db.from('profiles').select('role').eq('id', ids.admin).single();
   assert.equal(newAdmin.role, 'administrator');
   assert.equal(oldAdmin.role, 'admin_hr');
+});
+
+test('attendance API checks database write results before returning success', async () => {
+  const api = await readFile(new URL('../src/routes/api/presensi/+server.js', import.meta.url), 'utf8');
+  assert.match(api, /attendanceWrite\.error \|\| !attendanceWrite\.data/);
+  assert.match(api, /Presensi masuk gagal disimpan\. Data belum tercatat/);
+  assert.match(api, /Presensi pulang gagal disimpan\. Data belum tercatat/);
+  assert.match(api, /status: 500/);
+});
+
+test('on-time and late attendance persist and appear in employee history and admin queries', async (t) => {
+  const pg = new PGlite();
+  t.after(() => pg.close());
+  await pg.exec(await readFile(new URL('../supabase/local_schema.sql', import.meta.url), 'utf8'));
+
+  const db = createLocalDbClient({ queryFn: (sql, params) => pg.query(sql, params) });
+  const onTimeUser = '10000000-0000-4000-8000-000000000011';
+  const lateUser = '10000000-0000-4000-8000-000000000012';
+  const workDate = '2026-12-25';
+  await db.from('profiles').insert([
+    { id: onTimeUser, nip: 'EMP-011', full_name: 'On Time', email: 'on-time@trisula.test', role: 'karyawan', must_change_password: false },
+    { id: lateUser, nip: 'EMP-012', full_name: 'Late Employee', email: 'late@trisula.test', role: 'karyawan', must_change_password: false }
+  ]);
+
+  const onTimeWindow = getAttendanceWindow({ currentMinutes: 8 * 60, workStart: '08:00', workEnd: '16:00', toleranceMinutes: 15 });
+  const lateWindow = getAttendanceWindow({ currentMinutes: 9 * 60 + 5, workStart: '08:00', workEnd: '16:00', toleranceMinutes: 15 });
+  assert.equal(onTimeWindow.allowed, true);
+  assert.equal(lateWindow.allowed, true);
+  assert.equal(lateWindow.late, true);
+
+  const onTimeWrite = await db.from('attendances').insert({
+    user_id: onTimeUser,
+    work_date: workDate,
+    check_in_at: `${workDate}T01:00:00.000Z`,
+    status: onTimeWindow.late ? 'terlambat' : 'tepat_waktu',
+    late_minutes: onTimeWindow.lateMinutes
+  });
+  const lateWrite = await db.from('attendances').insert({
+    user_id: lateUser,
+    work_date: workDate,
+    check_in_at: `${workDate}T02:05:00.000Z`,
+    status: lateWindow.late ? 'terlambat' : 'tepat_waktu',
+    late_minutes: lateWindow.lateMinutes
+  });
+  assert.equal(onTimeWrite.error, null);
+  assert.equal(lateWrite.error, null);
+
+  const { data: employeeHistory } = await db.from('attendances').select('*').eq('user_id', lateUser)
+    .gte('work_date', workDate).lte('work_date', workDate).order('work_date', { ascending: false });
+  assert.equal(employeeHistory.length, 1);
+  assert.equal(employeeHistory[0].status, 'terlambat');
+  assert.equal(employeeHistory[0].late_minutes, 65);
+
+  const { data: dashboardRows } = await db.from('attendances')
+    .select('*, profile:profiles(nip, full_name, role, department:departments(name))').eq('work_date', workDate);
+  assert.equal(dashboardRows.length, 2);
+  assert.equal(dashboardRows.filter((row) => row.status === 'tepat_waktu').length, 1);
+  assert.equal(dashboardRows.filter((row) => row.status === 'terlambat').length, 1);
+
+  const { data: reportRows } = await db.from('attendances')
+    .select('*, profile:profiles(nip, full_name, role, department:departments(name))')
+    .gte('work_date', workDate).lte('work_date', workDate).eq('status', 'terlambat');
+  assert.equal(reportRows.length, 1);
+  assert.equal(reportRows[0].profile.full_name, 'Late Employee');
+  assert.equal(reportRows[0].late_minutes, 65);
 });
 
 test('syncDataToLocalPg synchronizes Supabase Cloud datasets idempotently into local PostgreSQL', async (t) => {

@@ -75,10 +75,15 @@ export async function POST({ request, locals, getClientAddress }) {
     const timeFormatted = timeFormatter.format(now);
 
     // Verifikasi & Bind Device (tidak pernah auto-register perangkat utama secara diam-diam)
-    const { data: userDevices } = await supabaseAdmin
+    const { data: userDevices, error: devicesError } = await supabaseAdmin
       .from('user_devices')
       .select('*')
       .eq('user_id', user.id);
+
+    if (devicesError) {
+      console.error('Gagal memeriksa perangkat presensi:', devicesError);
+      return json({ success: false, message: 'Status perangkat tidak dapat diverifikasi. Presensi belum dicatat.' }, { status: 500 });
+    }
 
     const devices = userDevices || [];
     const primaryDevice = devices.find((d) => d.is_trusted);
@@ -98,10 +103,14 @@ export async function POST({ request, locals, getClientAddress }) {
     const matched = devices.find((d) => d.device_id === deviceId);
 
     if (matched) {
-      await supabaseAdmin
+      const { error: deviceUpdateError } = await supabaseAdmin
         .from('user_devices')
         .update({ last_used_at: now.toISOString(), ip_address: ipAddress, device_name: deviceName || matched.device_name })
         .eq('id', matched.id);
+      if (deviceUpdateError) {
+        console.error('Gagal memperbarui perangkat presensi:', deviceUpdateError);
+        return json({ success: false, message: 'Status perangkat tidak dapat disimpan. Presensi belum dicatat.' }, { status: 500 });
+      }
       isUnrecognizedDevice = !matched.is_trusted;
       if (isUnrecognizedDevice) {
         locationFlags.push('unrecognized_device');
@@ -111,7 +120,7 @@ export async function POST({ request, locals, getClientAddress }) {
       isUnrecognizedDevice = true;
       locationFlags.push('unrecognized_device');
 
-      await supabaseAdmin.from('user_devices').insert({
+      const { error: deviceInsertError } = await supabaseAdmin.from('user_devices').insert({
         user_id: user.id,
         device_id: deviceId,
         device_name: deviceName,
@@ -123,6 +132,10 @@ export async function POST({ request, locals, getClientAddress }) {
         registered_at: now.toISOString(),
         last_used_at: now.toISOString()
       });
+      if (deviceInsertError) {
+        console.error('Gagal mencatat perangkat presensi:', deviceInsertError);
+        return json({ success: false, message: 'Perangkat baru tidak dapat dicatat. Presensi belum dicatat.' }, { status: 500 });
+      }
 
       await alertUnrecognizedDevice({
         user,
@@ -138,7 +151,11 @@ export async function POST({ request, locals, getClientAddress }) {
     }
 
     // Ambil settings kantor
-    const { data: settings } = await supabaseAdmin.from('settings').select('*').eq('id', 1).single();
+    const { data: settings, error: settingsError } = await supabaseAdmin.from('settings').select('*').eq('id', 1).single();
+    if (settingsError || !settings) {
+      console.error('Gagal membaca pengaturan presensi:', settingsError || 'Pengaturan tidak ditemukan');
+      return json({ success: false, message: 'Pengaturan presensi tidak dapat dibaca. Presensi belum dicatat.' }, { status: 500 });
+    }
     const [currentHour, currentMinute] = timeFormatted.split(':').map(Number);
     const currentTotalMin = currentHour * 60 + currentMinute;
     const timeWindow = getAttendanceWindow({
@@ -180,12 +197,17 @@ export async function POST({ request, locals, getClientAddress }) {
     }
 
     // Cek rekaman presensi hari ini
-    const { data: existing } = await supabaseAdmin
+    const { data: existing, error: existingError } = await supabaseAdmin
       .from('attendances')
       .select('*')
       .eq('user_id', user.id)
       .eq('work_date', today)
       .maybeSingle();
+
+    if (existingError) {
+      console.error('Gagal membaca presensi hari ini:', existingError);
+      return json({ success: false, message: 'Data presensi hari ini tidak dapat diverifikasi. Presensi belum dicatat.' }, { status: 500 });
+    }
 
     if (type === 'in') {
       if (existing && existing.check_in_at) {
@@ -214,10 +236,16 @@ export async function POST({ request, locals, getClientAddress }) {
         updated_at: now.toISOString()
       };
 
-      if (existing) {
-        await supabaseAdmin.from('attendances').update(insertPayload).eq('id', existing.id);
-      } else {
-        await supabaseAdmin.from('attendances').insert(insertPayload);
+      const attendanceWrite = existing
+        ? await supabaseAdmin.from('attendances').update(insertPayload).eq('id', existing.id).select('id').single()
+        : await supabaseAdmin.from('attendances').insert(insertPayload).select('id').single();
+
+      if (attendanceWrite.error || !attendanceWrite.data) {
+        console.error('Presensi masuk gagal disimpan:', attendanceWrite.error || 'Baris presensi tidak dikembalikan');
+        return json(
+          { success: false, message: 'Presensi masuk gagal disimpan. Data belum tercatat; silakan coba kembali.' },
+          { status: 500 }
+        );
       }
 
       await createAuditLog({
@@ -267,7 +295,7 @@ export async function POST({ request, locals, getClientAddress }) {
       const combinedSuspicious = existing.is_suspicious_location || isSuspicious;
       const finalUnrecognized = existing.is_unrecognized_device || isUnrecognizedDevice;
 
-      await supabaseAdmin
+      const attendanceWrite = await supabaseAdmin
         .from('attendances')
         .update({
           check_out_at: now.toISOString(),
@@ -283,7 +311,17 @@ export async function POST({ request, locals, getClientAddress }) {
           location_flags: combinedFlags,
           updated_at: now.toISOString()
         })
-        .eq('id', existing.id);
+        .eq('id', existing.id)
+        .select('id')
+        .single();
+
+      if (attendanceWrite.error || !attendanceWrite.data) {
+        console.error('Presensi pulang gagal disimpan:', attendanceWrite.error || 'Baris presensi tidak dikembalikan');
+        return json(
+          { success: false, message: 'Presensi pulang gagal disimpan. Data belum tercatat; silakan coba kembali.' },
+          { status: 500 }
+        );
+      }
 
       await createAuditLog({
         actorId: user.id,

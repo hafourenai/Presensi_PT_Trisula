@@ -15,6 +15,12 @@ test('tolerance extends the on-time cutoff from Jam Masuk', () => {
   });
 });
 
+test('late check-in stays allowed and records minutes until Jam Pulang', () => {
+  assert.deepEqual(getAttendanceWindow({ currentMinutes: 9 * 60 + 5, workStart: '08:00', workEnd: '16:00', toleranceMinutes: 15 }), {
+    allowed: true, phase: 'late', late: true, lateMinutes: 65
+  });
+});
+
 test('check-in closes after Jam Pulang', () => {
   assert.equal(getAttendanceWindow({ currentMinutes: 16 * 60 + 1, workStart: '08:00', workEnd: '16:00', toleranceMinutes: 0 }).phase, 'closed');
 });

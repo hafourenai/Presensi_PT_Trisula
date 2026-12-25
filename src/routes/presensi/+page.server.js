@@ -8,7 +8,7 @@ export const load = async ({ locals }) => {
     timeZone: 'Asia/Jakarta'
   }).format(new Date());
 
-  const [{ data: attendance }, { data: settings }] = await Promise.all([
+  const [attendanceResult, settingsResult] = await Promise.all([
     supabaseAdmin
       .from('attendances')
       .select('*')
@@ -17,6 +17,14 @@ export const load = async ({ locals }) => {
       .maybeSingle(),
     supabaseAdmin.from('settings').select('*').eq('id', 1).single()
   ]);
+
+  if (attendanceResult.error || settingsResult.error) {
+    console.error('Gagal memuat data presensi hari ini:', attendanceResult.error || settingsResult.error);
+    throw new Error('Data presensi hari ini tidak dapat dimuat. Silakan muat ulang halaman.');
+  }
+
+  const attendance = attendanceResult.data;
+  const settings = settingsResult.data;
 
   // Tentukan lokasi target (prioritas profil khusus, fallback settings kantor)
   const office_lat = profile?.work_lat ?? (settings?.office_lat || -6.200000);

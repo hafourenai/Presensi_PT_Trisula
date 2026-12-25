@@ -35,12 +35,20 @@ export const load = async ({ url }) => {
     query = query.eq('status', status);
   }
 
-  const [{ data: departments }, { data: employees }, { data: settings }, { data: list }] = await Promise.all([
+  const results = await Promise.all([
     supabaseAdmin.from('departments').select('*').order('name'),
     supabaseAdmin.from('profiles').select('id, nip, full_name, role, department_id').order('full_name'),
     supabaseAdmin.from('settings').select('office_radius_m').eq('id', 1).single(),
     query
   ]);
+
+  const failedResult = results.find((result) => result.error);
+  if (failedResult) {
+    console.error('Gagal memuat data laporan presensi:', failedResult.error);
+    throw new Error('Data laporan presensi tidak dapat dimuat. Silakan muat ulang halaman.');
+  }
+
+  const [{ data: departments }, { data: employees }, { data: settings }, { data: list }] = results;
   const radiusM = settings?.office_radius_m || 100;
   let attendances = list || [];
 

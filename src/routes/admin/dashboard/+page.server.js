@@ -4,13 +4,7 @@ export const load = async () => {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
 
   const monthStart = `${today.slice(0, 7)}-01`;
-  const [
-    { count: totalActiveEmployees },
-    { data: todayAttendances },
-    { data: settings },
-    { data: latestNotifications },
-    { data: monthlyLate }
-  ] = await Promise.all([
+  const results = await Promise.all([
     supabaseAdmin
       .from('profiles')
       .select('*', { count: 'exact', head: true })
@@ -34,6 +28,20 @@ export const load = async () => {
       .lte('work_date', today)
       .eq('status', 'terlambat')
   ]);
+
+  const failedResult = results.find((result) => result.error);
+  if (failedResult) {
+    console.error('Gagal memuat data dashboard presensi:', failedResult.error);
+    throw new Error('Data dashboard presensi tidak dapat dimuat. Silakan muat ulang halaman.');
+  }
+
+  const [
+    { count: totalActiveEmployees },
+    { data: todayAttendances },
+    { data: settings },
+    { data: latestNotifications },
+    { data: monthlyLate }
+  ] = results;
 
   const list = todayAttendances || [];
 

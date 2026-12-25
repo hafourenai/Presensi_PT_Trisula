@@ -8,13 +8,18 @@ export const load = async ({ locals, url }) => {
   const endDate = `${monthParam}-31`;
 
   // Ambil data presensi user pada bulan terpilih
-  const { data: list } = await supabaseAdmin
+  const { data: list, error } = await supabaseAdmin
     .from('attendances')
     .select('*')
     .eq('user_id', user.id)
     .gte('work_date', startDate)
     .lte('work_date', endDate)
     .order('work_date', { ascending: false });
+
+  if (error) {
+    console.error('Gagal memuat riwayat presensi:', error);
+    throw new Error('Riwayat presensi tidak dapat dimuat. Silakan muat ulang halaman.');
+  }
 
   const records = list || [];
 
