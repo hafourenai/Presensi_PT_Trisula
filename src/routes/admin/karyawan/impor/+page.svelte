@@ -26,18 +26,18 @@ KRY003,Siti Rahma,siti@perusahaan.com,Password123,Keuangan,Staff Akuntansi`);
 <div class="mx-auto max-w-3xl space-y-6">
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div class="flex items-center gap-3">
-      <a href="/admin/karyawan" class="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 shrink-0">
+      <a href="/admin/karyawan" class="rounded-xl border border-rule bg-white p-2 text-text-secondary hover:bg-paper shrink-0">
         <ArrowLeft class="h-4 w-4" />
       </a>
       <div>
-        <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Impor Massal Karyawan</h1>
-        <p class="mt-0.5 text-xs text-slate-500">Impor hingga ratusan data karyawan sekaligus melalui format CSV</p>
+        <h1 class="text-xl font-bold tracking-tight text-text-primary sm:text-2xl">Impor Massal Karyawan</h1>
+        <p class="mt-0.5 text-xs text-text-secondary">Impor hingga ratusan data karyawan sekaligus melalui format CSV</p>
       </div>
     </div>
 
     <button
       onclick={downloadTemplate}
-      class="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 shrink-0"
+      class="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl border border-rule bg-white px-3.5 py-2 text-xs font-semibold text-text-primary shadow-xs hover:bg-paper shrink-0"
     >
       <Download class="h-4 w-4" />
       <span>Unduh Template CSV</span>
@@ -45,8 +45,8 @@ KRY003,Siti Rahma,siti@perusahaan.com,Password123,Keuangan,Staff Akuntansi`);
   </div>
 
   {#if form?.importResult}
-    <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
-      <h3 class="text-sm font-bold text-slate-900">Hasil Impor Data</h3>
+    <div class="rounded-3xl border border-rule/80 bg-white p-6 shadow-xs">
+      <h3 class="text-sm font-bold text-text-primary">Hasil Impor Data</h3>
       <div class="mt-4 grid grid-cols-2 gap-4 text-center">
         <div class="rounded-2xl bg-emerald-50 p-4 border border-emerald-100">
           <p class="text-xs font-bold text-emerald-700">Berhasil Dibuat</p>
@@ -59,9 +59,9 @@ KRY003,Siti Rahma,siti@perusahaan.com,Password123,Keuangan,Staff Akuntansi`);
       </div>
 
       {#if form.importResult.errors.length > 0}
-        <div class="mt-4 rounded-2xl bg-slate-50 p-4 text-xs text-slate-700">
+        <div class="mt-4 rounded-2xl bg-paper p-4 text-xs text-text-primary">
           <p class="font-bold text-red-600">Catatan Error:</p>
-          <ul class="mt-2 list-disc pl-4 space-y-1 text-slate-600 font-mono text-[11px] break-all">
+          <ul class="mt-2 list-disc pl-4 space-y-1 text-text-secondary font-mono text-[11px] break-all">
             {#each form.importResult.errors as err}
               <li>{err}</li>
             {/each}
@@ -71,9 +71,9 @@ KRY003,Siti Rahma,siti@perusahaan.com,Password123,Keuangan,Staff Akuntansi`);
     </div>
   {/if}
 
-  <div class="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-8">
-    <h3 class="text-sm font-bold text-slate-900">Format dan Teks CSV</h3>
-    <p class="mt-1 text-xs text-slate-500">
+  <div class="rounded-3xl border border-rule/80 bg-white p-4 shadow-xs sm:p-8">
+    <h3 class="text-sm font-bold text-text-primary">Format dan Teks CSV</h3>
+    <p class="mt-1 text-xs text-text-secondary">
       Pastikan baris pertama adalah nama kolom: <code class="break-all font-mono">NIP,Nama,Email,Password,Departemen,Jabatan</code>
     </p>
 
@@ -93,7 +93,7 @@ KRY003,Siti Rahma,siti@perusahaan.com,Password123,Keuangan,Staff Akuntansi`);
         bind:value={csvText}
         rows="10"
         required
-        class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 p-4 font-mono text-xs text-slate-900 hover:border-slate-300 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+        class="w-full rounded-2xl border border-rule bg-paper/50 p-4 font-mono text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
         placeholder="Paste data CSV di sini..."
       ></textarea>
 

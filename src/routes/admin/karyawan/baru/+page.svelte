@@ -60,20 +60,20 @@
 
 <div class="mx-auto max-w-2xl space-y-6">
   <div class="flex items-center gap-3">
-    <a href="/admin/karyawan" class="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50">
+    <a href="/admin/karyawan" class="rounded-xl border border-rule bg-white p-2 text-text-secondary hover:bg-paper">
       <ArrowLeft class="h-4 w-4" />
     </a>
     <div>
-      <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Tambah Karyawan Baru</h1>
-      <p class="mt-0.5 text-xs text-slate-500">Buat kredensial akun dan biodata kepegawaian baru</p>
+      <h1 class="text-xl font-bold tracking-tight text-text-primary sm:text-2xl">Tambah Karyawan Baru</h1>
+      <p class="mt-0.5 text-xs text-text-secondary">Buat kredensial akun dan biodata kepegawaian baru</p>
     </div>
   </div>
 
-  <div class="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-8">
+  <div class="rounded-3xl border border-rule/80 bg-white p-4 shadow-xs sm:p-8">
     {#if form?.created}
       <div class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900">
         <p class="font-bold">Akun berhasil dibuat. Salin kredensial ini sekarang untuk karyawan.</p>
-        <p class="mt-2">NIP: <strong>{form.created.nip}</strong></p>
+        <p class="mt-2">NIP: <strong data-nip>{form.created.nip}</strong></p>
         <p>Kata sandi awal: <strong class="font-mono">{form.created.password}</strong></p>
         <a class="mt-2 inline-block font-semibold underline" href={`/admin/karyawan/${form.created.id}`}>Lihat detail karyawan</a>
       </div>
@@ -98,21 +98,22 @@
     >
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label for="nip" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+          <label for="nip" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">
             NIP / Username Presensi *
           </label>
           <input
             id="nip"
+            data-nip
             name="nip"
             type="text"
             required
             placeholder="Contoh: KRY001"
-            class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-xs text-slate-900 hover:border-slate-300 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
           />
         </div>
 
         <div>
-          <label for="full_name" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+          <label for="full_name" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">
             Nama Lengkap *
           </label>
           <input
@@ -121,14 +122,14 @@
             type="text"
             required
             placeholder="Nama lengkap karyawan"
-            class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-xs text-slate-900 hover:border-slate-300 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
           />
         </div>
       </div>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+          <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">
             Alamat Email *
           </label>
           <input
@@ -137,18 +138,18 @@
             type="email"
             required
             placeholder="email@perusahaan.com"
-            class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-xs text-slate-900 hover:border-slate-300 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
           />
         </div>
 
         <div>
-          <label for="role" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+          <label for="role" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">
             Role Akun *
           </label>
           <select
             id="role"
             name="role"
-            class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-3 text-xs text-slate-700 hover:border-slate-300 focus:border-emerald-500 focus:bg-white focus:outline-none"
+            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-3 py-3 text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none"
           >
             <option value="karyawan">Karyawan (Presensi)</option>
             <option value="admin_hr">Admin HR</option>
@@ -158,13 +159,13 @@
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label for="department_id" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+          <label for="department_id" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">
             Departemen
           </label>
           <select
             id="department_id"
             name="department_id"
-            class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-3 text-xs text-slate-700 hover:border-slate-300 focus:border-emerald-500 focus:bg-white focus:outline-none"
+            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-3 py-3 text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none"
           >
             <option value="">Pilih Departemen</option>
             {#each data.departments as dept}
@@ -174,7 +175,7 @@
         </div>
 
         <div>
-          <label for="position" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+          <label for="position" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">
             Jabatan / Posisi
           </label>
           <input
@@ -182,20 +183,20 @@
             name="position"
             type="text"
             placeholder="Contoh: Staff Operasional"
-            class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-xs text-slate-900 hover:border-slate-300 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
           />
         </div>
       </div>
 
       <!-- Lokasi Kerja Khusus (Opsional) -->
-      <div class="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4 space-y-3">
+      <div class="rounded-2xl border border-rule/80 bg-paper/50 p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+            <h4 class="text-xs font-bold text-text-primary flex items-center gap-1.5">
               <MapPin class="h-4 w-4 text-emerald-600" />
               <span>Lokasi Penempatan Kerja Khusus (Opsional)</span>
             </h4>
-            <p class="text-[11px] text-slate-500">
+            <p class="text-[11px] text-text-secondary">
               Kosongkan jika karyawan mengikuti lokasi dan radius kantor pusat default.
             </p>
           </div>
@@ -213,13 +214,13 @@
               type="text"
               bind:value={mapsUrlInput}
               placeholder="Contoh: https://maps.app.goo.gl/3YJ3u9xY9ofUjGKU6"
-              class="flex-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
+              class="flex-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-emerald-500 focus:outline-none"
             />
             <button
               type="button"
               onclick={resolveMapsLink}
               disabled={resolvingMaps || !mapsUrlInput.trim()}
-              class="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-40 whitespace-nowrap transition"
+              class="rounded-xl bg-brand px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-40 whitespace-nowrap transition"
             >
               {resolvingMaps ? 'Mengambil...' : 'Ambil Koordinat'}
             </button>
@@ -232,7 +233,7 @@
         </div>
 
         <div>
-          <label for="work_location_name" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-700">
+          <label for="work_location_name" class="block text-[11px] font-semibold uppercase tracking-wider text-text-primary">
             Nama Lokasi / Cabang
           </label>
           <input
@@ -240,13 +241,13 @@
             name="work_location_name"
             type="text"
             placeholder="Contoh: Kantor Cabang Surabaya / Proyek A / WFH"
-            class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 hover:border-slate-300 focus:border-emerald-500 focus:outline-none"
+            class="mt-1 w-full rounded-xl border border-rule bg-white px-3 py-2.5 text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:outline-none"
           />
         </div>
 
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div>
-            <label for="work_lat" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-700">
+            <label for="work_lat" class="block text-[11px] font-semibold uppercase tracking-wider text-text-primary">
               Latitude
             </label>
             <input
@@ -256,12 +257,12 @@
               step="any"
               bind:value={workLatInput}
               placeholder="-7.257472"
-              class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 hover:border-slate-300 focus:border-emerald-500 focus:outline-none"
+              class="mt-1 w-full rounded-xl border border-rule bg-white px-3 py-2.5 text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label for="work_lng" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-700">
+            <label for="work_lng" class="block text-[11px] font-semibold uppercase tracking-wider text-text-primary">
               Longitude
             </label>
             <input
@@ -271,12 +272,12 @@
               step="any"
               bind:value={workLngInput}
               placeholder="112.752090"
-              class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 hover:border-slate-300 focus:border-emerald-500 focus:outline-none"
+              class="mt-1 w-full rounded-xl border border-rule bg-white px-3 py-2.5 text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label for="work_radius_m" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-700">
+            <label for="work_radius_m" class="block text-[11px] font-semibold uppercase tracking-wider text-text-primary">
               Radius (Meter)
             </label>
             <input
@@ -286,7 +287,7 @@
               min="10"
               max="50000"
               placeholder="Contoh: 100"
-              class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 hover:border-slate-300 focus:border-emerald-500 focus:outline-none"
+              class="mt-1 w-full rounded-xl border border-rule bg-white px-3 py-2.5 text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:outline-none"
             />
           </div>
         </div>
@@ -294,7 +295,7 @@
 
       <div>
         <div class="flex items-center justify-between">
-          <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+          <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">
             Kata Sandi Awal *
           </label>
           <button
@@ -314,10 +315,10 @@
             minlength="8"
             value={generatedPassword}
             placeholder="Minimal 8 karakter"
-            class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-xs text-slate-900 font-mono hover:border-slate-300 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+            class="w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary font-mono hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
           />
         </div>
-        <p class="mt-1 text-[11px] text-slate-400">
+        <p class="mt-1 text-[11px] text-text-muted">
           Karyawan akan menggunakan NIP/Email dan kata sandi ini untuk login pertama kali, lalu otomatis diwajibkan menggantinya.
         </p>
       </div>

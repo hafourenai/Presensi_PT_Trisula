@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
-test('app.css provides logo-matched blue and gold palette tokens', async () => {
+test('app.css defines the shared Warm Terracotta & Cream design tokens', async () => {
   const css = await readFile(new URL('../src/app.css', import.meta.url), 'utf8');
-  assert.match(css, /--color-paper:\s*#f7f8fc;/);
-  assert.match(css, /--color-surface:\s*#ffffff;/);
-  assert.match(css, /--color-brand:\s*#1728b8;/);
-  assert.match(css, /--color-gold:\s*#f6b900;/);
+  assert.match(css, /--canvas:\s*#FAF6F0;/);
+  assert.match(css, /--surface-muted:\s*#F5EDE2;/);
+  assert.match(css, /--brand-primary:\s*#9E3E1A;/);
+  assert.match(css, /--text-primary:\s*#2A1F1A;/);
+  assert.match(css, /--status-ontime:\s*#1F7A5C;/);
   assert.match(css, /\.app-theme/);
 });
 
@@ -29,6 +30,24 @@ test('shared layout applies unified header and mobile navigation highlights', as
   const layout = await readFile(new URL('../src/routes/+layout.svelte', import.meta.url), 'utf8');
   assert.doesNotMatch(layout, /border-emerald-100/);
   assert.doesNotMatch(layout, /bg-emerald-50\/80/);
+});
+
+test('dashboard uses compact warm table headers, 8/4 grid and semantic audit badges', async () => {
+  const dashboard = await readFile(new URL('../src/routes/admin/dashboard/+page.svelte', import.meta.url), 'utf8');
+  assert.match(dashboard, /grid-template-columns: repeat\(12, minmax\(0, 1fr\)\)/);
+  assert.match(dashboard, /grid-column: span 8/);
+  assert.match(dashboard, /height: 42px/);
+  assert.match(dashboard, /max-height: 420px/);
+  assert.match(dashboard, /cleanNotificationTitle/);
+  assert.doesNotMatch(dashboard, /text-blue-|text-indigo-|text-sky-|text-slate-|text-gray-/);
+});
+
+test('mobile navigation has a sliding active bubble across Riwayat, Presensi and Profil', async () => {
+  const layout = await readFile(new URL('../src/routes/+layout.svelte', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../src/app.css', import.meta.url), 'utf8');
+  assert.match(layout, /class="nav-bubble"/);
+  assert.match(css, /transform: translateX\(calc\(var\(--active-index\) \* 100%\)\)/);
+  assert.match(layout, /href="\/riwayat"[\s\S]*href="\/presensi"[\s\S]*href="\/profil"/);
 });
 
 test('interactive cursor pointer and navigation loading indicator are configured', async () => {

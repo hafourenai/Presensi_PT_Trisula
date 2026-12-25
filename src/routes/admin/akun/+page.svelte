@@ -15,8 +15,8 @@
 
 <div class="space-y-6">
   <div>
-    <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Monitoring Semua Akun</h1>
-    <p class="mt-1 text-xs text-slate-500">
+    <h1 class="text-xl font-bold tracking-tight text-text-primary sm:text-2xl">Monitoring Semua Akun</h1>
+    <p class="mt-1 text-xs text-text-secondary">
       Kontrol otoritas, manajemen role (Administrator, Pemilik, Admin HR, Karyawan), lokasi penempatan, dan penghapusan akun dari database
     </p>
   </div>
@@ -45,10 +45,10 @@
     </div>
   {/if}
 
-  <div class="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-6">
+  <div class="rounded-3xl border border-rule/80 bg-white p-4 shadow-xs sm:p-6">
     <div class="overflow-x-auto">
       <table class="w-full text-left text-xs">
-        <thead class="border-b border-slate-100 text-slate-400">
+        <thead class="border-b border-surface-muted text-text-muted">
           <tr>
             <th class="pb-3 font-semibold uppercase tracking-wider">Identitas Pengguna</th>
             <th class="pb-3 font-semibold uppercase tracking-wider">Lokasi Kerja</th>
@@ -59,14 +59,14 @@
             <th class="pb-3 text-right font-semibold uppercase tracking-wider">Manajemen Akun</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100 text-slate-700">
+        <tbody class="divide-y divide-surface-muted text-text-primary">
           {#each data.accounts as acc}
             {@const userDevs = (data.devices || []).filter((d) => d.user_id === acc.id)}
             {@const hasUntrusted = userDevs.some((d) => !d.is_trusted)}
-            <tr class="hover:bg-slate-50/50">
+            <tr class="hover:bg-paper/50">
               <td class="py-3.5 max-w-[200px] sm:max-w-[280px]">
-                <p class="font-bold text-slate-900 truncate">{acc.full_name}</p>
-                <p class="text-[11px] text-slate-400 truncate">{acc.nip} · {acc.email}</p>
+                <p class="font-bold text-text-primary truncate">{acc.full_name}</p>
+                <p class="text-[11px] text-text-muted truncate">{acc.nip} · {acc.email}</p>
               </td>
               <td class="py-3.5 max-w-[140px] truncate">
                 {#if acc.work_lat && acc.work_lng}
@@ -75,12 +75,12 @@
                     <span>{acc.work_location_name || 'Khusus'}</span>
                   </span>
                 {:else}
-                  <span class="text-slate-400 text-[11px]">Kantor Pusat</span>
+                  <span class="text-text-muted text-[11px]">Kantor Pusat</span>
                 {/if}
               </td>
               <td class="py-3.5 whitespace-nowrap">
                 {#if userDevs.length === 0}
-                  <span class="text-slate-400 text-[11px]">Belum Ada</span>
+                  <span class="text-text-muted text-[11px]">Belum Ada</span>
                 {:else}
                   <div class="flex items-center gap-1.5">
                     {#if hasUntrusted}
@@ -103,7 +103,7 @@
                             e.preventDefault();
                           }
                         }}
-                        class="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition"
+                        class="rounded border border-rule bg-white px-1.5 py-0.5 text-[10px] font-semibold text-text-secondary hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition"
                         title="Reset perangkat terdaftar"
                       >
                         Reset
@@ -113,7 +113,7 @@
                 {/if}
               </td>
               <td class="py-3.5 whitespace-nowrap">
-                <p class="text-[11px] text-slate-600">
+                <p class="text-[11px] text-text-secondary">
                   {acc.last_login_at ? new Date(acc.last_login_at).toLocaleString('id-ID') : 'Belum pernah'}
                 </p>
                 {#if acc.must_change_password}
@@ -121,7 +121,7 @@
                 {/if}
               </td>
               <td class="py-3.5 whitespace-nowrap">
-                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-700 capitalize">
+                <span class="rounded-full bg-surface-muted px-2.5 py-0.5 text-[10px] font-bold text-text-primary capitalize">
                   {acc.role}
                 </span>
               </td>
@@ -141,20 +141,20 @@
               <td class="py-3.5 text-right whitespace-nowrap">
                 <div class="inline-flex items-center gap-2">
                   {#if acc.role === 'administrator'}
-                    <span class="text-[11px] font-medium text-slate-500">Dikelola melalui CLI rotasi</span>
+                    <span class="text-[11px] font-medium text-text-secondary">Dikelola melalui CLI rotasi</span>
                   {:else}
                     <form method="POST" action="?/updateRole" use:enhance class="inline-flex items-center gap-1.5">
                       <input type="hidden" name="targetId" value={acc.id} />
                       <select
                         name="newRole"
-                        class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-700"
+                        class="rounded-lg border border-rule bg-white px-2 py-1 text-[11px] text-text-primary"
                       >
                         <option value="karyawan" selected={acc.role === 'karyawan'}>Karyawan</option>
                         <option value="admin_hr" selected={acc.role === 'admin_hr'}>Admin HR</option>
                       </select>
                       <button
                         type="submit"
-                        class="rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-slate-800"
+                        class="rounded-lg bg-brand px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-brand-hover"
                       >
                         Simpan
                       </button>
@@ -183,15 +183,15 @@
 
   <!-- Modal Konfirmasi Hapus Akun -->
   {#if targetDeleteAccount}
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs">
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/40 p-4 backdrop-blur-xs">
       <div class="w-full max-w-md rounded-3xl border border-red-200 bg-white p-6 shadow-2xl space-y-4">
         <div class="flex items-center gap-2 text-red-600 font-bold text-sm">
           <Trash2 class="h-5 w-5 shrink-0" />
           <span>Hapus Akun dari Database</span>
         </div>
 
-        <p class="text-xs text-slate-600 leading-relaxed">
-          Anda akan menghapus akun <strong class="text-slate-900">{targetDeleteAccount.full_name}</strong> (<span class="font-mono">{targetDeleteAccount.nip}</span>) beserta seluruh riwayat presensi & file terkait. Tindakan ini <strong>tidak dapat dibatalkan</strong>.
+        <p class="text-xs text-text-secondary leading-relaxed">
+          Anda akan menghapus akun <strong class="text-text-primary">{targetDeleteAccount.full_name}</strong> (<span class="font-mono">{targetDeleteAccount.nip}</span>) beserta seluruh riwayat presensi & file terkait. Tindakan ini <strong>tidak dapat dibatalkan</strong>.
         </p>
 
         <div class="space-y-2 rounded-2xl bg-red-50 p-3.5 text-xs text-red-900">
@@ -200,7 +200,7 @@
             type="text"
             bind:value={deleteNipInput}
             placeholder="Ketik NIP di sini..."
-            class="w-full rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-mono text-slate-900 focus:border-red-500 focus:outline-none"
+            class="w-full rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-mono text-text-primary focus:border-red-500 focus:outline-none"
           />
         </div>
 
@@ -211,7 +211,7 @@
               targetDeleteAccount = null;
               deleteNipInput = '';
             }}
-            class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+            class="rounded-xl border border-rule px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-paper"
           >
             Batal
           </button>

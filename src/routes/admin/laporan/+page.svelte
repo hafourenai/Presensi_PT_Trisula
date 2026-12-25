@@ -443,8 +443,8 @@
   <!-- Header -->
   <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
     <div>
-      <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Laporan & Rekap Presensi</h1>
-      <p class="mt-1 text-xs text-slate-500">
+      <h1 class="text-xl font-bold tracking-tight text-text-primary sm:text-2xl">Laporan & Rekap Presensi</h1>
+      <p class="mt-1 text-xs text-text-secondary">
         Rekapitulasi kehadiran {data.recap.length} karyawan dan riwayat {data.attendances.length} presensi
       </p>
     </div>
@@ -453,7 +453,7 @@
     <div class="flex flex-wrap items-center gap-2">
       <button
         onclick={exportExcel}
-        class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50"
+        class="inline-flex items-center gap-1.5 rounded-xl border border-rule bg-white px-3.5 py-2 text-xs font-semibold text-text-primary shadow-xs hover:bg-paper"
       >
         <FileSpreadsheet class="h-4 w-4 text-emerald-600" />
         <span>Ekspor Excel (.xlsx)</span>
@@ -461,7 +461,7 @@
 
       <button
         onclick={exportPDF}
-        class="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-slate-800"
+        class="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-hover"
       >
         <FileText class="h-4 w-4" />
         <span>Ekspor PDF</span>
@@ -470,37 +470,37 @@
   </div>
 
   <!-- Filter Card -->
-  <div class="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs">
+  <div class="rounded-3xl border border-rule/80 bg-white p-4 shadow-xs">
     <form method="GET" class="space-y-3 text-xs">
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <label for="startDate" class="block font-semibold uppercase tracking-wider text-slate-500 mb-1">Dari Tanggal</label>
+          <label for="startDate" class="block font-semibold uppercase tracking-wider text-text-secondary mb-1">Dari Tanggal</label>
           <input
             id="startDate"
             type="date"
             name="startDate"
             value={data.filters.startDate}
-            class="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-xs text-slate-900 focus:outline-none"
+            class="w-full rounded-xl border border-rule bg-paper/50 p-2.5 text-xs text-text-primary focus:outline-none"
           />
         </div>
 
         <div>
-          <label for="endDate" class="block font-semibold uppercase tracking-wider text-slate-500 mb-1">Sampai Tanggal</label>
+          <label for="endDate" class="block font-semibold uppercase tracking-wider text-text-secondary mb-1">Sampai Tanggal</label>
           <input
             id="endDate"
             type="date"
             name="endDate"
             value={data.filters.endDate}
-            class="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-xs text-slate-900 focus:outline-none"
+            class="w-full rounded-xl border border-rule bg-paper/50 p-2.5 text-xs text-text-primary focus:outline-none"
           />
         </div>
 
         <div>
-          <label for="dept" class="block font-semibold uppercase tracking-wider text-slate-500 mb-1">Departemen</label>
+          <label for="dept" class="block font-semibold uppercase tracking-wider text-text-secondary mb-1">Departemen</label>
           <select
             id="dept"
             name="dept"
-            class="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-xs text-slate-700 focus:outline-none"
+            class="w-full rounded-xl border border-rule bg-paper/50 p-2.5 text-xs text-text-primary focus:outline-none"
           >
             <option value="">Semua Departemen</option>
             {#each data.departments as d}
@@ -510,11 +510,11 @@
         </div>
 
         <div>
-          <label for="employeeId" class="block font-semibold uppercase tracking-wider text-slate-500 mb-1">Karyawan</label>
+          <label for="employeeId" class="block font-semibold uppercase tracking-wider text-text-secondary mb-1">Karyawan</label>
           <select
             id="employeeId"
             name="employeeId"
-            class="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-xs text-slate-700 focus:outline-none"
+            class="w-full rounded-xl border border-rule bg-paper/50 p-2.5 text-xs text-text-primary focus:outline-none"
           >
             <option value="">Semua Karyawan</option>
             {#each data.employees as emp}
@@ -526,14 +526,14 @@
         </div>
       </div>
 
-      <div class="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between border-t border-slate-100">
+      <div class="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between border-t border-surface-muted">
         <div class="flex flex-wrap items-center gap-4">
           <div class="w-full sm:w-48">
             <label for="status" class="sr-only">Status Kehadiran</label>
             <select
               id="status"
               name="status"
-              class="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-xs text-slate-700 focus:outline-none"
+              class="w-full rounded-xl border border-rule bg-paper/50 p-2.5 text-xs text-text-primary focus:outline-none"
             >
               <option value="">Semua Status</option>
               <option value="tepat_waktu" selected={data.filters.status === 'tepat_waktu'}>Tepat Waktu</option>
@@ -548,9 +548,9 @@
               name="outsideOnly"
               value="true"
               checked={data.filters.outsideOnly}
-              class="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+              class="h-4 w-4 rounded border-border-strong text-emerald-600 focus:ring-emerald-500"
             />
-            <span class="text-xs font-medium text-slate-700">Hanya yang di luar radius ({data.radiusM}m)</span>
+            <span class="text-xs font-medium text-text-primary">Hanya yang di luar radius ({data.radiusM}m)</span>
           </label>
         </div>
 
@@ -558,7 +558,7 @@
           {#if data.filters.deptId || data.filters.employeeId || data.filters.status || data.filters.outsideOnly}
             <a
               href="/admin/laporan"
-              class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              class="inline-flex items-center gap-1 rounded-xl border border-rule bg-white px-3 py-2.5 text-xs font-semibold text-text-secondary hover:bg-paper"
               title="Reset Filter"
             >
               <RotateCcw class="h-3.5 w-3.5" />
@@ -567,7 +567,7 @@
           {/if}
           <button
             type="submit"
-            class="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700 shadow-xs transition"
+            class="rounded-xl bg-brand px-5 py-2.5 text-xs font-semibold text-white hover:bg-brand-hover shadow-xs transition"
           >
             Terapkan Filter
           </button>
@@ -577,13 +577,13 @@
   </div>
 
   <!-- Tab Toggle (Rekap vs Detail) -->
-  <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+  <div class="flex items-center justify-between border-b border-rule pb-2">
     <div class="flex flex-wrap gap-2">
       <button
         onclick={() => (activeTab = 'detail')}
         class="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors {activeTab === 'detail'
-          ? 'bg-slate-900 text-white'
-          : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'}"
+          ? 'bg-brand text-white'
+          : 'bg-white text-text-secondary hover:bg-surface-muted border border-rule'}"
       >
         <Calendar class="h-4 w-4" />
         <span class="hidden sm:inline">Riwayat Presensi ({data.attendances.length})</span>
@@ -593,8 +593,8 @@
       <button
         onclick={() => (activeTab = 'rekap')}
         class="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors {activeTab === 'rekap'
-          ? 'bg-slate-900 text-white'
-          : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'}"
+          ? 'bg-brand text-white'
+          : 'bg-white text-text-secondary hover:bg-surface-muted border border-rule'}"
       >
         <Users class="h-4 w-4" />
         <span class="hidden sm:inline">Rekapitulasi Karyawan ({data.recap.length})</span>
@@ -605,20 +605,20 @@
 
   {#if activeTab === 'rekap'}
     <!-- Rekapitulasi Per Karyawan Card (FR-L4) -->
-    <div class="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-6">
+    <div class="rounded-3xl border border-rule/80 bg-white p-4 shadow-xs sm:p-6">
       <div class="mb-4">
-        <h3 class="text-sm font-bold text-slate-900">Rekapitulasi Kehadiran Per Karyawan</h3>
-        <p class="text-xs text-slate-500">Agregasi presensi pada rentang tanggal {data.filters.startDate} s/d {data.filters.endDate}</p>
+        <h3 class="text-sm font-bold text-text-primary">Rekapitulasi Kehadiran Per Karyawan</h3>
+        <p class="text-xs text-text-secondary">Agregasi presensi pada rentang tanggal {data.filters.startDate} s/d {data.filters.endDate}</p>
       </div>
 
       {#if data.recap.length === 0}
-        <div class="py-12 text-center text-xs text-slate-400">
+        <div class="py-12 text-center text-xs text-text-muted">
           Tidak ada data rekapitulasi untuk filter yang dipilih.
         </div>
       {:else}
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
-            <thead class="border-b border-slate-100 text-slate-400">
+            <thead class="border-b border-surface-muted text-text-muted">
               <tr>
                 <th class="pb-3 font-semibold uppercase tracking-wider">Karyawan</th>
                 <th class="pb-3 font-semibold uppercase tracking-wider">Departemen</th>
@@ -631,12 +631,12 @@
                 <th class="pb-3 text-right font-semibold uppercase tracking-wider">% Kehadiran</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 text-slate-700">
+            <tbody class="divide-y divide-surface-muted text-text-primary">
               {#each data.recap as k}
-                <tr class="hover:bg-slate-50/50">
+                <tr class="hover:bg-paper/50">
                   <td class="py-3 max-w-[140px] sm:max-w-[200px]">
-                    <p class="font-semibold text-slate-900 truncate">{k.fullName}</p>
-                    <p class="text-[11px] text-slate-400 truncate">{k.nip}</p>
+                    <p class="font-semibold text-text-primary truncate">{k.fullName}</p>
+                    <p class="text-[11px] text-text-muted truncate">{k.nip}</p>
                   </td>
                   <td class="py-3 max-w-[120px] sm:max-w-[180px] truncate">{k.departmentName}</td>
                   <td class="py-3 text-center font-medium">{k.totalDays}</td>
@@ -651,7 +651,7 @@
                         {k.lateCount} ({k.totalLateMinutes}m)
                       </span>
                     {:else}
-                      <span class="text-slate-400">0</span>
+                      <span class="text-text-muted">0</span>
                     {/if}
                   </td>
                   <td class="py-3 text-center">
@@ -660,7 +660,7 @@
                         {k.earlyLeaveCount}
                       </span>
                     {:else}
-                      <span class="text-slate-400">0</span>
+                      <span class="text-text-muted">0</span>
                     {/if}
                   </td>
                   <td class="py-3 text-center">
@@ -669,7 +669,7 @@
                         {k.absentCount}
                       </span>
                     {:else}
-                      <span class="text-slate-400">0</span>
+                      <span class="text-text-muted">0</span>
                     {/if}
                   </td>
                   <td class="py-3 text-center">
@@ -678,7 +678,7 @@
                         {k.outsideRadiusCount}
                       </span>
                     {:else}
-                      <span class="text-slate-400">0</span>
+                      <span class="text-text-muted">0</span>
                     {/if}
                   </td>
                   <td class="py-3 text-right">
@@ -695,15 +695,15 @@
     </div>
   {:else}
     <!-- Records Table Card -->
-    <div class="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-6">
+    <div class="rounded-3xl border border-rule/80 bg-white p-4 shadow-xs sm:p-6">
       {#if data.attendances.length === 0}
-        <div class="py-12 text-center text-xs text-slate-400">
+        <div class="py-12 text-center text-xs text-text-muted">
           Tidak ada data presensi yang sesuai dengan filter.
         </div>
       {:else}
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
-            <thead class="border-b border-slate-100 text-slate-400">
+            <thead class="border-b border-surface-muted text-text-muted">
               <tr>
                 <th class="pb-3 font-semibold uppercase tracking-wider">Tanggal</th>
                 <th class="pb-3 font-semibold uppercase tracking-wider">Karyawan</th>
@@ -716,13 +716,13 @@
                 <th class="pb-3 text-right font-semibold uppercase tracking-wider">Foto</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 text-slate-700">
+            <tbody class="divide-y divide-surface-muted text-text-primary">
               {#each data.attendances as r}
-                <tr class="hover:bg-slate-50/50">
-                  <td class="py-3 font-bold text-slate-900 whitespace-nowrap">{r.work_date}</td>
+                <tr class="hover:bg-paper/50">
+                  <td class="py-3 font-bold text-text-primary whitespace-nowrap">{r.work_date}</td>
                   <td class="py-3 max-w-[140px] sm:max-w-[200px]">
-                    <p class="font-semibold text-slate-900 truncate">{r.profile?.full_name || '-'}</p>
-                    <p class="text-[11px] text-slate-400 truncate">{r.profile?.nip || '-'}</p>
+                    <p class="font-semibold text-text-primary truncate">{r.profile?.full_name || '-'}</p>
+                    <p class="text-[11px] text-text-muted truncate">{r.profile?.nip || '-'}</p>
                   </td>
                   <td class="py-3 max-w-[120px] sm:max-w-[180px] truncate">{r.profile?.department?.name || '-'}</td>
                   <td class="py-3 font-mono font-medium whitespace-nowrap">{formatTime(r.check_in_at)}</td>
@@ -743,14 +743,14 @@
                   </td>
                   <td class="py-3 whitespace-nowrap">
                     {#if r.check_in_distance_m !== null}
-                      <span class="{r.check_in_distance_m > data.radiusM ? 'font-bold text-amber-700' : 'text-slate-600'}">
+                      <span class="{r.check_in_distance_m > data.radiusM ? 'font-bold text-amber-700' : 'text-text-secondary'}">
                         {r.check_in_distance_m}m
                         {#if r.check_in_distance_m > data.radiusM}
                           <span class="block text-[10px] text-amber-600">(Luar Radius)</span>
                         {/if}
                       </span>
                     {:else}
-                      <span class="text-slate-400">-</span>
+                      <span class="text-text-muted">-</span>
                     {/if}
                   </td>
                   <td class="py-3 whitespace-nowrap">
@@ -780,7 +780,7 @@
                       {#if r.check_out_photo}
                         <button
                           onclick={() => openPhoto(r.check_out_photo, `Foto Pulang - ${r.profile?.full_name} (${r.work_date})`)}
-                          class="rounded-lg p-1 text-blue-600 hover:bg-blue-50"
+                          class="rounded-lg p-1 text-brand hover:bg-brand-soft"
                           title="Foto Pulang"
                         >
                           <Image class="h-4 w-4" />
@@ -800,28 +800,28 @@
 
 <!-- Modal Foto Popup -->
 {#if photoModalOpen}
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-text-primary/60 backdrop-blur-xs">
     <div class="relative w-full max-w-sm overflow-hidden rounded-3xl bg-white p-6 shadow-2xl">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <h4 class="text-xs font-bold text-slate-900">{modalTitle}</h4>
+      <div class="flex items-center justify-between pb-3 border-b border-surface-muted">
+        <h4 class="text-xs font-bold text-text-primary">{modalTitle}</h4>
         <button
           onclick={() => {
             photoModalOpen = false;
             selectedPhotoUrl = '';
           }}
-          class="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+          class="rounded-lg p-1 text-text-muted hover:bg-surface-muted"
         >
           <X class="h-5 w-5" />
         </button>
       </div>
 
-      <div class="mt-4 flex min-h-64 items-center justify-center rounded-2xl bg-slate-100 overflow-hidden">
+      <div class="mt-4 flex min-h-64 items-center justify-center rounded-2xl bg-surface-muted overflow-hidden">
         {#if photoLoading}
           <div class="h-6 w-6 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent"></div>
         {:else if selectedPhotoUrl}
           <img src={selectedPhotoUrl} alt="Foto Presensi" class="w-full object-cover" />
         {:else}
-          <p class="text-xs text-slate-400">Foto tidak dapat dimuat.</p>
+          <p class="text-xs text-text-muted">Foto tidak dapat dimuat.</p>
         {/if}
       </div>
     </div>

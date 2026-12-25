@@ -118,10 +118,10 @@
       <div class="brand-mark mx-auto inline-flex h-14 w-14 items-center justify-center">
         <ShieldCheck class="h-7 w-7" />
       </div>
-      <h1 class="mt-4 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+      <h1 class="mt-4 text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
         {pageHeading}
       </h1>
-      <p class="mt-2 text-sm text-slate-600">
+      <p class="mt-2 text-sm text-text-secondary">
         {pageSubtitle}
       </p>
     </div>
@@ -141,7 +141,7 @@
           <span>Akun Terverifikasi</span>
         </div>
         <p class="mt-1 text-emerald-800/80">
-          Halo, <strong>{data.profile.full_name}</strong> ({data.profile.nip}). Silakan lengkapi langkah di bawah untuk melanjutkan ke sistem presensi.
+          Halo, <strong>{data.profile.full_name}</strong> (<span data-nip>{data.profile.nip}</span>). Silakan lengkapi langkah di bawah untuk melanjutkan ke sistem presensi.
         </p>
       </div>
 
@@ -196,12 +196,12 @@
 
         {#if data.mustChange}
           <div class="space-y-4">
-            <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2.5 text-xs text-slate-600">
+            <div class="rounded-xl border border-rule/80 bg-paper/70 px-3.5 py-2.5 text-xs text-text-secondary">
               Anda masih menggunakan <strong>kata sandi default dari Admin</strong>. Buat kata sandi pribadi baru sebelum menggunakan akun.
             </div>
 
             <div>
-              <label for="newPassword" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+              <label for="newPassword" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">
                 Kata Sandi Baru
               </label>
               <div class="relative mt-2">
@@ -213,12 +213,12 @@
                   minlength="8"
                   bind:value={newPasswordInput}
                   placeholder="Minimal 8 karakter"
-                  class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3.5 pr-12 text-sm text-slate-900 transition placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+                  class="w-full rounded-xl border border-rule bg-paper/50 px-4 py-3.5 pr-12 text-sm text-text-primary transition placeholder:text-text-muted hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
                 />
                 <button
                   type="button"
                   onclick={() => (showPassword = !showPassword)}
-                  class="absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400 hover:text-slate-600"
+                  class="absolute inset-y-0 right-0 flex items-center px-3.5 text-text-muted hover:text-text-secondary"
                   aria-label={showPassword ? 'Sembunyikan kata sandi baru' : 'Lihat kata sandi baru'}
                 >
                   {#if showPassword}
@@ -231,7 +231,7 @@
             </div>
 
             <div>
-              <label for="confirmPassword" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+              <label for="confirmPassword" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">
                 Konfirmasi Kata Sandi Baru
               </label>
               <div class="relative mt-2">
@@ -243,12 +243,12 @@
                   minlength="8"
                   bind:value={confirmPasswordInput}
                   placeholder="Ketik ulang kata sandi baru"
-                  class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3.5 pr-12 text-sm text-slate-900 transition placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+                  class="w-full rounded-xl border border-rule bg-paper/50 px-4 py-3.5 pr-12 text-sm text-text-primary transition placeholder:text-text-muted hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
                 />
                 <button
                   type="button"
                   onclick={() => (showConfirm = !showConfirm)}
-                  class="absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400 hover:text-slate-600"
+                  class="absolute inset-y-0 right-0 flex items-center px-3.5 text-text-muted hover:text-text-secondary"
                   aria-label={showConfirm ? 'Sembunyikan konfirmasi kata sandi' : 'Lihat konfirmasi kata sandi'}
                 >
                   {#if showConfirm}
@@ -278,12 +278,12 @@
             </div>
 
             <div class="rounded-xl border border-amber-200 bg-white/90 p-3 text-xs space-y-1">
-              <div class="flex items-center gap-2 font-semibold text-slate-900">
+              <div class="flex items-center gap-2 font-semibold text-text-primary">
                 <Smartphone class="h-4 w-4 text-amber-700 shrink-0" />
                 <span>{deviceInfo.deviceName || 'Mendeteksi perangkat...'}</span>
               </div>
-              <p class="text-[11px] text-slate-500 pl-6">
-                Browser: <strong class="text-slate-700">{deviceInfo.browser || '-'}</strong> · Sistem: <strong class="text-slate-700">{deviceInfo.os || '-'}</strong>
+              <p class="text-[11px] text-text-secondary pl-6">
+                Browser: <strong class="text-text-primary">{deviceInfo.browser || '-'}</strong> · Sistem: <strong class="text-text-primary">{deviceInfo.os || '-'}</strong>
               </p>
             </div>
 
@@ -309,12 +309,12 @@
 
         {#if data.needConsent}
           <!-- UU PDP Consent Box -->
-          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
+          <div class="rounded-2xl border border-rule bg-paper/70 p-4">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-primary">
               <FileText class="h-4 w-4 text-emerald-600" />
               <span>Persetujuan Pemrosesan Data (UU PDP)</span>
             </div>
-            <p class="mt-2 text-xs leading-relaxed text-slate-600">
+            <p class="mt-2 text-xs leading-relaxed text-text-secondary">
               Sesuai ketentuan UU Pelindungan Data Pribadi, aplikasi presensi ini akan memproses <strong>foto selfie wajah secara langsung</strong> dan <strong>titik koordinat lokasi GPS</strong> perangkat Anda secara eksklusif untuk tujuan verifikasi kehadiran kerja internal perusahaan. Foto dan lokasi tersimpan secara aman dan terenkripsi.
             </p>
             <div class="mt-4 flex items-start gap-3">
@@ -323,9 +323,9 @@
                 name="consent"
                 type="checkbox"
                 required
-                class="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                class="mt-1 h-4 w-4 rounded border-border-strong text-emerald-600 focus:ring-emerald-500"
               />
-              <label for="consent" class="text-xs font-medium text-slate-700 cursor-pointer">
+              <label for="consent" class="text-xs font-medium text-text-primary cursor-pointer">
                 Saya memahami dan menyetujui pengumpulan serta pemrosesan data foto dan koordinat GPS untuk keperluan presensi kehadiran kerja.
               </label>
             </div>
@@ -354,11 +354,11 @@
       </form>
 
       {#if data.needDeviceRegistration || data.mustChange}
-        <div class="mt-5 border-t border-slate-100 pt-5">
+        <div class="mt-5 border-t border-surface-muted pt-5">
           <form method="POST" action="/auth/logout">
             <button
               type="submit"
-              class="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+              class="flex w-full items-center justify-center gap-2 rounded-xl border border-rule bg-white px-4 py-2.5 text-xs font-semibold text-text-secondary transition hover:bg-paper hover:text-text-primary"
             >
               <LogOut class="h-4 w-4" />
               <span>Batal & Keluar (Ganti Perangkat)</span>
@@ -373,38 +373,38 @@
 <!-- Modal Konfirmasi Akhir Pendaftaran Perangkat -->
 {#if showDeviceConfirmModal}
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/55 p-4 backdrop-blur-xs"
     role="dialog"
     aria-modal="true"
     aria-labelledby="device-confirm-title"
   >
-    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
+    <div class="w-full max-w-md rounded-2xl border border-rule bg-white p-6 shadow-2xl space-y-4">
       <div class="flex items-start gap-3">
         <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
           <Smartphone class="h-6 w-6" />
         </div>
         <div>
-          <h3 id="device-confirm-title" class="text-base font-bold text-slate-900">
+          <h3 id="device-confirm-title" class="text-base font-bold text-text-primary">
             Ingin mendaftar dengan perangkat ini?
           </h3>
-          <p class="mt-1 text-xs leading-relaxed text-slate-600">
+          <p class="mt-1 text-xs leading-relaxed text-text-secondary">
             Pastikan ini benar-benar perangkat pribadi yang akan Anda gunakan sehari-hari untuk presensi.
           </p>
         </div>
       </div>
 
-      <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs space-y-1.5">
+      <div class="rounded-xl border border-rule bg-paper p-3.5 text-xs space-y-1.5">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-slate-500">Akun:</span>
-          <strong class="text-slate-900 text-right">{data.profile.full_name} ({data.profile.nip})</strong>
+          <span class="text-text-secondary">Akun:</span>
+          <strong class="text-text-primary text-right">{data.profile.full_name} (<span data-nip>{data.profile.nip}</span>)</strong>
         </div>
         <div class="flex items-center justify-between gap-2">
-          <span class="text-slate-500">Perangkat:</span>
-          <strong class="text-slate-900 text-right">{deviceInfo.deviceName || 'Perangkat Ini'}</strong>
+          <span class="text-text-secondary">Perangkat:</span>
+          <strong class="text-text-primary text-right">{deviceInfo.deviceName || 'Perangkat Ini'}</strong>
         </div>
         <div class="flex items-center justify-between gap-2">
-          <span class="text-slate-500">Browser / OS:</span>
-          <strong class="text-slate-900 text-right">{deviceInfo.browser || '-'} / {deviceInfo.os || '-'}</strong>
+          <span class="text-text-secondary">Browser / OS:</span>
+          <strong class="text-text-primary text-right">{deviceInfo.browser || '-'} / {deviceInfo.os || '-'}</strong>
         </div>
       </div>
 
@@ -419,7 +419,7 @@
         <button
           type="button"
           onclick={() => (showDeviceConfirmModal = false)}
-          class="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+          class="flex-1 rounded-xl border border-rule bg-white px-4 py-2.5 text-xs font-semibold text-text-primary transition hover:bg-paper"
         >
           Batal, Cek Lagi
         </button>

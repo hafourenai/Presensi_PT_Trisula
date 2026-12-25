@@ -4,6 +4,8 @@
   import {
     Camera,
     MapPin,
+    LogIn,
+    LogOut,
     Clock,
     CheckCircle,
     AlertTriangle,
@@ -470,100 +472,63 @@
   <div class="attendance-hero relative overflow-hidden rounded-3xl p-6 text-white shadow-xl sm:p-8">
     <div class="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-amber-200">Presensi Hari Ini (WIB)</p>
-        <p class="mt-1 text-sm text-emerald-100/90 font-medium">
+        <p class="hero-kicker"><span class="live-dot" aria-hidden="true"></span>Presensi Hari Ini (WIB)</p>
+        <p class="mt-1 text-sm text-white/90 font-medium">
           {new Intl.DateTimeFormat('id-ID', { dateStyle: 'full', timeZone: 'Asia/Jakarta' }).format(new Date())}
         </p>
       </div>
-      <div class="flex items-center gap-2 rounded-2xl bg-white/10 px-4 py-2 backdrop-blur-md">
+      <div class="hero-clock flex items-center gap-2 rounded-2xl px-4 py-2 backdrop-blur-md">
         <Clock class="h-5 w-5 text-amber-300" />
         <span class="font-mono text-2xl font-bold tracking-tight text-white">{currentTime || '--:--:--'}</span>
       </div>
     </div>
 
-    <!-- Info Jam Kerja & Lokasi Penempatan -->
-    <div class="mt-6 flex flex-wrap gap-4 border-t border-white/15 pt-4 text-xs text-emerald-50">
-      <div>
-        <span class="opacity-75">Batas Tepat Waktu:</span>
-        <strong class="ml-1 font-semibold">{data.settings.work_start} WIB</strong>
-        <span class="ml-1 text-white/70">(+{data.settings.late_tolerance_min}m toleransi)</span>
-      </div>
-      <div>
-        <span class="opacity-75">Jam Pulang:</span>
-        <strong class="ml-1 font-semibold">{data.settings.work_end} WIB</strong>
-      </div>
-      <div>
-        <span class="opacity-75">Lokasi Target:</span>
-        <strong class="ml-1 font-semibold">{data.settings.location_name} (Radius {data.settings.office_radius_m}m)</strong>
-      </div>
+    <div class="hero-meta">
+      <div><LogIn size={15} /><span>Jam Masuk</span><strong class="numeric-time">{data.settings.work_start} WIB</strong><small>+{data.settings.late_tolerance_min}m toleransi</small></div>
+      <div><LogOut size={15} /><span>Jam Pulang</span><strong class="numeric-time">{data.settings.work_end} WIB</strong></div>
+      <div><MapPin size={15} /><span>Lokasi Target</span><strong>{data.settings.location_name} (Radius {data.settings.office_radius_m}m)</strong></div>
     </div>
   </div>
 
-  <!-- Status & Summary Card -->
-  <div class="grid grid-cols-2 gap-4">
-    <!-- Status Masuk -->
-    <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Presensi Masuk</span>
+  <div class="attendance-status-grid">
+    <article class="attendance-status-card">
+      <header>
+        <span>Presensi Masuk</span>
         {#if hasCheckedIn}
-          <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold {attendance.status === 'tepat_waktu' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
-            <CheckCircle class="h-3.5 w-3.5" />
-            {attendance.status === 'tepat_waktu' ? 'Tepat Waktu' : `Terlambat ${attendance.late_minutes}m`}
-          </span>
-        {:else}
-          <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">Belum Masuk</span>
-        {/if}
+          <span class="attendance-pill {attendance.status === 'tepat_waktu' ? 'ontime' : 'late'}">{attendance.status === 'tepat_waktu' ? 'Tepat Waktu' : `Terlambat ${attendance.late_minutes}m`}</span>
+        {:else}<span class="attendance-pill pending">Belum Masuk</span>{/if}
+      </header>
+      <div class="attendance-card-bottom">
+        <p class="numeric-time">{hasCheckedIn ? new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).format(new Date(attendance.check_in_at)) + ' WIB' : '--:--'}</p>
+        <button class="attendance-camera" type="button" aria-label="Ambil foto presensi masuk" onclick={() => startAttendanceFlow('in')} disabled={hasCheckedIn || !timeStatus.allowed || cameraLoading}><Camera size={18} /></button>
       </div>
-      <p class="mt-2 text-lg font-bold text-slate-900">
-        {hasCheckedIn ? new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).format(new Date(attendance.check_in_at)) + ' WIB' : '--:--'}
-      </p>
-      {#if hasCheckedIn && attendance.check_in_distance_m !== null}
-        <p class="mt-1 text-[11px] text-slate-500">
-          Jarak: {attendance.check_in_distance_m} m dari kantor
-        </p>
-      {/if}
-      {#if hasCheckedIn && attendance.is_unrecognized_device}
-        <span class="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">
-          <AlertTriangle class="h-3 w-3" />
-          Perangkat Baru
-        </span>
-      {/if}
-    </div>
+      {#if hasCheckedIn && attendance.check_in_distance_m !== null}<p class="attendance-distance">Jarak: {attendance.check_in_distance_m} m dari kantor</p>{/if}
+      {#if hasCheckedIn && attendance.is_unrecognized_device}<span class="attendance-device-warning"><AlertTriangle size={12} />Perangkat Baru</span>{/if}
+    </article>
 
-    <!-- Status Pulang -->
-    <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Presensi Pulang</span>
-        {#if hasCheckedOut}
-          <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
-            <CheckCircle class="h-3.5 w-3.5" />
-            Selesai
-          </span>
-        {:else}
-          <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">Belum Pulang</span>
-        {/if}
+    <article class="attendance-status-card">
+      <header>
+        <span>Presensi Pulang</span>
+        {#if hasCheckedOut}<span class="attendance-pill ontime">Selesai</span>{:else}<span class="attendance-pill pending">Belum Pulang</span>{/if}
+      </header>
+      <div class="attendance-card-bottom">
+        <p class="numeric-time">{hasCheckedOut ? new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).format(new Date(attendance.check_out_at)) + ' WIB' : '--:--'}</p>
+        <button class="attendance-camera" type="button" aria-label="Ambil foto presensi pulang" onclick={() => startAttendanceFlow('out')} disabled={!hasCheckedIn || hasCheckedOut || !timeStatus.allowed || cameraLoading}><Camera size={18} /></button>
       </div>
-      <p class="mt-2 text-lg font-bold text-slate-900">
-        {hasCheckedOut ? new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).format(new Date(attendance.check_out_at)) + ' WIB' : '--:--'}
-      </p>
-      {#if hasCheckedOut && attendance.check_out_distance_m !== null}
-        <p class="mt-1 text-[11px] text-slate-500">
-          Jarak: {attendance.check_out_distance_m} m dari kantor
-        </p>
-      {/if}
-    </div>
+      {#if hasCheckedOut && attendance.check_out_distance_m !== null}<p class="attendance-distance">Jarak: {attendance.check_out_distance_m} m dari kantor</p>{/if}
+    </article>
   </div>
 
   <!-- Device Info & Anti-Joki Status Card -->
   {#if deviceSyncLoading}
-    <div class="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-4 text-xs shadow-xs text-slate-500 animate-pulse">
-      <Smartphone class="h-4 w-4 text-slate-400" />
+    <div class="flex items-center gap-2 rounded-2xl border border-rule/80 bg-white p-4 text-xs shadow-xs text-text-secondary animate-pulse">
+      <Smartphone class="h-4 w-4 text-text-muted" />
       <span>Memeriksa status perangkat pada database...</span>
     </div>
   {:else if deviceSyncData?.isTrusted}
     <!-- Perangkat Utama Terverifikasi -->
     <div class="flex items-center justify-between rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4 text-xs shadow-xs">
-      <div class="flex items-center gap-2 text-slate-800">
+      <div class="flex items-center gap-2 text-text-primary">
         <Smartphone class="h-4 w-4 text-emerald-600" />
         <span>Perangkat terdaftar: <strong>{currentDeviceInfo.deviceName || 'Perangkat Utama'}</strong></span>
       </div>
@@ -589,9 +554,9 @@
   {/if}
 
   <!-- GPS Status & Real-time Radius Badge -->
-  <div class="rounded-2xl border {distanceToOffice !== null ? (distanceToOffice <= data.settings.office_radius_m ? 'border-emerald-200 bg-white' : 'border-amber-300 bg-amber-50/40') : 'border-slate-200/80 bg-white'} p-4 text-xs shadow-xs space-y-2.5">
+  <div class="rounded-2xl border {distanceToOffice !== null ? (distanceToOffice <= data.settings.office_radius_m ? 'border-emerald-200 bg-white' : 'border-amber-300 bg-amber-50/40') : 'border-rule/80 bg-white'} p-4 text-xs shadow-xs space-y-2.5">
     <div class="flex items-center justify-between">
-      <div class="flex items-center gap-2 font-semibold text-slate-800">
+      <div class="flex items-center gap-2 font-semibold text-text-primary">
         <MapPin class="h-4 w-4 {distanceToOffice !== null && distanceToOffice <= data.settings.office_radius_m ? 'text-emerald-600' : 'text-amber-600'}" />
         <span>Status Lokasi GPS Real-time</span>
       </div>
@@ -606,23 +571,23 @@
     </div>
 
     {#if locationLoading && locationData.lat === null}
-      <p class="text-[11px] text-slate-500 animate-pulse">Mengunci sinyal satelit GPS perangkat...</p>
+      <p class="text-[11px] text-text-secondary animate-pulse">Mengunci sinyal satelit GPS perangkat...</p>
     {:else if locationData.lat !== null}
       <div class="space-y-1.5 text-[11px]">
         <div class="flex items-center justify-between">
-          <span class="text-slate-500">Jarak ke {data.settings.location_name}:</span>
+          <span class="text-text-secondary">Jarak ke {data.settings.location_name}:</span>
           {#if distanceToOffice !== null}
             <strong class="{distanceToOffice <= data.settings.office_radius_m ? 'text-emerald-700' : 'text-amber-700 font-bold'}">
               {distanceToOffice} meter ({distanceToOffice <= data.settings.office_radius_m ? `Dalam radius ${data.settings.office_radius_m}m` : `Di luar radius ${data.settings.office_radius_m}m`})
             </strong>
           {:else}
-            <span class="text-slate-400">Menghitung...</span>
+            <span class="text-text-muted">Menghitung...</span>
           {/if}
         </div>
 
         <div class="flex items-center justify-between">
-          <span class="text-slate-500">Akurasi Sinyal GPS:</span>
-          <span class="font-medium {locationData.accuracy <= 30 ? 'text-emerald-700' : locationData.accuracy <= 100 ? 'text-blue-700' : 'text-amber-700'}">
+          <span class="text-text-secondary">Akurasi Sinyal GPS:</span>
+          <span class="font-medium {locationData.accuracy <= 30 ? 'text-emerald-700' : locationData.accuracy <= 100 ? 'text-brand-hover' : 'text-amber-700'}">
             ±{Math.round(locationData.accuracy || 0)}m
             {#if locationData.accuracy <= 30}
               (Sangat Akurat)
@@ -657,7 +622,7 @@
   </div>
 
   <!-- Kamera & Action Section -->
-  <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
+  <div class="rounded-3xl border border-rule/80 bg-white p-6 shadow-sm">
     {#if cameraError}
       <div class="mb-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
         <div class="flex items-center gap-2 font-semibold">
@@ -690,7 +655,7 @@
         </div>
         <p class="mt-1 text-xs leading-relaxed">{submitResult.message}</p>
         {#if submitResult.success && submitResult.distanceM !== null}
-          <p class="mt-2 text-xs font-medium text-slate-700">
+          <p class="mt-2 text-xs font-medium text-text-primary">
             Terdeteksi pada jarak {submitResult.distanceM} meter dari titik {data.settings.location_name}
             {#if submitResult.distanceM > data.settings.office_radius_m}
               <span class="text-amber-600">(Di luar radius {data.settings.office_radius_m}m)</span>
@@ -742,7 +707,7 @@
       <div class="mt-4 flex gap-3">
         <button
           onclick={stopCamera}
-          class="flex-1 min-h-[48px] rounded-xl border border-slate-200 py-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition active:scale-[0.98]"
+          class="flex-1 min-h-[48px] rounded-xl border border-rule py-3 text-xs font-semibold text-text-primary hover:bg-paper transition active:scale-[0.98]"
         >
           Batal
         </button>
@@ -758,8 +723,8 @@
     {:else if previewUrl && !attendanceCompleted}
       <!-- Photo Preview Screen -->
       <div class="text-center">
-        <p class="mb-3 text-xs font-semibold text-slate-600">Pratinjau Foto Presensi</p>
-        <div class="relative mx-auto overflow-hidden rounded-2xl border border-slate-200 max-w-xs shadow-md">
+        <p class="mb-3 text-xs font-semibold text-text-secondary">Pratinjau Foto Presensi</p>
+        <div class="relative mx-auto overflow-hidden rounded-2xl border border-rule max-w-xs shadow-md">
           <img src={previewUrl} alt="Pratinjau Presensi" class="w-full object-cover" />
         </div>
 
@@ -767,7 +732,7 @@
           <button
             onclick={retakePhoto}
             disabled={submitting}
-            class="flex-1 min-h-[48px] flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 py-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 active:scale-[0.98] transition disabled:opacity-50"
+            class="flex-1 min-h-[48px] flex items-center justify-center gap-1.5 rounded-xl border border-rule py-3 text-xs font-semibold text-text-primary hover:bg-paper active:scale-[0.98] transition disabled:opacity-50"
           >
             <RotateCcw class="h-4 w-4" />
             <span>Foto Ulang</span>

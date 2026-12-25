@@ -61,10 +61,10 @@
       <div class="brand-mark mx-auto inline-flex h-14 w-14 items-center justify-center">
         <Building2 class="h-7 w-7" />
       </div>
-      <h1 class="mt-4 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+      <h1 class="mt-4 text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
         {isAdminPortal ? 'Portal Admin' : 'Presensi Karyawan'}
       </h1>
-      <p class="mt-2 text-xs text-slate-600 sm:text-sm">
+      <p class="mt-2 text-xs text-text-secondary sm:text-sm">
         {isAdminPortal ? 'Backoffice Administrator dan Admin HR' : 'Sistem Presensi GPS & Deteksi Wajah Internal Perusahaan'}
       </p>
     </div>
@@ -90,13 +90,13 @@
             </div>
           </div>
 
-          <div class="space-y-1.5 rounded-xl border border-rose-200 bg-white/80 p-3 text-[11px] text-slate-700">
+          <div class="space-y-1.5 rounded-xl border border-rose-200 bg-white/80 p-3 text-[11px] text-text-primary">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-slate-500">Perangkat Utama:</span>
-              <strong class="text-right text-slate-900">{form.primaryDeviceName}</strong>
+              <span class="text-text-secondary">Perangkat Utama:</span>
+              <strong class="text-right text-text-primary">{form.primaryDeviceName}</strong>
             </div>
             <div class="flex items-center justify-between gap-2">
-              <span class="text-slate-500">Perangkat Saat Ini:</span>
+              <span class="text-text-secondary">Perangkat Saat Ini:</span>
               <strong class="text-right text-rose-700">{form.currentDeviceName || deviceInfo.deviceName || 'Perangkat Ini'}</strong>
             </div>
           </div>
@@ -156,7 +156,7 @@
         />
 
         <div>
-          <label for="identifier" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+          <label for="identifier" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">
             NIP / Username / Email
           </label>
           <div class="mt-2">
@@ -174,14 +174,14 @@
                 }
               }}
               placeholder="Masukkan NIP atau Email"
-              class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3.5 text-xs sm:text-sm text-slate-900 transition placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+              class="w-full rounded-xl border border-rule bg-paper/50 px-4 py-3.5 text-xs sm:text-sm text-text-primary transition placeholder:text-text-muted hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
             />
           </div>
-          <p class="mt-1 text-[11px] text-slate-400">Gunakan NIP/Username yang diberikan oleh Admin HR.</p>
+          <p class="mt-1 text-[11px] text-text-muted">Gunakan NIP/Username yang diberikan oleh Admin HR.</p>
         </div>
 
         <div>
-          <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+          <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">
             Kata Sandi
           </label>
           <div class="relative mt-2">
@@ -193,12 +193,12 @@
               required
               bind:value={passwordInput}
               placeholder="Masukkan kata sandi"
-              class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3.5 pr-12 text-xs sm:text-sm text-slate-900 transition placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+              class="w-full rounded-xl border border-rule bg-paper/50 px-4 py-3.5 pr-12 text-xs sm:text-sm text-text-primary transition placeholder:text-text-muted hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
             />
             <button
               type="button"
               onclick={() => (showPassword = !showPassword)}
-              class="absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400 hover:text-slate-600 focus:outline-none"
+              class="absolute inset-y-0 right-0 flex items-center px-3.5 text-text-muted hover:text-text-secondary focus:outline-none"
               aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
             >
               {#if showPassword}
@@ -211,9 +211,9 @@
         </div>
 
         {#if !isAdminPortal && deviceInfo.deviceName}
-          <div class="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2.5 text-[11px] text-slate-600">
-            <Smartphone class="h-4 w-4 shrink-0 text-slate-400" />
-            <span class="truncate">Perangkat ini: <strong class="text-slate-800">{deviceInfo.deviceName}</strong></span>
+          <div class="flex items-center gap-2 rounded-xl border border-rule/80 bg-paper/70 px-3.5 py-2.5 text-[11px] text-text-secondary">
+            <Smartphone class="h-4 w-4 shrink-0 text-text-muted" />
+            <span class="truncate">Perangkat ini: <strong class="text-text-primary">{deviceInfo.deviceName}</strong></span>
           </div>
         {/if}
 
@@ -236,7 +236,7 @@
               type="button"
               onclick={cancelMismatchLogin}
               disabled={loading}
-              class="flex w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+              class="flex w-full items-center justify-center rounded-xl border border-rule bg-white px-5 py-3 text-xs font-semibold text-text-primary transition hover:bg-paper"
             >
               Batal, Gunakan Perangkat Utama
             </button>
@@ -258,18 +258,18 @@
         </div>
       </form>
 
-      <div class="mt-8 border-t border-slate-100 pt-6 text-center text-xs text-slate-500">
+      <div class="mt-8 border-t border-surface-muted pt-6 text-center text-xs text-text-secondary">
         <p>Belum memiliki akun? Hubungi Administrator atau HR untuk pendaftaran akun karyawan.</p>
       </div>
     </div>
 
     <!-- Security & Corporate Footer -->
-    <div class="mt-8 text-center text-xs text-slate-500 space-y-1">
-      <div class="flex items-center justify-center gap-1.5 font-medium text-slate-600">
+    <div class="mt-8 text-center text-xs text-text-secondary space-y-1">
+      <div class="flex items-center justify-center gap-1.5 font-medium text-text-secondary">
         <ShieldCheck class="h-3.5 w-3.5 text-emerald-600" />
         <span>Koneksi Aman & Data Kepegawaian Terenkripsi</span>
       </div>
-      <p class="text-[11px] text-slate-400">
+      <p class="text-[11px] text-text-muted">
         © 2026 PT Trisula Prima Agung · Sinkronisasi Waktu Server Resmi (WIB)
       </p>
     </div>

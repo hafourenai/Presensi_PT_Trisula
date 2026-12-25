@@ -77,8 +77,8 @@
 
 <div class="space-y-6">
   <div>
-    <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Pengaturan Jam & Lokasi Kantor</h1>
-    <p class="mt-1 text-xs text-slate-500">
+    <h1 class="text-xl font-bold tracking-tight text-text-primary sm:text-2xl">Pengaturan Jam & Lokasi Kantor</h1>
+    <p class="mt-1 text-xs text-text-secondary">
       Konfigurasi parameter presensi, toleransi keterlambatan, titik koordinat GPS kantor, dan kalender libur
     </p>
   </div>
@@ -97,8 +97,8 @@
 
   <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
     <!-- Form Pengaturan Jam & GPS -->
-    <div class="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-8 lg:col-span-2">
-      <h3 class="text-sm font-bold text-slate-900">Aturan Jam Kerja & Radius Presensi</h3>
+    <div class="rounded-3xl border border-rule/80 bg-white p-4 shadow-xs sm:p-8 lg:col-span-2">
+      <h3 class="text-sm font-bold text-text-primary">Aturan Jam Kerja & Radius Presensi</h3>
 
       <form
         method="POST"
@@ -114,31 +114,31 @@
       >
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div class="flex flex-col">
-            <label for="work_start" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-700 leading-snug">Batas Jam Masuk Tepat Waktu (WIB)</label>
+            <label for="work_start" class="block text-[11px] font-semibold uppercase tracking-wide text-text-primary leading-snug">Batas Jam Masuk Tepat Waktu (WIB)</label>
             <input
               id="work_start"
               type="time"
               name="work_start"
               value={data.settings?.work_start || '08:00'}
               required
-              class="mt-auto pt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-slate-900 focus:outline-none"
+              class="mt-auto pt-1.5 w-full rounded-xl border border-rule bg-paper/50 p-3 text-text-primary focus:outline-none"
             />
           </div>
 
           <div class="flex flex-col">
-            <label for="work_end" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-700 leading-snug">Jam Pulang (WIB)</label>
+            <label for="work_end" class="block text-[11px] font-semibold uppercase tracking-wide text-text-primary leading-snug">Jam Pulang (WIB)</label>
             <input
               id="work_end"
               type="time"
               name="work_end"
               value={data.settings?.work_end || '16:00'}
               required
-              class="mt-auto pt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-slate-900 focus:outline-none"
+              class="mt-auto pt-1.5 w-full rounded-xl border border-rule bg-paper/50 p-3 text-text-primary focus:outline-none"
             />
           </div>
 
           <div class="flex flex-col">
-            <label for="late_tolerance_min" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-700 leading-snug">Tambahan Toleransi (Menit)</label>
+            <label for="late_tolerance_min" class="block text-[11px] font-semibold uppercase tracking-wide text-text-primary leading-snug">Tambahan Toleransi (Menit)</label>
             <input
               id="late_tolerance_min"
               type="number"
@@ -146,7 +146,7 @@
               value={data.settings?.late_tolerance_min || 0}
               min="0"
               max="480"
-              class="mt-auto pt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-slate-900 focus:outline-none"
+              class="mt-auto pt-1.5 w-full rounded-xl border border-rule bg-paper/50 p-3 text-text-primary focus:outline-none"
             />
           </div>
         </div>
@@ -166,13 +166,13 @@
               type="text"
               bind:value={mapsUrlInput}
               placeholder="Contoh: https://maps.app.goo.gl/3YJ3u9xY9ofUjGKU6"
-              class="min-w-0 flex-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
+              class="min-w-0 flex-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-emerald-500 focus:outline-none"
             />
             <button
               type="button"
               onclick={resolveMapsLink}
               disabled={resolvingMaps || !mapsUrlInput.trim()}
-              class="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-40 whitespace-nowrap transition"
+              class="rounded-xl bg-brand px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-40 whitespace-nowrap transition"
             >
               {resolvingMaps ? 'Mengambil...' : 'Ambil Koordinat'}
             </button>
@@ -184,9 +184,9 @@
           {/if}
         </div>
 
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 border-t border-slate-100 pt-4">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 border-t border-surface-muted pt-4">
           <div class="flex flex-col">
-            <label for="office_lat" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-700 leading-snug">Latitude Kantor</label>
+            <label for="office_lat" class="block text-[11px] font-semibold uppercase tracking-wide text-text-primary leading-snug">Latitude Kantor</label>
             <input
               id="office_lat"
               type="number"
@@ -194,12 +194,12 @@
               name="office_lat"
               bind:value={officeLatInput}
               placeholder="-6.200000"
-              class="mt-auto pt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-slate-900 focus:outline-none"
+              class="mt-auto pt-1.5 w-full rounded-xl border border-rule bg-paper/50 p-3 text-text-primary focus:outline-none"
             />
           </div>
 
           <div class="flex flex-col">
-            <label for="office_lng" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-700 leading-snug">Longitude Kantor</label>
+            <label for="office_lng" class="block text-[11px] font-semibold uppercase tracking-wide text-text-primary leading-snug">Longitude Kantor</label>
             <input
               id="office_lng"
               type="number"
@@ -207,19 +207,19 @@
               name="office_lng"
               bind:value={officeLngInput}
               placeholder="106.816666"
-              class="mt-auto pt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-slate-900 focus:outline-none"
+              class="mt-auto pt-1.5 w-full rounded-xl border border-rule bg-paper/50 p-3 text-text-primary focus:outline-none"
             />
           </div>
 
           <div class="flex flex-col">
-            <label for="office_radius_m" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-700 leading-snug">Radius (Meter)</label>
+            <label for="office_radius_m" class="block text-[11px] font-semibold uppercase tracking-wide text-text-primary leading-snug">Radius (Meter)</label>
             <input
               id="office_radius_m"
               type="number"
               name="office_radius_m"
               value={data.settings?.office_radius_m || 100}
               min="10"
-              class="mt-auto pt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-slate-900 focus:outline-none"
+              class="mt-auto pt-1.5 w-full rounded-xl border border-rule bg-paper/50 p-3 text-text-primary focus:outline-none"
             />
           </div>
         </div>
@@ -230,7 +230,7 @@
             type="button"
             onclick={useCurrentLocation}
             disabled={gettingCurrentLocation}
-            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 transition"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-rule bg-white px-2.5 py-1.5 text-[11px] font-semibold text-text-primary hover:bg-paper disabled:opacity-50 transition"
           >
             <Crosshair class="h-3 w-3 text-emerald-600 {gettingCurrentLocation ? 'animate-spin' : ''}" />
             <span>{gettingCurrentLocation ? 'Mengambil GPS...' : 'Ambil Titik GPS Saya Saat Ini'}</span>
@@ -240,7 +240,7 @@
               href="https://www.google.com/maps?q={officeLatInput},{officeLngInput}"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-indigo-600 hover:bg-indigo-50 transition"
+              class="inline-flex items-center gap-1 rounded-lg border border-rule bg-white px-2.5 py-1.5 text-[11px] font-semibold text-brand hover:bg-brand-soft transition"
             >
               <ExternalLink class="h-3 w-3" />
               <span>Cek Titik di Google Maps</span>
@@ -248,8 +248,8 @@
           {/if}
         </div>
 
-        <div class="border-t border-slate-100 pt-4">
-          <label for="photo_retention_days" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-700 leading-snug">Kebijakan Retensi Foto (Hari)</label>
+        <div class="border-t border-surface-muted pt-4">
+          <label for="photo_retention_days" class="block text-[11px] font-semibold uppercase tracking-wide text-text-primary leading-snug">Kebijakan Retensi Foto (Hari)</label>
           <input
             id="photo_retention_days"
             type="number"
@@ -257,16 +257,16 @@
             value={data.settings?.photo_retention_days || 30}
             min="1"
             max="365"
-            class="mt-1.5 w-full max-w-xs rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-slate-900 focus:outline-none"
+            class="mt-1.5 w-full max-w-xs rounded-xl border border-rule bg-paper/50 p-3 text-text-primary focus:outline-none"
           />
-          <p class="mt-1 text-[11px] text-slate-400">Foto selfie presensi yang lebih lama dari jumlah hari ini akan otomatis dibersihkan oleh cron.</p>
+          <p class="mt-1 text-[11px] text-text-muted">Foto selfie presensi yang lebih lama dari jumlah hari ini akan otomatis dibersihkan oleh cron.</p>
         </div>
 
         <div class="pt-2">
           <button
             type="submit"
             disabled={loadingSettings}
-            class="rounded-xl bg-slate-900 px-6 py-3 font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+            class="rounded-xl bg-brand px-6 py-3 font-semibold text-white hover:bg-brand disabled:opacity-50"
           >
             {loadingSettings ? 'Menyimpan...' : 'Simpan Pengaturan'}
           </button>
@@ -275,9 +275,9 @@
     </div>
 
     <!-- Daftar Hari Libur -->
-    <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
-      <h3 class="text-sm font-bold text-slate-900">Daftar Hari Libur</h3>
-      <p class="mt-1 text-xs text-slate-500">Hari libur tidak akan memicu status "Tidak Hadir" otomatis</p>
+    <div class="rounded-3xl border border-rule/80 bg-white p-6 shadow-xs">
+      <h3 class="text-sm font-bold text-text-primary">Daftar Hari Libur</h3>
+      <p class="mt-1 text-xs text-text-secondary">Hari libur tidak akan memicu status "Tidak Hadir" otomatis</p>
 
       <form
         method="POST"
@@ -295,34 +295,34 @@
           type="date"
           name="holiday_date"
           required
-          class="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-slate-900 focus:outline-none"
+          class="w-full rounded-xl border border-rule bg-paper/50 p-2.5 text-text-primary focus:outline-none"
         />
         <input
           type="text"
           name="name"
           required
           placeholder="Nama Hari Libur / Cuti Bersama"
-          class="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-slate-900 focus:outline-none"
+          class="w-full rounded-xl border border-rule bg-paper/50 p-2.5 text-text-primary focus:outline-none"
         />
         <button
           type="submit"
           disabled={loadingHoliday}
-          class="w-full flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 py-2.5 font-semibold text-white hover:bg-indigo-700 transition"
+          class="w-full flex items-center justify-center gap-1.5 rounded-xl bg-brand py-2.5 font-semibold text-white hover:bg-brand-hover transition"
         >
           <Plus class="h-4 w-4" />
           <span>Tambah Hari Libur</span>
         </button>
       </form>
 
-      <div class="mt-6 divide-y divide-slate-100 text-xs max-h-60 overflow-y-auto">
+      <div class="mt-6 divide-y divide-surface-muted text-xs max-h-60 overflow-y-auto">
         {#if data.holidays.length === 0}
-          <p class="py-4 text-center text-slate-400">Belum ada hari libur terdaftar.</p>
+          <p class="py-4 text-center text-text-muted">Belum ada hari libur terdaftar.</p>
         {:else}
           {#each data.holidays as h}
             <div class="py-2.5 flex items-center justify-between">
               <div>
-                <p class="font-bold text-slate-900">{h.name}</p>
-                <p class="text-[11px] text-slate-400">{h.holiday_date}</p>
+                <p class="font-bold text-text-primary">{h.name}</p>
+                <p class="text-[11px] text-text-muted">{h.holiday_date}</p>
               </div>
             </div>
           {/each}
