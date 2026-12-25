@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
-test('app.css defines the shared Warm Terracotta & Cream design tokens', async () => {
+test('app.css defines the Trisula Royal Blue & Gold design tokens', async () => {
   const css = await readFile(new URL('../src/app.css', import.meta.url), 'utf8');
-  assert.match(css, /--canvas:\s*#FAF6F0;/);
-  assert.match(css, /--surface-muted:\s*#F5EDE2;/);
-  assert.match(css, /--brand-primary:\s*#9E3E1A;/);
-  assert.match(css, /--text-primary:\s*#2A1F1A;/);
+  assert.match(css, /--canvas:\s*#F4F6FB;/);
+  assert.match(css, /--surface-muted:\s*#EEF2FA;/);
+  assert.match(css, /--brand-primary:\s*#0028B5;/);
+  assert.match(css, /--brand-accent:\s*#F5B400;/);
+  assert.match(css, /--text-primary:\s*#0F172A;/);
   assert.match(css, /--status-ontime:\s*#1F7A5C;/);
   assert.match(css, /\.app-theme/);
 });
@@ -50,13 +51,16 @@ test('mobile navigation has a sliding active bubble across Riwayat, Presensi and
   assert.match(layout, /href="\/riwayat"[\s\S]*href="\/presensi"[\s\S]*href="\/profil"/);
 });
 
-test('interactive cursor pointer and navigation loading indicator are configured', async () => {
+test('interactive cursor pointer and accessible navigation skeleton are configured', async () => {
   const css = await readFile(new URL('../src/app.css', import.meta.url), 'utf8');
   const layout = await readFile(new URL('../src/routes/+layout.svelte', import.meta.url), 'utf8');
+  const skeleton = await readFile(new URL('../src/lib/components/PageSkeleton.svelte', import.meta.url), 'utf8');
   assert.match(css, /button:not\(:disabled\)[\s\S]*cursor:\s*pointer;/);
-  assert.match(css, /\.nav-loading-bar/);
+  assert.match(css, /\.skeleton-shimmer/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(layout, /navigating\.to/);
-  assert.match(layout, /class="nav-loading-bar"/);
+  assert.match(layout, /<PageSkeleton\s*\/>/);
+  assert.match(skeleton, /role="status"/);
 });
 
 test('admin dashboard uses balanced two-column content grid without nested page padding', async () => {

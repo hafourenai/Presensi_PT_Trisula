@@ -1,6 +1,7 @@
 <script>
   import '../app.css';
   import { page, navigating } from '$app/state';
+  import PageSkeleton from '$lib/components/PageSkeleton.svelte';
   import {
     LayoutDashboard,
     Camera,
@@ -12,7 +13,6 @@
     FileText,
     LogOut,
     UserCircle,
-    Building2,
     Menu,
     X
   } from '@lucide/svelte';
@@ -39,11 +39,9 @@
 </svelte:head>
 
 {#if navigating.to}
-  <div class="nav-loading-bar" aria-hidden="true"></div>
-  <aside class="nav-loading-spinner" aria-live="polite" aria-label="Memuat halaman...">
-    <span class="spinner-icon" aria-hidden="true"></span>
-    <span>Memuat...</span>
-  </aside>
+  <div class="navigation-skeleton" aria-live="polite">
+    <PageSkeleton />
+  </div>
 {/if}
 
 {#if isAuthPage || !data?.user}
@@ -55,8 +53,8 @@
       <aside class="hidden h-svh w-64 shrink-0 flex-col border-r border-rule/90 bg-white lg:flex">
         <!-- Brand -->
         <div class="flex h-16 shrink-0 items-center gap-3 border-b border-surface-muted px-6">
-          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-brand-hover to-brand text-white shadow-md shadow-brand/20">
-            <Building2 class="h-5 w-5" />
+          <div class="brand-logo-frame h-10 w-10 rounded-xl p-1.5 shadow-sm">
+            <img src="/logo.jpeg" alt="Trisula Security Service" class="object-contain" />
           </div>
           <div>
             <h2 class="text-sm font-bold tracking-tight text-text-primary">Admin Portal</h2>
@@ -164,8 +162,8 @@
           <div class="relative flex w-72 max-w-xs flex-1 flex-col bg-white p-6 shadow-2xl overflow-y-auto">
             <div class="flex items-center justify-between border-b border-surface-muted pb-4 shrink-0">
               <div class="flex items-center gap-3 min-w-0">
-                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-brand-hover to-brand text-white">
-                  <Building2 class="h-5 w-5" />
+                <div class="brand-logo-frame h-9 w-9 rounded-xl p-1">
+                  <img src="/logo.jpeg" alt="Trisula Security Service" class="object-contain" />
                 </div>
                 <div class="min-w-0">
                   <h3 class="font-bold text-text-primary text-sm truncate">Admin Portal</h3>
@@ -267,8 +265,8 @@
               <Menu class="h-5 w-5" />
             </button>
             <div class="flex items-center gap-2 lg:hidden">
-              <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white shadow-xs">
-                <Building2 class="h-4 w-4" />
+              <div class="brand-logo-frame h-8 w-8 rounded-lg p-1">
+                <img src="/logo.jpeg" alt="Trisula Security Service" class="object-contain" />
               </div>
               <span class="text-xs font-bold uppercase tracking-wider text-text-primary">Admin Portal</span>
             </div>
@@ -278,9 +276,11 @@
             </div>
           {:else}
             <div class="flex items-center gap-2.5">
-              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-white shadow-xs"><Building2 class="h-5 w-5" /></div>
+              <div class="brand-logo-frame h-10 w-10 rounded-xl p-1">
+                <img src="/logo.jpeg" alt="Trisula Security Service" class="object-contain" />
+              </div>
               <div>
-                <span class="text-sm font-bold text-text-primary block leading-tight">Presensi Karyawan</span>
+                <span class="text-sm font-bold text-text-primary block leading-tight">Trisula Security Service</span>
                 <span class="text-[10px] text-brand-hover font-semibold tracking-wide">Portal Kehadiran</span>
               </div>
             </div>
