@@ -84,6 +84,8 @@
       Number(parts.find((part) => part.type === 'minute')?.value || 0);
   }
 
+  let currentMinutes = $state(getCurrentMinutes());
+
   const timeStatus = $derived.by(() => {
     const window = getAttendanceWindow({
       currentMinutes,
