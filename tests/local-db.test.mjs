@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { createLocalDbClient } from '../src/lib/server/local-db.js';
-import { getAttendanceWindow } from '../src/lib/attendance-time.js';
+import { getAttendanceWindow, getJakartaClockMinutes, parseClockMinutes } from '../src/lib/attendance-time.js';
 import {
   clearVerifiedAuthCache,
   getAuthCookieFingerprint,
@@ -234,6 +234,10 @@ test('attendance API checks database write results before returning success', as
   assert.match(api, /attendanceWrite\.error \|\| !attendanceWrite\.data/);
   assert.match(api, /Presensi masuk gagal disimpan\. Data belum tercatat/);
   assert.match(api, /Presensi pulang gagal disimpan\. Data belum tercatat/);
+  assert.match(api, /getJakartaClockMinutes\(now\)/);
+  assert.match(api, /parseClockMinutes\(workEnd\)/);
+  assert.match(api, /timeWindow\.phase === 'invalid_configuration'/);
+  assert.doesNotMatch(api, /timeFormatted\.split/);
   assert.match(api, /status: 500/);
 });
 
@@ -292,6 +296,61 @@ test('on-time and late attendance persist and appear in employee history and adm
   assert.equal(reportRows.length, 1);
   assert.equal(reportRows[0].profile.full_name, 'Late Employee');
   assert.equal(reportRows[0].late_minutes, 65);
+});
+
+test('attendance insert and checkout update never send NaN SQL parameters for HH:mm:ss schedules', async (t) => {
+  const pg = new PGlite();
+  t.after(() => pg.close());
+  await pg.exec(await readFile(new URL('../supabase/local_schema.sql', import.meta.url), 'utf8'));
+
+  const capturedAttendanceParams = [];
+  const db = createLocalDbClient({
+    queryFn: async (sql, params) => {
+      if (/^(INSERT INTO|UPDATE public\.attendances)/i.test(sql.trim())) {
+        capturedAttendanceParams.push(...params);
+      }
+      return pg.query(sql, params);
+    }
+  });
+  const employeeId = '10000000-0000-4000-8000-000000000021';
+  const workDate = '2026-12-25';
+  const currentMinutes = getJakartaClockMinutes(new Date('2026-12-25T03:02:24.000Z'));
+  const window = getAttendanceWindow({
+    currentMinutes,
+    workStart: '08:00:00',
+    workEnd: '16:00:00',
+    toleranceMinutes: 100
+  });
+  await db.from('profiles').insert({
+    id: employeeId,
+    nip: 'EMP-021',
+    full_name: 'Regression Employee',
+    email: 'regression@trisula.test',
+    role: 'karyawan',
+    must_change_password: false
+  });
+
+  const { data: inserted, error: insertError } = await db.from('attendances').insert({
+    user_id: employeeId,
+    work_date: workDate,
+    check_in_at: '2026-12-25T03:02:24.000Z',
+    status: window.late ? 'terlambat' : 'tepat_waktu',
+    late_minutes: window.lateMinutes
+  }).select().single();
+  assert.equal(insertError, null);
+  assert.equal(inserted.late_minutes, 122);
+
+  const endMinutes = parseClockMinutes('16:00:00');
+  const checkoutMinutes = getJakartaClockMinutes(new Date('2026-12-25T08:00:00.000Z'));
+  const earlyLeaveMinutes = Math.max(0, endMinutes - checkoutMinutes);
+  const { error: updateError } = await db.from('attendances').update({
+    check_out_at: '2026-12-25T08:00:00.000Z',
+    early_leave_minutes: earlyLeaveMinutes
+  }).eq('id', inserted.id);
+  assert.equal(updateError, null);
+  assert.equal(earlyLeaveMinutes, 60);
+  assert.equal(capturedAttendanceParams.some((value) => typeof value === 'number' && !Number.isFinite(value)), false);
+  assert.equal(capturedAttendanceParams.some((value) => value === 'NaN'), false);
 });
 
 test('syncDataToLocalPg synchronizes Supabase Cloud datasets idempotently into local PostgreSQL', async (t) => {

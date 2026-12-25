@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import { supabaseAdmin } from '$lib/server/admin.js';
 import { calculateDistance } from '$lib/geo.js';
-import { getAttendanceWindow } from '$lib/attendance-time.js';
+import { getAttendanceWindow, getJakartaClockMinutes, parseClockMinutes } from '$lib/attendance-time.js';
 import { createAuditLog } from '$lib/server/audit.js';
 import { alertUnrecognizedDevice } from '$lib/server/notifications.js';
 
@@ -15,9 +15,20 @@ export async function POST({ request, locals, getClientAddress }) {
     const formData = await request.formData();
     const type = formData.get('type'); // 'in' atau 'out'
     const photo = formData.get('photo'); // File JPEG
-    const lat = formData.get('lat') ? parseFloat(formData.get('lat')) : null;
-    const lng = formData.get('lng') ? parseFloat(formData.get('lng')) : null;
-    const accuracy = formData.get('accuracy') ? parseFloat(formData.get('accuracy')) : null;
+    const latValue = String(formData.get('lat') ?? '').trim();
+    const lngValue = String(formData.get('lng') ?? '').trim();
+    const accuracyValue = String(formData.get('accuracy') ?? '').trim();
+    const lat = latValue ? Number(latValue) : null;
+    const lng = lngValue ? Number(lngValue) : null;
+    const accuracy = accuracyValue ? Number(accuracyValue) : null;
+    if (
+      (lat !== null && (!Number.isFinite(lat) || lat < -90 || lat > 90)) ||
+      (lng !== null && (!Number.isFinite(lng) || lng < -180 || lng > 180)) ||
+      (accuracy !== null && (!Number.isFinite(accuracy) || accuracy < 0)) ||
+      ((lat === null) !== (lng === null))
+    ) {
+      return json({ success: false, message: 'Data koordinat atau akurasi GPS tidak valid.' }, { status: 400 });
+    }
     const clientTimestamp = formData.get('timestamp') ? parseInt(formData.get('timestamp'), 10) : null;
     const isMockClient = formData.get('is_mock') === 'true';
     const deviceId = formData.get('device_id') || 'unknown';
@@ -156,14 +167,20 @@ export async function POST({ request, locals, getClientAddress }) {
       console.error('Gagal membaca pengaturan presensi:', settingsError || 'Pengaturan tidak ditemukan');
       return json({ success: false, message: 'Pengaturan presensi tidak dapat dibaca. Presensi belum dicatat.' }, { status: 500 });
     }
-    const [currentHour, currentMinute] = timeFormatted.split(':').map(Number);
-    const currentTotalMin = currentHour * 60 + currentMinute;
+    const currentTotalMin = getJakartaClockMinutes(now);
+    const workStart = settings.work_start ?? '08:00';
+    const workEnd = settings.work_end ?? '16:00';
+    const toleranceMinutes = settings.late_tolerance_min ?? 0;
     const timeWindow = getAttendanceWindow({
       currentMinutes: currentTotalMin,
-      workStart: settings?.work_start || '08:00',
-      workEnd: settings?.work_end || '16:00',
-      toleranceMinutes: settings?.late_tolerance_min || 0
+      workStart,
+      workEnd,
+      toleranceMinutes
     });
+    if (timeWindow.phase === 'invalid_configuration') {
+      console.error('Konfigurasi jadwal presensi tidak valid:', { workStart, workEnd, toleranceMinutes });
+      return json({ success: false, message: 'Konfigurasi jam kerja atau toleransi tidak valid. Hubungi administrator; presensi belum dicatat.' }, { status: 500 });
+    }
     if (type === 'in' && timeWindow.phase === 'closed') {
       return json({ success: false, message: `Batas presensi masuk telah ditutup pada ${settings?.work_end || '16:00'} WIB.` }, { status: 400 });
     }
@@ -216,6 +233,13 @@ export async function POST({ request, locals, getClientAddress }) {
 
       const status = timeWindow.late ? 'terlambat' : 'tepat_waktu';
       const lateMinutes = timeWindow.lateMinutes;
+      if (!Number.isFinite(lateMinutes) || !Number.isInteger(lateMinutes) || lateMinutes < 0) {
+        console.error('Perhitungan keterlambatan tidak valid:', { currentTotalMin, workStart, lateMinutes });
+        return json({ success: false, message: 'Perhitungan keterlambatan tidak valid. Presensi belum dicatat.' }, { status: 500 });
+      }
+      if (distanceM !== null && !Number.isFinite(distanceM)) {
+        return json({ success: false, message: 'Perhitungan jarak GPS tidak valid. Presensi belum dicatat.' }, { status: 500 });
+      }
 
       const insertPayload = {
         user_id: user.id,
@@ -280,15 +304,17 @@ export async function POST({ request, locals, getClientAddress }) {
         return json({ success: false, message: 'Anda sudah melakukan presensi pulang hari ini.' }, { status: 400 });
       }
 
-      const [currentHour, currentMinute] = timeFormatted.split(':').map(Number);
-      const currentTotalMin = currentHour * 60 + currentMinute;
-
-      const [endHour, endMinute] = (settings?.work_end || '16:00').split(':').map(Number);
-      const endTotalMin = endHour * 60 + endMinute;
-
+      const endTotalMin = parseClockMinutes(workEnd);
       let earlyLeaveMinutes = 0;
       if (currentTotalMin < endTotalMin) {
         earlyLeaveMinutes = endTotalMin - currentTotalMin;
+      }
+      if (!Number.isFinite(earlyLeaveMinutes) || !Number.isInteger(earlyLeaveMinutes) || earlyLeaveMinutes < 0) {
+        console.error('Perhitungan pulang lebih awal tidak valid:', { currentTotalMin, workEnd, earlyLeaveMinutes });
+        return json({ success: false, message: 'Perhitungan waktu pulang tidak valid. Presensi belum dicatat.' }, { status: 500 });
+      }
+      if (distanceM !== null && !Number.isFinite(distanceM)) {
+        return json({ success: false, message: 'Perhitungan jarak GPS tidak valid. Presensi belum dicatat.' }, { status: 500 });
       }
 
       const combinedFlags = Array.from(new Set([...(existing.location_flags || []), ...locationFlags]));
