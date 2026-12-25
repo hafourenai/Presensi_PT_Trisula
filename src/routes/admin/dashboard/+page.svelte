@@ -1,5 +1,5 @@
 <script>
-  import { ArrowUpRight, Search, Users, Clock, UserCheck, Calendar, MapPin, ShieldAlert, ChevronLeft, ChevronRight, Bell, Info } from '@lucide/svelte';
+  import { ArrowUpRight, Search, Users, Clock, UserCheck, Calendar, MapPin, ShieldAlert, ChevronLeft, ChevronRight } from '@lucide/svelte';
 
   let { data } = $props();
   let query = $state('');
@@ -19,7 +19,7 @@
   const distribution = $derived([
     { label: 'Tepat waktu', value: data.summary.hadirTepatWaktu, color: 'var(--status-ontime)' },
     { label: 'Terlambat', value: data.summary.terlambat, color: 'var(--status-late)' },
-    { label: 'Belum presensi', value: data.summary.belumPresensi, color: 'var(--status-pending)' },
+    { label: 'Belum presensi', value: data.summary.belumPresensi, color: 'var(--text-muted)' },
     { label: 'Tidak hadir', value: data.summary.tidakHadir, color: 'var(--status-absent)' }
   ]);
   const distributionTotal = $derived(distribution.reduce((sum, item) => sum + item.value, 0));
@@ -37,8 +37,6 @@
   const visible = $derived(rows.slice(currentPage * pageSize, (currentPage + 1) * pageSize));
   function resetPage() { page = 0; }
   function initials(name = '') { return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase() || 'KY'; }
-  function cleanNotificationTitle(title = '') { return title.replace(/^\[(?:Peringatan|Info)\]\s*/i, ''); }
-  function isWarningNotification(title = '') { return title.toLocaleLowerCase('id-ID').includes('tidak dikenal'); }
 </script>
 
 <svelte:head><title>Dashboard Kehadiran — Presensi Karyawan</title></svelte:head>
@@ -131,27 +129,6 @@
         {/if}
       </section>
 
-      {#if data.latestNotifications.length}
-        <section class="panel notifications" aria-labelledby="notifications-title">
-          <div class="section-heading notifications-heading"><h2 id="notifications-title">Pemberitahuan audit</h2><Bell size={16} /></div>
-          <ul>
-            {#each data.latestNotifications as notification}
-              {@const warning = isWarningNotification(notification.title)}
-              <li>
-                <div class="notification-copy">
-                  <span class:warning class="audit-badge">
-                    {#if warning}<ShieldAlert size={12} />{:else}<Info size={12} />{/if}
-                    {warning ? 'Peringatan' : 'Info'}
-                  </span>
-                  <strong>{cleanNotificationTitle(notification.title)}</strong>
-                  <p>{notification.message}</p>
-                </div>
-                <time datetime={notification.created_at}>{time.format(new Date(notification.created_at))} WIB</time>
-              </li>
-            {/each}
-          </ul>
-        </section>
-      {/if}
     </aside>
   </div>
 </div>
@@ -175,10 +152,10 @@
   .metric-value { color: var(--text-primary); font-size: 30px; font-weight: 700; line-height: 1; letter-spacing: -.04em; margin: 14px 0 6px; font-variant-numeric: tabular-nums; }
 
   .content-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: start; }
-  .activity { grid-column: span 8; min-width: 0; }
-  .side-column { grid-column: span 4; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .activity { grid-column: span 7; min-width: 0; }
+  .side-column { grid-column: span 5; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
   .table-scroll { overflow-x: auto; }
-  .distribution, .ranking, .notifications { padding: 18px 20px; }
+  .distribution, .ranking { padding: 18px 20px; }
   .section-heading .muted { margin-top: 2px; }
   .date-label { display: inline-flex; align-items: center; border-radius: 999px; background: var(--surface-muted); color: var(--brand-primary); padding: 2px 10px; font-size: 10px; font-weight: 700; letter-spacing: .1em; }
   .attendance-total { display: flex; align-items: baseline; gap: 10px; margin: 16px 0 12px; }
@@ -194,7 +171,7 @@
   .legend-label i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
   .signals { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border-subtle); font-size: 11px; color: var(--text-secondary); }
   .signals span { display: inline-flex; align-items: center; gap: 6px; }
-  .signals :global(svg), .ranking-heading :global(svg), .notifications-heading :global(svg) { color: var(--text-muted-accessible); }
+  .signals :global(svg), .ranking-heading :global(svg) { color: var(--text-muted-accessible); }
 
   .ranking-list { margin-top: 8px; }
   .ranking-list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border-subtle); }
@@ -241,15 +218,6 @@
   .pagination button { padding: 6px; border: 1px solid var(--border-strong); border-radius: 10px; color: var(--text-secondary); background: var(--surface); cursor: pointer; }
   .pagination button:disabled { opacity: .45; cursor: default; }
 
-  .notifications ul { max-height: 420px; overflow-y: auto; margin-top: 8px; }
-  .notifications li { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-top: 1px solid var(--border-subtle); padding: 14px 8px; margin-inline: -8px; font-size: 12px; transition: background-color .16s ease; }
-  .notifications li:hover { background: var(--canvas); }
-  .notification-copy { min-width: 0; flex: 1; }
-  .notifications strong { display: block; margin-top: 6px; color: var(--text-primary); font-weight: 650; }
-  .notifications p { color: var(--text-secondary); margin-top: 3px; line-height: 1.55; }
-  .notifications time { white-space: nowrap; padding-top: 2px; color: var(--text-secondary); font-size: 10px; font-variant-numeric: tabular-nums; }
-  .audit-badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; background: var(--status-pending-bg); color: var(--status-pending-text); padding: 3px 8px; font-size: 10px; font-weight: 700; }
-  .audit-badge.warning { background: var(--status-late-bg); color: var(--status-late-text); }
   a:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand-primary) 35%, transparent); outline-offset: 2px; }
 
   @media (max-width: 1100px) {
@@ -263,7 +231,7 @@
     .metric { padding: 14px; }
     .metric-label h2 { font-size: 11px; }
     .metric-value { font-size: 26px; }
-    .distribution, .ranking, .notifications { padding: 16px; }
+    .distribution, .ranking { padding: 16px; }
     .distribution-legend { gap: 10px; font-size: 11px; }
     .activity-heading, .table-toolbar { padding-inline: 14px; }
     .table-toolbar { align-items: stretch; }
@@ -271,6 +239,5 @@
     .filters { width: 100%; }
     .filters label, .filters select { flex: 1; width: 100%; min-width: 0; }
     .table-scroll table { min-width: 620px; }
-    .notifications li { gap: 6px; }
   }
 </style>

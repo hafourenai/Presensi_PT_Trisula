@@ -33,14 +33,17 @@ test('shared layout applies unified header and mobile navigation highlights', as
   assert.doesNotMatch(layout, /bg-emerald-50\/80/);
 });
 
-test('dashboard uses compact warm table headers, 8/4 grid and semantic audit badges', async () => {
+test('dashboard uses a balanced Trisula palette and moves audit alerts out of the page', async () => {
   const dashboard = await readFile(new URL('../src/routes/admin/dashboard/+page.svelte', import.meta.url), 'utf8');
+  const layout = await readFile(new URL('../src/routes/+layout.svelte', import.meta.url), 'utf8');
   assert.match(dashboard, /grid-template-columns: repeat\(12, minmax\(0, 1fr\)\)/);
-  assert.match(dashboard, /grid-column: span 8/);
+  assert.match(dashboard, /\.activity \{ grid-column: span 7/);
+  assert.match(dashboard, /\.side-column \{ grid-column: span 5/);
   assert.match(dashboard, /height: 42px/);
-  assert.match(dashboard, /max-height: 420px/);
-  assert.match(dashboard, /cleanNotificationTitle/);
-  assert.doesNotMatch(dashboard, /text-blue-|text-indigo-|text-sky-|text-slate-|text-gray-/);
+  assert.match(dashboard, /var\(--text-muted\)/);
+  assert.doesNotMatch(dashboard, /Pemberitahuan audit|status-pending|notifications li|cleanNotificationTitle/);
+  assert.match(layout, /aria-label="Notifikasi pelanggaran dan audit"/);
+  assert.match(layout, /\/admin\/audit-log/);
 });
 
 test('mobile navigation has a sliding active bubble across Riwayat, Presensi and Profil', async () => {

@@ -16,12 +16,6 @@ export const load = async () => {
       .eq('work_date', today),
     supabaseAdmin.from('settings').select('office_radius_m').eq('id', 1).single(),
     supabaseAdmin
-      .from('notifications')
-      .select('*')
-      .or('target_role.eq.admin_hr,target_role.is.null')
-      .order('created_at', { ascending: false })
-      .limit(5),
-    supabaseAdmin
       .from('attendances')
       .select('user_id, late_minutes, profile:profiles(nip, full_name, department:departments(name))')
       .gte('work_date', monthStart)
@@ -39,7 +33,6 @@ export const load = async () => {
     { count: totalActiveEmployees },
     { data: todayAttendances },
     { data: settings },
-    { data: latestNotifications },
     { data: monthlyLate }
   ] = results;
 
@@ -96,7 +89,6 @@ export const load = async () => {
       perangkatTidakDikenal
     },
     recentAttendances,
-    topLateList,
-    latestNotifications: latestNotifications || []
+    topLateList
   };
 };

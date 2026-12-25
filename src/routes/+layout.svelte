@@ -1,4 +1,5 @@
 <script>
+  import { onMount } from 'svelte';
   import '../app.css';
   import { page, navigating } from '$app/state';
   import PageSkeleton from '$lib/components/PageSkeleton.svelte';
@@ -13,6 +14,8 @@
     FileText,
     LogOut,
     UserCircle,
+    Bell,
+    ShieldAlert,
     Menu,
     X
   } from '@lucide/svelte';
@@ -20,6 +23,44 @@
   let { data, children } = $props();
 
   let sidebarOpen = $state(false);
+  let notificationOpen = $state(false);
+  let notificationMenu = $state(null);
+  const unreadNotificationCount = $derived(data?.adminNotifications?.unreadCount ?? 0);
+  const adminAlerts = $derived(data?.adminNotifications?.alerts ?? []);
+  const notificationTime = new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  });
+
+  function closeNotificationMenu() {
+    notificationOpen = false;
+  }
+
+  function handleOutsidePointer(event) {
+    if (notificationMenu && !notificationMenu.contains(event.target)) closeNotificationMenu();
+  }
+
+  function handleNotificationKeydown(event) {
+    if (event.key === 'Escape') closeNotificationMenu();
+  }
+
+  onMount(() => {
+    document.addEventListener('pointerdown', handleOutsidePointer);
+    document.addEventListener('keydown', handleNotificationKeydown);
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsidePointer);
+      document.removeEventListener('keydown', handleNotificationKeydown);
+    };
+  });
+
+  $effect(() => {
+    page.url.pathname;
+    notificationOpen = false;
+  });
 
   const role = $derived(data?.profile?.role);
   const isKaryawan = $derived(role === 'karyawan');
@@ -292,6 +333,48 @@
             <p class="text-xs font-semibold text-text-primary truncate max-w-[140px] md:max-w-[200px]">{data.profile?.full_name}</p>
             <p class="text-[11px] {isAdminOrOwner ? 'text-brand font-medium' : 'text-text-secondary'} capitalize truncate">{data.profile?.role}</p>
           </div>
+          {#if isAdminOrOwner}
+            <div class="relative shrink-0" bind:this={notificationMenu}>
+              <button
+                type="button"
+                class="notification-trigger"
+                aria-label="Notifikasi pelanggaran dan audit"
+                aria-expanded={notificationOpen}
+                aria-controls="admin-notification-popover"
+                onclick={() => (notificationOpen = !notificationOpen)}
+              >
+                <Bell class="h-[18px] w-[18px]" />
+                {#if unreadNotificationCount > 0}
+                  <span class="notification-count" aria-label={`${unreadNotificationCount} notifikasi belum dibaca`}>
+                    {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
+                  </span>
+                {/if}
+              </button>
+              {#if notificationOpen}
+                <section id="admin-notification-popover" class="notification-popover" aria-label="Notifikasi pelanggaran dan audit">
+                  <header class="notification-popover__header">
+                    <div><h2>Notifikasi</h2><p>{unreadNotificationCount} belum dibaca</p></div>
+                    <button type="button" class="notification-close" aria-label="Tutup notifikasi" onclick={closeNotificationMenu}><X class="h-4 w-4" /></button>
+                  </header>
+                  {#if adminAlerts.length}
+                    <ul class="notification-list">
+                      {#each adminAlerts as alert (alert.id)}
+                        <li>
+                          <span class="notification-severity"><ShieldAlert class="h-3.5 w-3.5" />Peringatan</span>
+                          <strong>{alert.title}</strong>
+                          <p>{alert.message}</p>
+                          <time datetime={alert.created_at}>{notificationTime.format(new Date(alert.created_at))} WIB</time>
+                        </li>
+                      {/each}
+                    </ul>
+                  {:else}
+                    <p class="notification-empty">Tidak ada peringatan baru.</p>
+                  {/if}
+                  <a class="notification-footer" href="/admin/audit-log" onclick={closeNotificationMenu}>Lihat semua audit log <span aria-hidden="true">→</span></a>
+                </section>
+              {/if}
+            </div>
+          {/if}
           <a
             href="/profil"
             class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand hover:bg-paper border border-rule font-bold text-xs transition"
@@ -355,3 +438,77 @@
     </div>
   </div>
 {/if}
+
+<style>
+  .notification-trigger {
+    position: relative;
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text-secondary);
+    transition: background-color .16s ease, color .16s ease, border-color .16s ease;
+  }
+  .notification-trigger:hover, .notification-trigger[aria-expanded='true'] {
+    border-color: var(--border-strong);
+    background: var(--surface-muted);
+    color: var(--brand-primary);
+  }
+  .notification-count {
+    position: absolute;
+    top: -5px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--surface);
+    border-radius: 999px;
+    background: #B42318;
+    color: white;
+    font-size: 9px;
+    line-height: 1;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .notification-popover {
+    position: absolute;
+    z-index: 60;
+    top: calc(100% + 10px);
+    right: 0;
+    width: min(380px, calc(100vw - 24px));
+    max-height: min(560px, calc(100svh - 88px));
+    overflow: auto;
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: 0 16px 42px rgb(15 23 42 / 16%);
+  }
+  .notification-popover__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px 12px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .notification-popover__header h2 { color: var(--text-primary); font-size: 14px; font-weight: 700; }
+  .notification-popover__header p { margin-top: 2px; color: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .notification-close { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; color: var(--text-muted); }
+  .notification-close:hover { background: var(--surface-muted); color: var(--text-primary); }
+  .notification-list { max-height: 410px; overflow-y: auto; }
+  .notification-list li { display: grid; gap: 5px; padding: 14px 18px; border-bottom: 1px solid var(--border-subtle); }
+  .notification-list li:last-child { border-bottom: 0; }
+  .notification-severity { display: inline-flex; align-items: center; gap: 5px; width: fit-content; color: var(--status-late-text); font-size: 10px; font-weight: 700; }
+  .notification-list strong { color: var(--text-primary); font-size: 12px; line-height: 1.4; }
+  .notification-list li p { color: var(--text-secondary); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+  .notification-list time { color: var(--text-muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+  .notification-empty { padding: 28px 18px; color: var(--text-secondary); text-align: center; font-size: 12px; }
+  .notification-footer { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-top: 1px solid var(--border-subtle); color: var(--brand-primary); font-size: 11px; font-weight: 700; }
+  .notification-footer:hover { background: var(--surface-muted); }
+  .notification-trigger:focus-visible, .notification-close:focus-visible, .notification-footer:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand-primary) 30%, transparent); outline-offset: 2px; }
+</style>

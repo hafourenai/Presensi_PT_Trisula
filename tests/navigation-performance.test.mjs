@@ -64,8 +64,8 @@ async function runLoader(path, expectedConcurrency, locals = {}) {
   return result;
 }
 
-test('dashboard does not serialize its five independent database reads', async () => {
-  const result = await runLoader('admin/dashboard', 5);
+test('dashboard does not serialize its four remaining independent database reads', async () => {
+  const result = await runLoader('admin/dashboard', 4);
   assert.equal(result.summary.totalHadir, 0);
   assert.deepEqual(result.recentAttendances, []);
 });

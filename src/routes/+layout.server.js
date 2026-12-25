@@ -1,8 +1,42 @@
+import { supabaseAdmin } from '$lib/server/admin.js';
+
 export const load = async ({ locals }) => {
   const { session, user, profile } = await locals.safeGetSession();
+  let adminNotifications = { unreadCount: 0, alerts: [] };
+
+  if (user && ['administrator', 'admin_hr'].includes(profile?.role)) {
+    const targetFilter = 'target_role.eq.admin_hr,target_role.eq.administrator,target_role.is.null';
+    const [unreadResult, alertsResult] = await Promise.all([
+      supabaseAdmin
+        .from('notifications')
+        .select('id', { count: 'exact', head: true })
+        .or(targetFilter)
+        .eq('is_read', false),
+      supabaseAdmin
+        .from('notifications')
+        .select('id, title, message, type, is_read, created_at')
+        .or(targetFilter)
+        .eq('is_read', false)
+        .order('created_at', { ascending: false })
+        .limit(8)
+    ]);
+
+    const failedResult = unreadResult.error ? unreadResult : alertsResult;
+    if (failedResult.error) {
+      console.error('Gagal memuat notifikasi admin:', failedResult.error);
+      throw new Error('Notifikasi admin tidak dapat dimuat. Silakan muat ulang halaman.');
+    }
+
+    adminNotifications = {
+      unreadCount: unreadResult.count || 0,
+      alerts: alertsResult.data || []
+    };
+  }
+
   return {
     session,
     user,
-    profile
+    profile,
+    adminNotifications
   };
 };
