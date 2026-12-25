@@ -235,7 +235,7 @@
             required
             minlength="8"
             placeholder="Kata sandi baru (min 8 char)"
-            class="w-full rounded-xl border border-rule bg-paper/50 px-3.5 py-2.5 text-xs font-mono text-text-primary hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none"
+            class="w-full rounded-xl border border-rule bg-paper/50 px-3.5 py-2.5 text-xs font-mono text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none"
           />
           <button
             type="submit"
@@ -337,7 +337,7 @@
                 type="text"
                 bind:value={mapsUrlInput}
                 placeholder="Contoh: https://maps.app.goo.gl/3YJ3u9xY9ofUjGKU6"
-                class="flex-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-emerald-500 focus:outline-none"
+                class="flex-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none"
               />
               <button
                 type="button"
@@ -365,7 +365,7 @@
               type="text"
               value={data.employee.work_location_name || ''}
               placeholder="Contoh: Cabang Surabaya / Proyek Gedung B / Rumah (WFH)"
-              class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 p-3 text-text-primary hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none"
+              class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 p-3 text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -381,7 +381,7 @@
                 step="any"
                 bind:value={editWorkLat}
                 placeholder="-6.200000"
-                class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 p-3 text-text-primary hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none"
+                class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 p-3 text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -396,7 +396,7 @@
                 step="any"
                 bind:value={editWorkLng}
                 placeholder="106.816666"
-                class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 p-3 text-text-primary hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none"
+                class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 p-3 text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -412,7 +412,7 @@
                 max="50000"
                 value={data.employee.work_radius_m ?? ''}
                 placeholder="Default: 100"
-                class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 p-3 text-text-primary hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none"
+                class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 p-3 text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none"
               />
             </div>
           </div>

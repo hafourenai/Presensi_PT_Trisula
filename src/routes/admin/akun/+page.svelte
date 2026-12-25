@@ -46,29 +46,29 @@
   {/if}
 
   <div class="rounded-3xl border border-rule/80 bg-white p-4 shadow-xs sm:p-6">
-    <div class="overflow-x-auto">
-      <table class="w-full text-left text-xs">
+    <div class="overflow-x-auto rounded-xl border border-border-subtle">
+      <table class="w-full min-w-[760px] text-left text-xs">
         <thead class="border-b border-surface-muted text-text-muted">
           <tr>
-            <th class="pb-3 font-semibold uppercase tracking-wider">Identitas Pengguna</th>
-            <th class="pb-3 font-semibold uppercase tracking-wider">Lokasi Kerja</th>
-            <th class="pb-3 font-semibold uppercase tracking-wider">Perangkat Anti-Joki</th>
-            <th class="pb-3 font-semibold uppercase tracking-wider">Status Login</th>
-            <th class="pb-3 font-semibold uppercase tracking-wider">Role Akses</th>
-            <th class="pb-3 font-semibold uppercase tracking-wider">Status Akun</th>
-            <th class="pb-3 text-right font-semibold uppercase tracking-wider">Manajemen Akun</th>
+            <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Identitas Pengguna</th>
+            <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Lokasi Kerja</th>
+            <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Perangkat Anti-Joki</th>
+            <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Status Login</th>
+            <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Role Akses</th>
+            <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Status Akun</th>
+            <th class="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider">Manajemen Akun</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-surface-muted text-text-primary">
           {#each data.accounts as acc}
             {@const userDevs = (data.devices || []).filter((d) => d.user_id === acc.id)}
             {@const hasUntrusted = userDevs.some((d) => !d.is_trusted)}
-            <tr class="hover:bg-paper/50">
-              <td class="py-3.5 max-w-[200px] sm:max-w-[280px]">
+            <tr class="transition-colors hover:bg-paper/70">
+              <td class="align-middle px-4 py-3.5 max-w-[200px] sm:max-w-[280px]">
                 <p class="font-bold text-text-primary truncate">{acc.full_name}</p>
                 <p class="text-[11px] text-text-muted truncate">{acc.nip} · {acc.email}</p>
               </td>
-              <td class="py-3.5 max-w-[140px] truncate">
+              <td class="align-middle px-4 py-3.5 max-w-[140px] truncate">
                 {#if acc.work_lat && acc.work_lng}
                   <span class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                     <MapPin class="h-3 w-3" />
@@ -78,7 +78,7 @@
                   <span class="text-text-muted text-[11px]">Kantor Pusat</span>
                 {/if}
               </td>
-              <td class="py-3.5 whitespace-nowrap">
+              <td class="align-middle px-4 py-3.5 whitespace-nowrap">
                 {#if userDevs.length === 0}
                   <span class="text-text-muted text-[11px]">Belum Ada</span>
                 {:else}
@@ -112,7 +112,7 @@
                   </div>
                 {/if}
               </td>
-              <td class="py-3.5 whitespace-nowrap">
+              <td class="align-middle px-4 py-3.5 whitespace-nowrap">
                 <p class="text-[11px] text-text-secondary">
                   {acc.last_login_at ? new Date(acc.last_login_at).toLocaleString('id-ID') : 'Belum pernah'}
                 </p>
@@ -120,12 +120,12 @@
                   <span class="inline-block rounded-md bg-amber-50 px-1.5 py-0.5 text-[9px] font-bold text-amber-700">Wajib Ganti Sandi</span>
                 {/if}
               </td>
-              <td class="py-3.5 whitespace-nowrap">
+              <td class="align-middle px-4 py-3.5 whitespace-nowrap">
                 <span class="rounded-full bg-surface-muted px-2.5 py-0.5 text-[10px] font-bold text-text-primary capitalize">
                   {acc.role}
                 </span>
               </td>
-              <td class="py-3.5 whitespace-nowrap">
+              <td class="align-middle px-4 py-3.5 whitespace-nowrap">
                 {#if acc.is_active}
                   <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
                     <UserCheck class="h-3.5 w-3.5" />
@@ -138,7 +138,7 @@
                   </span>
                 {/if}
               </td>
-              <td class="py-3.5 text-right whitespace-nowrap">
+              <td class="align-middle px-4 py-3.5 text-right whitespace-nowrap">
                 <div class="inline-flex items-center gap-2">
                   {#if acc.role === 'administrator'}
                     <span class="text-[11px] font-medium text-text-secondary">Dikelola melalui CLI rotasi</span>

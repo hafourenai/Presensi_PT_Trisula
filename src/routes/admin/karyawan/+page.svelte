@@ -88,22 +88,22 @@
 
   <!-- Table Card -->
   <div class="rounded-3xl border border-rule/90 bg-white p-4 shadow-xs sm:p-6">
-    <div class="overflow-x-auto">
-      <table class="w-full text-left text-xs">
+    <div class="overflow-x-auto rounded-xl border border-border-subtle">
+      <table class="w-full min-w-[760px] text-left text-xs">
         <thead class="border-b border-surface-muted text-text-muted">
           <tr>
-            <th class="pb-3 font-semibold uppercase tracking-wider">Karyawan</th>
-            <th class="pb-3 font-semibold uppercase tracking-wider">Departemen</th>
-            <th class="pb-3 font-semibold uppercase tracking-wider">Lokasi Kerja</th>
-            <th class="pb-3 font-semibold uppercase tracking-wider">Role</th>
-            <th class="pb-3 font-semibold uppercase tracking-wider">Status</th>
-            <th class="pb-3 text-right font-semibold uppercase tracking-wider">Aksi</th>
+            <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Karyawan</th>
+            <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Departemen</th>
+            <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Lokasi Kerja</th>
+            <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Role</th>
+            <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Status</th>
+            <th class="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider">Aksi</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-surface-muted text-text-primary">
           {#each data.employees as emp}
-            <tr class="hover:bg-paper/50">
-              <td class="py-3.5 max-w-[200px] sm:max-w-[280px]">
+            <tr class="transition-colors hover:bg-paper/70">
+              <td class="align-middle px-4 py-3.5 max-w-[200px] sm:max-w-[280px]">
                 <div class="flex items-center gap-3 min-w-0">
                   <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft font-bold text-xs text-brand-hover border border-brand-soft">
                     {emp.full_name?.slice(0, 2) || 'KY'}
@@ -114,8 +114,8 @@
                   </div>
                 </div>
               </td>
-              <td class="py-3.5 font-medium max-w-[140px] truncate">{emp.department?.name || '-'}</td>
-              <td class="py-3.5 max-w-[150px] truncate">
+              <td class="align-middle px-4 py-3.5 font-medium max-w-[140px] truncate">{emp.department?.name || '-'}</td>
+              <td class="align-middle px-4 py-3.5 max-w-[150px] truncate">
                 {#if emp.work_lat && emp.work_lng}
                   <span class="inline-flex items-center gap-1 rounded-md bg-brand-soft border border-brand-soft px-2 py-0.5 text-[10px] font-semibold text-brand-hover">
                     <span>{emp.work_location_name || 'Lokasi Khusus'}</span>
@@ -124,12 +124,12 @@
                   <span class="text-text-secondary text-[11px]">Kantor Pusat</span>
                 {/if}
               </td>
-              <td class="py-3.5">
+              <td class="align-middle px-4 py-3.5">
                 <span class="rounded-full bg-surface-muted px-2.5 py-0.5 text-[10px] font-bold text-text-primary capitalize">
                   {emp.role}
                 </span>
               </td>
-              <td class="py-3.5">
+              <td class="align-middle px-4 py-3.5">
                 {#if emp.is_active}
                   <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
                     <CheckCircle2 class="h-3.5 w-3.5 text-emerald-700" />
@@ -142,7 +142,7 @@
                   </span>
                 {/if}
               </td>
-              <td class="py-3.5 text-right">
+              <td class="align-middle px-4 py-3.5 text-right">
                 <a
                   href="/admin/karyawan/{emp.id}"
                   class="inline-flex items-center gap-1 rounded-lg border border-rule bg-white px-2.5 py-1 text-[11px] font-semibold text-text-primary hover:bg-paper"

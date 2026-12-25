@@ -166,7 +166,7 @@
               type="text"
               bind:value={mapsUrlInput}
               placeholder="Contoh: https://maps.app.goo.gl/3YJ3u9xY9ofUjGKU6"
-              class="min-w-0 flex-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-emerald-500 focus:outline-none"
+              class="min-w-0 flex-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none"
             />
             <button
               type="button"

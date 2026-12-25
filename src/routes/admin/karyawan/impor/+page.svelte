@@ -93,14 +93,14 @@ KRY003,Siti Rahma,siti@perusahaan.com,Password123,Keuangan,Staff Akuntansi`);
         bind:value={csvText}
         rows="10"
         required
-        class="w-full rounded-2xl border border-rule bg-paper/50 p-4 font-mono text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+        class="w-full rounded-2xl border border-rule bg-paper/50 p-4 font-mono text-xs text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
         placeholder="Paste data CSV di sini..."
       ></textarea>
 
       <button
         type="submit"
         disabled={loading}
-        class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 py-3.5 text-xs font-semibold text-white shadow-lg shadow-emerald-600/25 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-50"
+        class="flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-3.5 text-xs font-semibold text-white shadow-xs hover:bg-brand-hover disabled:opacity-50"
       >
         {#if loading}
           <div class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>

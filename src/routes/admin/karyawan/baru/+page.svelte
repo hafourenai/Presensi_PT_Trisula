@@ -108,7 +108,7 @@
             type="text"
             required
             placeholder="Contoh: KRY001"
-            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
           />
         </div>
 
@@ -122,7 +122,7 @@
             type="text"
             required
             placeholder="Nama lengkap karyawan"
-            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
           />
         </div>
       </div>
@@ -138,7 +138,7 @@
             type="email"
             required
             placeholder="email@perusahaan.com"
-            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
           />
         </div>
 
@@ -149,7 +149,7 @@
           <select
             id="role"
             name="role"
-            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-3 py-3 text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none"
+            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-3 py-3 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none"
           >
             <option value="karyawan">Karyawan (Presensi)</option>
             <option value="admin_hr">Admin HR</option>
@@ -165,7 +165,7 @@
           <select
             id="department_id"
             name="department_id"
-            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-3 py-3 text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none"
+            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-3 py-3 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none"
           >
             <option value="">Pilih Departemen</option>
             {#each data.departments as dept}
@@ -183,7 +183,7 @@
             name="position"
             type="text"
             placeholder="Contoh: Staff Operasional"
-            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
           />
         </div>
       </div>
@@ -214,7 +214,7 @@
               type="text"
               bind:value={mapsUrlInput}
               placeholder="Contoh: https://maps.app.goo.gl/3YJ3u9xY9ofUjGKU6"
-              class="flex-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-emerald-500 focus:outline-none"
+              class="flex-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none"
             />
             <button
               type="button"
@@ -241,7 +241,7 @@
             name="work_location_name"
             type="text"
             placeholder="Contoh: Kantor Cabang Surabaya / Proyek A / WFH"
-            class="mt-1 w-full rounded-xl border border-rule bg-white px-3 py-2.5 text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:outline-none"
+            class="mt-1 w-full rounded-xl border border-rule bg-white px-3 py-2.5 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:outline-none"
           />
         </div>
 
@@ -257,7 +257,7 @@
               step="any"
               bind:value={workLatInput}
               placeholder="-7.257472"
-              class="mt-1 w-full rounded-xl border border-rule bg-white px-3 py-2.5 text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:outline-none"
+              class="mt-1 w-full rounded-xl border border-rule bg-white px-3 py-2.5 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:outline-none"
             />
           </div>
 
@@ -272,7 +272,7 @@
               step="any"
               bind:value={workLngInput}
               placeholder="112.752090"
-              class="mt-1 w-full rounded-xl border border-rule bg-white px-3 py-2.5 text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:outline-none"
+              class="mt-1 w-full rounded-xl border border-rule bg-white px-3 py-2.5 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:outline-none"
             />
           </div>
 
@@ -287,7 +287,7 @@
               min="10"
               max="50000"
               placeholder="Contoh: 100"
-              class="mt-1 w-full rounded-xl border border-rule bg-white px-3 py-2.5 text-xs text-text-primary hover:border-border-strong focus:border-emerald-500 focus:outline-none"
+              class="mt-1 w-full rounded-xl border border-rule bg-white px-3 py-2.5 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:outline-none"
             />
           </div>
         </div>
@@ -315,7 +315,7 @@
             minlength="8"
             value={generatedPassword}
             placeholder="Minimal 8 karakter"
-            class="w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary font-mono hover:border-border-strong focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+            class="w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary font-mono hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
           />
         </div>
         <p class="mt-1 text-[11px] text-text-muted">
@@ -327,7 +327,7 @@
         <button
           type="submit"
           disabled={loading}
-          class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 py-3.5 text-xs font-semibold text-white shadow-lg shadow-emerald-600/25 transition hover:from-emerald-700 hover:to-teal-700 disabled:opacity-50"
+          class="flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-3.5 text-xs font-semibold text-white shadow-xs transition hover:bg-brand-hover disabled:opacity-50"
         >
           {#if loading}
             <div class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>

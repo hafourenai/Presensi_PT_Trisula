@@ -1,4 +1,5 @@
 <script>
+  import PageSkeleton from '$lib/components/PageSkeleton.svelte';
   import {
     FileSpreadsheet,
     FileText,
@@ -616,36 +617,36 @@
           Tidak ada data rekapitulasi untuk filter yang dipilih.
         </div>
       {:else}
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
+        <div class="overflow-x-auto rounded-xl border border-border-subtle">
+          <table class="w-full min-w-[900px] text-left text-xs">
             <thead class="border-b border-surface-muted text-text-muted">
               <tr>
-                <th class="pb-3 font-semibold uppercase tracking-wider">Karyawan</th>
-                <th class="pb-3 font-semibold uppercase tracking-wider">Departemen</th>
-                <th class="pb-3 text-center font-semibold uppercase tracking-wider">Total Hari</th>
-                <th class="pb-3 text-center font-semibold uppercase tracking-wider">Tepat Waktu</th>
-                <th class="pb-3 text-center font-semibold uppercase tracking-wider">Terlambat</th>
-                <th class="pb-3 text-center font-semibold uppercase tracking-wider">Plg Cepat</th>
-                <th class="pb-3 text-center font-semibold uppercase tracking-wider">Tidak Hadir</th>
-                <th class="pb-3 text-center font-semibold uppercase tracking-wider">Luar Radius</th>
-                <th class="pb-3 text-right font-semibold uppercase tracking-wider">% Kehadiran</th>
+                <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Karyawan</th>
+                <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Departemen</th>
+                <th class="whitespace-nowrap px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider">Total Hari</th>
+                <th class="whitespace-nowrap px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider">Tepat Waktu</th>
+                <th class="whitespace-nowrap px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider">Terlambat</th>
+                <th class="whitespace-nowrap px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider">Plg Cepat</th>
+                <th class="whitespace-nowrap px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider">Tidak Hadir</th>
+                <th class="whitespace-nowrap px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider">Luar Radius</th>
+                <th class="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider">% Kehadiran</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-surface-muted text-text-primary">
               {#each data.recap as k}
-                <tr class="hover:bg-paper/50">
-                  <td class="py-3 max-w-[140px] sm:max-w-[200px]">
+                <tr class="transition-colors hover:bg-paper/70">
+                  <td class="align-middle px-4 py-3 max-w-[140px] sm:max-w-[200px]">
                     <p class="font-semibold text-text-primary truncate">{k.fullName}</p>
                     <p class="text-[11px] text-text-muted truncate">{k.nip}</p>
                   </td>
-                  <td class="py-3 max-w-[120px] sm:max-w-[180px] truncate">{k.departmentName}</td>
-                  <td class="py-3 text-center font-medium">{k.totalDays}</td>
-                  <td class="py-3 text-center">
+                  <td class="align-middle px-4 py-3 max-w-[120px] sm:max-w-[180px] truncate">{k.departmentName}</td>
+                  <td class="align-middle px-4 py-3 text-center font-medium">{k.totalDays}</td>
+                  <td class="align-middle px-4 py-3 text-center">
                     <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
                       {k.onTimeCount}
                     </span>
                   </td>
-                  <td class="py-3 text-center">
+                  <td class="align-middle px-4 py-3 text-center">
                     {#if k.lateCount > 0}
                       <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700" title="Total {k.totalLateMinutes} menit">
                         {k.lateCount} ({k.totalLateMinutes}m)
@@ -654,7 +655,7 @@
                       <span class="text-text-muted">0</span>
                     {/if}
                   </td>
-                  <td class="py-3 text-center">
+                  <td class="align-middle px-4 py-3 text-center">
                     {#if k.earlyLeaveCount > 0}
                       <span class="rounded-full bg-orange-50 px-2 py-0.5 text-[11px] font-bold text-orange-700" title="Total {k.totalEarlyLeaveMinutes} menit">
                         {k.earlyLeaveCount}
@@ -663,7 +664,7 @@
                       <span class="text-text-muted">0</span>
                     {/if}
                   </td>
-                  <td class="py-3 text-center">
+                  <td class="align-middle px-4 py-3 text-center">
                     {#if k.absentCount > 0}
                       <span class="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700">
                         {k.absentCount}
@@ -672,7 +673,7 @@
                       <span class="text-text-muted">0</span>
                     {/if}
                   </td>
-                  <td class="py-3 text-center">
+                  <td class="align-middle px-4 py-3 text-center">
                     {#if k.outsideRadiusCount > 0}
                       <span class="rounded-full bg-purple-50 px-2 py-0.5 text-[11px] font-bold text-purple-700">
                         {k.outsideRadiusCount}
@@ -681,7 +682,7 @@
                       <span class="text-text-muted">0</span>
                     {/if}
                   </td>
-                  <td class="py-3 text-right">
+                  <td class="align-middle px-4 py-3 text-right">
                     <span class="font-mono font-bold {k.attendanceRate >= 90 ? 'text-emerald-600' : k.attendanceRate >= 75 ? 'text-amber-600' : 'text-red-600'}">
                       {k.attendanceRate}%
                     </span>
@@ -701,33 +702,33 @@
           Tidak ada data presensi yang sesuai dengan filter.
         </div>
       {:else}
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
+        <div class="overflow-x-auto rounded-xl border border-border-subtle">
+          <table class="w-full min-w-[900px] text-left text-xs">
             <thead class="border-b border-surface-muted text-text-muted">
               <tr>
-                <th class="pb-3 font-semibold uppercase tracking-wider">Tanggal</th>
-                <th class="pb-3 font-semibold uppercase tracking-wider">Karyawan</th>
-                <th class="pb-3 font-semibold uppercase tracking-wider">Departemen</th>
-                <th class="pb-3 font-semibold uppercase tracking-wider">Jam Masuk</th>
-                <th class="pb-3 font-semibold uppercase tracking-wider">Jam Pulang</th>
-                <th class="pb-3 font-semibold uppercase tracking-wider">Status</th>
-                <th class="pb-3 font-semibold uppercase tracking-wider">Jarak Kantor</th>
-                <th class="pb-3 font-semibold uppercase tracking-wider">Integritas GPS</th>
-                <th class="pb-3 text-right font-semibold uppercase tracking-wider">Foto</th>
+                <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Tanggal</th>
+                <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Karyawan</th>
+                <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Departemen</th>
+                <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Jam Masuk</th>
+                <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Jam Pulang</th>
+                <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Status</th>
+                <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Jarak Kantor</th>
+                <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Integritas GPS</th>
+                <th class="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider">Foto</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-surface-muted text-text-primary">
               {#each data.attendances as r}
-                <tr class="hover:bg-paper/50">
-                  <td class="py-3 font-bold text-text-primary whitespace-nowrap">{r.work_date}</td>
-                  <td class="py-3 max-w-[140px] sm:max-w-[200px]">
+                <tr class="transition-colors hover:bg-paper/70">
+                  <td class="align-middle px-4 py-3 font-bold text-text-primary whitespace-nowrap">{r.work_date}</td>
+                  <td class="align-middle px-4 py-3 max-w-[140px] sm:max-w-[200px]">
                     <p class="font-semibold text-text-primary truncate">{r.profile?.full_name || '-'}</p>
                     <p class="text-[11px] text-text-muted truncate">{r.profile?.nip || '-'}</p>
                   </td>
-                  <td class="py-3 max-w-[120px] sm:max-w-[180px] truncate">{r.profile?.department?.name || '-'}</td>
-                  <td class="py-3 font-mono font-medium whitespace-nowrap">{formatTime(r.check_in_at)}</td>
-                  <td class="py-3 font-mono font-medium whitespace-nowrap">{formatTime(r.check_out_at)}</td>
-                  <td class="py-3 whitespace-nowrap">
+                  <td class="align-middle px-4 py-3 max-w-[120px] sm:max-w-[180px] truncate">{r.profile?.department?.name || '-'}</td>
+                  <td class="align-middle px-4 py-3 font-mono font-medium whitespace-nowrap">{formatTime(r.check_in_at)}</td>
+                  <td class="align-middle px-4 py-3 font-mono font-medium whitespace-nowrap">{formatTime(r.check_out_at)}</td>
+                  <td class="align-middle px-4 py-3 whitespace-nowrap">
                     {#if r.status === 'tepat_waktu'}
                       <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Tepat Waktu</span>
                     {:else if r.status === 'terlambat'}
@@ -741,7 +742,7 @@
                       </span>
                     {/if}
                   </td>
-                  <td class="py-3 whitespace-nowrap">
+                  <td class="align-middle px-4 py-3 whitespace-nowrap">
                     {#if r.check_in_distance_m !== null}
                       <span class="{r.check_in_distance_m > data.radiusM ? 'font-bold text-amber-700' : 'text-text-secondary'}">
                         {r.check_in_distance_m}m
@@ -753,7 +754,7 @@
                       <span class="text-text-muted">-</span>
                     {/if}
                   </td>
-                  <td class="py-3 whitespace-nowrap">
+                  <td class="align-middle px-4 py-3 whitespace-nowrap">
                     {#if r.is_suspicious_location}
                       <span class="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-700" title={r.location_flags ? r.location_flags.join(', ') : 'Indikasi manipulasi lokasi'}>
                         <AlertTriangle class="h-3 w-3 text-red-600" />
@@ -766,7 +767,7 @@
                       </span>
                     {/if}
                   </td>
-                  <td class="py-3 text-right">
+                  <td class="align-middle px-4 py-3 text-right">
                     <div class="flex items-center justify-end gap-1.5">
                       {#if r.check_in_photo}
                         <button
@@ -817,7 +818,7 @@
 
       <div class="mt-4 flex min-h-64 items-center justify-center rounded-2xl bg-surface-muted overflow-hidden">
         {#if photoLoading}
-          <div class="h-6 w-6 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent"></div>
+          <div class="skeleton-shimmer h-56 w-full rounded-xl" role="status" aria-label="Memuat foto"></div>
         {:else if selectedPhotoUrl}
           <img src={selectedPhotoUrl} alt="Foto Presensi" class="w-full object-cover" />
         {:else}
