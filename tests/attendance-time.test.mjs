@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getAttendanceWindow, getJakartaClockMinutes, parseClockMinutes } from '../src/lib/attendance-time.js';
+import { formatClockTime, getAttendanceWindow, getCheckoutWindow, getJakartaClockMinutes, getJakartaClockSeconds, parseClockMinutes } from '../src/lib/attendance-time.js';
 
 test('Jam Masuk is a lateness deadline, not the opening time', () => {
   assert.deepEqual(getAttendanceWindow({ currentMinutes: 7 * 60, workStart: '08:00', workEnd: '16:00', toleranceMinutes: 15 }), {
@@ -67,6 +67,21 @@ test('on-time and check-out calculations accept HH:mm:ss schedule values', () =>
   assert.equal(earlyLeaveMinutes, 60);
   assert.equal(Number.isFinite(earlyLeaveMinutes), true);
   assert.equal(Number.isInteger(earlyLeaveMinutes), true);
+});
+
+test('checkout unlocks at configured WIB time with second-level precision', () => {
+  const checkout = (iso, workEnd = '16:00:00') => getCheckoutWindow({
+    currentSeconds: getJakartaClockSeconds(new Date(iso)),
+    workEnd
+  });
+
+  assert.deepEqual(checkout('2026-12-25T08:59:59.000Z'), { allowed: false, phase: 'before_deadline' });
+  assert.deepEqual(checkout('2026-12-25T09:00:00.000Z'), { allowed: true, phase: 'open' });
+  assert.deepEqual(checkout('2026-12-25T11:15:00.000Z'), { allowed: true, phase: 'open' });
+  assert.deepEqual(checkout('2026-12-25T09:00:00.000Z', '16:00'), { allowed: true, phase: 'open' });
+  assert.equal(formatClockTime('16:00:00'), '16:00');
+  assert.equal(formatClockTime('16:00'), '16:00');
+  assert.equal(getCheckoutWindow({ currentSeconds: 57600, workEnd: 'invalid' }).phase, 'invalid_configuration');
 });
 
 test('invalid schedule and tolerance are reported instead of producing NaN minutes', () => {

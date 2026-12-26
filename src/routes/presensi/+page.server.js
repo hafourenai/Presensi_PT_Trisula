@@ -34,6 +34,7 @@ export const load = async ({ locals }) => {
 
   return {
     today,
+    serverNow: Date.now(),
     attendance,
     settings: {
       work_start: settings?.work_start || '08:00',

@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import { supabaseAdmin } from '$lib/server/admin.js';
 import { calculateDistance } from '$lib/geo.js';
-import { getAttendanceWindow, getJakartaClockMinutes, parseClockMinutes } from '$lib/attendance-time.js';
+import { formatClockTime, getAttendanceWindow, getCheckoutWindow, getJakartaClockMinutes, getJakartaClockSeconds, parseClockMinutes } from '$lib/attendance-time.js';
 import { createAuditLog } from '$lib/server/audit.js';
 import { alertUnrecognizedDevice } from '$lib/server/notifications.js';
 
@@ -84,6 +84,35 @@ export async function POST({ request, locals, getClientAddress }) {
       hour12: false
     });
     const timeFormatted = timeFormatter.format(now);
+
+    // Guard checkout before any device, photo, or attendance writes; use server WIB time only.
+    if (type === 'out') {
+      const { data: checkoutSettings, error: checkoutSettingsError } = await supabaseAdmin
+        .from('settings').select('work_end').eq('id', 1).single();
+      if (checkoutSettingsError || !checkoutSettings) {
+        console.error('Gagal membaca jadwal presensi pulang:', checkoutSettingsError || 'Pengaturan tidak ditemukan');
+        return json({ success: false, message: 'Pengaturan jam pulang tidak dapat dibaca. Presensi belum dicatat.' }, { status: 500 });
+      }
+      const checkoutWindow = getCheckoutWindow({ currentSeconds: getJakartaClockSeconds(now), workEnd: checkoutSettings.work_end });
+      const checkoutTime = formatClockTime(checkoutSettings.work_end);
+      if (checkoutWindow.phase === 'invalid_configuration' || !checkoutTime) {
+        console.error('Konfigurasi jam pulang tidak valid:', checkoutSettings.work_end);
+        return json({ success: false, message: 'Konfigurasi jam pulang tidak valid. Hubungi administrator; presensi belum dicatat.' }, { status: 500 });
+      }
+      if (!checkoutWindow.allowed) {
+        return json({ success: false, message: `Presensi pulang baru dapat diakses mulai pukul ${checkoutTime} WIB.` }, { status: 400 });
+      }
+
+      const { data: checkoutAttendance, error: checkoutAttendanceError } = await supabaseAdmin
+        .from('attendances').select('check_in_at').eq('user_id', user.id).eq('work_date', today).maybeSingle();
+      if (checkoutAttendanceError) {
+        console.error('Gagal membaca presensi masuk hari ini:', checkoutAttendanceError);
+        return json({ success: false, message: 'Data presensi hari ini tidak dapat diverifikasi. Presensi belum dicatat.' }, { status: 500 });
+      }
+      if (!checkoutAttendance?.check_in_at) {
+        return json({ success: false, message: 'Anda belum melakukan presensi masuk hari ini.' }, { status: 400 });
+      }
+    }
 
     // Verifikasi & Bind Device (tidak pernah auto-register perangkat utama secara diam-diam)
     const { data: userDevices, error: devicesError } = await supabaseAdmin

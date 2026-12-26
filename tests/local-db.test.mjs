@@ -229,6 +229,19 @@ test('Standalone local_schema.sql and createLocalDbClient support all app query 
   assert.equal(oldAdmin.role, 'admin_hr');
 });
 
+test('attendance API guards checkout before any write and accepts the configured WIB start', async () => {
+  const api = await readFile(new URL('../src/routes/api/presensi/+server.js', import.meta.url), 'utf8');
+  const guardIndex = api.indexOf('Guard checkout before any device, photo, or attendance writes');
+  const deviceIndex = api.indexOf('// Verifikasi & Bind Device');
+  const uploadIndex = api.indexOf(".from('attendance-photos')");
+  assert.ok(guardIndex >= 0 && guardIndex < deviceIndex && guardIndex < uploadIndex);
+  assert.match(api, /getCheckoutWindow\(\{ currentSeconds: getJakartaClockSeconds\(now\), workEnd: checkoutSettings\.work_end \}\)/);
+  assert.match(api, /Presensi pulang baru dapat diakses mulai pukul \$\{checkoutTime\} WIB/);
+  assert.match(api, /status: 400/);
+  assert.match(api, /if \(!checkoutAttendance\?\.check_in_at\)/);
+  assert.match(api, /type === 'out'/);
+});
+
 test('attendance API checks database write results before returning success', async () => {
   const api = await readFile(new URL('../src/routes/api/presensi/+server.js', import.meta.url), 'utf8');
   assert.match(api, /attendanceWrite\.error \|\| !attendanceWrite\.data/);

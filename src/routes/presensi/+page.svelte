@@ -21,12 +21,14 @@
   } from '@lucide/svelte';
   import { getBrowserInfo, getOrCreateDeviceId } from '$lib/device.js';
   import { calculateDistance } from '$lib/geo.js';
-  import { getAttendanceWindow } from '$lib/attendance-time.js';
+  import { formatClockTime, getAttendanceWindow, getCheckoutWindow, getJakartaClockSeconds } from '$lib/attendance-time.js';
 
   let { data } = $props();
 
   let attendance = $state(data.attendance);
   let currentTime = $state('');
+  let serverClockOffset = $state(0);
+  let currentSeconds = $state(getJakartaClockSeconds());
   let timeInterval;
 
   // Device Sync State
@@ -85,6 +87,9 @@
   }
 
   let currentMinutes = $state(getCurrentMinutes());
+  const checkoutTime = $derived(formatClockTime(data.settings.work_end));
+  const checkoutWindow = $derived(getCheckoutWindow({ currentSeconds, workEnd: data.settings.work_end }));
+  const checkoutAllowed = $derived(hasCheckedIn && !hasCheckedOut && checkoutWindow.allowed);
 
   const timeStatus = $derived.by(() => {
     const window = getAttendanceWindow({
@@ -106,17 +111,20 @@
   });
 
   function updateClock() {
+    const now = new Date(Date.now() - serverClockOffset);
     currentTime = new Intl.DateTimeFormat('id-ID', {
       timeZone: 'Asia/Jakarta',
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
       hour12: false
-    }).format(new Date());
+    }).format(now);
+    currentSeconds = getJakartaClockSeconds(now);
   }
 
   onMount(async () => {
     currentDeviceInfo = getBrowserInfo();
+    serverClockOffset = Date.now() - data.serverNow;
     updateClock();
     timeInterval = setInterval(() => {
       updateClock();
@@ -266,8 +274,12 @@
   }
 
   async function startAttendanceFlow(type) {
+    if (type === 'out' && !getCheckoutWindow({ currentSeconds, workEnd: data.settings.work_end }).allowed) {
+      submitResult = { success: false, message: `Presensi pulang baru dapat diakses mulai pukul ${checkoutTime} WIB.` };
+      return;
+    }
     // Validasi waktu kerja
-    if (!timeStatus.allowed) {
+    if (type === 'in' && !timeStatus.allowed) {
       submitResult = {
         success: false,
         message: timeStatus.message
@@ -371,6 +383,10 @@
   }
 
   async function submitAttendance() {
+    if (activeType === 'out' && !getCheckoutWindow({ currentSeconds, workEnd: data.settings.work_end }).allowed) {
+      submitResult = { success: false, message: `Presensi pulang baru dapat diakses mulai pukul ${checkoutTime} WIB.` };
+      return;
+    }
     if (!capturedPhoto) return;
 
     submitting = true;
@@ -515,9 +531,10 @@
       </header>
       <div class="attendance-card-bottom">
         <p class="numeric-time">{hasCheckedOut ? new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).format(new Date(attendance.check_out_at)) + ' WIB' : '--:--'}</p>
-        <button class="attendance-camera" type="button" aria-label="Ambil foto presensi pulang" onclick={() => startAttendanceFlow('out')} disabled={!hasCheckedIn || hasCheckedOut || !timeStatus.allowed || cameraLoading}><Camera size={18} /></button>
+        <button class="attendance-camera" type="button" aria-label="Ambil foto presensi pulang" onclick={() => startAttendanceFlow('out')} disabled={!hasCheckedIn || hasCheckedOut || !checkoutWindow.allowed || cameraLoading}><Camera size={18} /></button>
       </div>
       {#if hasCheckedOut && attendance.check_out_distance_m !== null}<p class="attendance-distance">Jarak: {attendance.check_out_distance_m} m dari kantor</p>{/if}
+      {#if hasCheckedIn && !hasCheckedOut && !checkoutWindow.allowed && checkoutTime}<p class="attendance-distance text-amber-700">Dibuka pukul {checkoutTime} WIB</p>{/if}
     </article>
   </div>
 
@@ -782,7 +799,7 @@
         {:else if !hasCheckedOut && !attendanceCompleted}
           <button
             onclick={() => startAttendanceFlow('out')}
-            disabled={cameraLoading || !timeStatus.allowed}
+            disabled={cameraLoading || !checkoutAllowed}
             class="flex w-full min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-700 p-5 text-sm font-bold text-white shadow-lg shadow-teal-600/25 transition hover:from-teal-700 hover:to-emerald-800 hover:shadow-teal-600/35 active:scale-[0.99] focus:ring-4 focus:ring-teal-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {#if cameraLoading && activeType === 'out'}
@@ -793,8 +810,8 @@
               <span>Presensi Pulang Sekarang</span>
             {/if}
           </button>
-          {#if !timeStatus.allowed}
-            <p class="text-center text-xs text-amber-600 font-medium">{timeStatus.message}</p>
+          {#if hasCheckedIn && !hasCheckedOut && !checkoutWindow.allowed && checkoutTime}
+            <p class="text-center text-xs font-medium text-amber-700">Presensi pulang dibuka pukul {checkoutTime} WIB.</p>
           {/if}
         {:else}
           <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-6 text-center">
