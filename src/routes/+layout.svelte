@@ -406,7 +406,7 @@
         <nav
           aria-label="Navigasi karyawan"
           class="employee-bottom-nav fixed right-0 bottom-0 left-0 z-40 grid h-[76px] grid-cols-3 items-center border-t border-rule/80 bg-white/95 px-3 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg sm:hidden"
-          style={`--active-index: ${page.url.pathname === '/riwayat' ? 0 : page.url.pathname === '/profil' ? 2 : 1}`}
+          style={`--bubble-left: ${page.url.pathname === '/riwayat' ? 'calc(16.6667% + 8px)' : page.url.pathname === '/profil' ? 'calc(83.3333% - 8px)' : '50%'}`}
         >
           <span class="nav-bubble" aria-hidden="true"></span>
           <a

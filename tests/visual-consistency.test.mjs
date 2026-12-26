@@ -50,7 +50,9 @@ test('mobile navigation has a sliding active bubble across Riwayat, Presensi and
   const layout = await readFile(new URL('../src/routes/+layout.svelte', import.meta.url), 'utf8');
   const css = await readFile(new URL('../src/app.css', import.meta.url), 'utf8');
   assert.match(layout, /class="nav-bubble"/);
-  assert.match(css, /transform: translateX\(calc\(var\(--active-index\) \* 100%\)\)/);
+  assert.match(css, /width: 52px;[\s\S]*height: 52px;[\s\S]*aspect-ratio: 1 \/ 1;[\s\S]*border-radius: 9999px;/);
+  assert.match(css, /left: var\(--bubble-left\);[\s\S]*transform: translateX\(-50%\)/);
+  assert.match(layout, /--bubble-left:[\s\S]*'calc\(16\.6667% \+ 8px\)'[\s\S]*'calc\(83\.3333% - 8px\)'/);
   assert.match(layout, /href="\/riwayat"[\s\S]*href="\/presensi"[\s\S]*href="\/profil"/);
 });
 
