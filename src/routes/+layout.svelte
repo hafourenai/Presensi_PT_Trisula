@@ -67,6 +67,7 @@
   const isKaryawan = $derived(role === 'karyawan');
   const isAdminOrOwner = $derived(['administrator', 'admin_hr'].includes(role));
   const isSuperAdmin = $derived(role === 'administrator');
+  const pendingPasswordRequestCount = $derived(data?.pendingPasswordRequestCount ?? 0);
 
   // Halaman mandiri (tanpa shell sidebar)
   const isAuthPage = $derived(
@@ -147,7 +148,10 @@
               class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition {page.url.pathname.startsWith('/admin/akun') ? 'bg-brand-soft text-brand-hover font-semibold shadow-xs' : 'text-text-secondary hover:bg-paper hover:text-text-primary'}"
             >
               <ShieldCheck class="h-4 w-4" />
-              <span>Monitoring Akun</span>
+              <span class="flex-1">Monitoring Akun</span>
+              {#if pendingPasswordRequestCount > 0}
+                <span class="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold tabular-nums text-rose-800" aria-label={`${pendingPasswordRequestCount} permintaan password menunggu`}>{pendingPasswordRequestCount > 99 ? '99+' : pendingPasswordRequestCount}</span>
+              {/if}
             </a>
 
             <a
@@ -256,7 +260,10 @@
                   class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 {page.url.pathname.startsWith('/admin/akun') ? 'bg-brand-soft text-brand-hover font-semibold' : 'text-text-secondary'}"
                 >
                   <ShieldCheck class="h-4 w-4" />
-                  <span>Monitoring Akun</span>
+                  <span class="flex-1">Monitoring Akun</span>
+                  {#if pendingPasswordRequestCount > 0}
+                    <span class="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold tabular-nums text-rose-800" aria-label={`${pendingPasswordRequestCount} permintaan password menunggu`}>{pendingPasswordRequestCount > 99 ? '99+' : pendingPasswordRequestCount}</span>
+                  {/if}
                 </a>
                 <a
                   href="/admin/audit-log"

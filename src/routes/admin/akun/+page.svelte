@@ -7,6 +7,15 @@
   let targetDeleteAccount = $state(null);
   let deleteNipInput = $state('');
   let isDeleting = $state(false);
+  let isPasswordAction = $state(false);
+
+  function formatWib(value) {
+    if (!value) return '-';
+    return new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', hour12: false
+    }).format(new Date(value)) + ' WIB';
+  }
 </script>
 
 <svelte:head>
@@ -20,6 +29,10 @@
       Kontrol otoritas, manajemen role (Administrator, Pemilik, Admin HR, Karyawan), lokasi penempatan, dan penghapusan akun dari database
     </p>
   </div>
+
+  {#if form?.successPasswordAction}
+    <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800" role="status">{form.successPasswordAction}</div>
+  {/if}
 
   {#if form?.successRole}
     <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800">
@@ -43,6 +56,78 @@
     <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-800">
       {form.error}
     </div>
+  {/if}
+
+  {#if data.isAdministrator}
+    <section class="rounded-3xl border border-rule/80 bg-white p-4 shadow-xs sm:p-6" aria-labelledby="password-requests-title">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-surface-muted pb-4">
+        <div>
+          <h2 id="password-requests-title" class="text-sm font-bold text-text-primary">Permintaan Reset / Ganti Password</h2>
+          <p class="mt-1 text-xs text-text-secondary">Tinjau permintaan pengguna sebelum mereset ke password default.</p>
+        </div>
+        <span class="rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand-hover">{data.pendingPasswordRequests.length} menunggu</span>
+      </div>
+
+      {#if data.pendingPasswordRequests.length === 0}
+        <div class="py-8 text-center text-xs text-text-secondary">Tidak ada permintaan password yang menunggu keputusan.</div>
+      {:else}
+        <div class="divide-y divide-surface-muted">
+          {#each data.pendingPasswordRequests as item (item.id)}
+            {@const target = data.accounts.find((account) => account.id === item.user_id)}
+            <article class="grid gap-4 py-4 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.8fr)]">
+              <div class="min-w-0 space-y-2 text-xs">
+                <div class="flex flex-wrap items-center gap-2">
+                  <strong class="text-sm text-text-primary">{target?.full_name || 'Akun tidak ditemukan'}</strong>
+                  <span class="rounded-full bg-surface-muted px-2 py-0.5 text-[10px] font-bold text-text-primary">{target?.role || 'unknown'}</span>
+                  <span class="rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-bold text-brand-hover">{item.request_type === 'forgot' ? 'Lupa Password' : 'Ganti Password'}</span>
+                </div>
+                <p class="text-text-secondary">NIP: <strong class="text-text-primary">{item.nip}</strong> · Diajukan {formatWib(item.created_at)}</p>
+                {#if item.reason}<p class="break-words text-text-secondary"><strong class="text-text-primary">Alasan:</strong> {item.reason}</p>{/if}
+                <p class="break-all text-text-secondary">Perangkat: <strong class="text-text-primary">{item.requested_device_name || 'Perangkat Utama'}</strong>{item.request_ip ? ` · IP: ${item.request_ip}` : ''}</p>
+              </div>
+              <div class="min-w-0">
+                <form method="POST" action="?/approvePasswordRequest" use:enhance={() => {
+                  isPasswordAction = true;
+                  return async ({ update }) => { isPasswordAction = false; await update(); };
+                }} class="space-y-2">
+                  <input type="hidden" name="request_id" value={item.id} />
+                  <label class="sr-only" for={`approve-note-${item.id}`}>Catatan administrator untuk {item.nip}</label>
+                  <input id={`approve-note-${item.id}`} name="admin_note" maxlength="500" placeholder="Catatan singkat (opsional)" class="w-full rounded-xl border border-rule bg-paper/50 px-3 py-2 text-xs text-text-primary focus:border-brand focus:bg-white focus:outline-none" />
+                  <div class="flex flex-wrap gap-2">
+                    <button type="submit" disabled={isPasswordAction} onclick={(event) => {
+                      if (!confirm(`Terima permintaan ${item.nip} dan reset password menjadi "password1234"? Pengguna wajib menggantinya saat login berikutnya.`)) event.preventDefault();
+                    }} class="rounded-xl bg-brand px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-60">{isPasswordAction ? 'Memproses...' : 'Terima & Reset'}</button>
+                    <button type="submit" formaction="?/rejectPasswordRequest" disabled={isPasswordAction} onclick={(event) => {
+                      if (!confirm(`Tolak permintaan password dari ${item.nip}?`)) event.preventDefault();
+                    }} class="rounded-xl border border-rule bg-white px-3.5 py-2 text-xs font-semibold text-text-secondary hover:bg-paper disabled:opacity-60">Tolak</button>
+                  </div>
+                </form>
+              </div>
+            </article>
+          {/each}
+        </div>
+      {/if}
+
+      <details class="mt-3 border-t border-surface-muted pt-3">
+        <summary class="cursor-pointer text-xs font-semibold text-text-secondary">Riwayat terbaru ({data.recentPasswordRequests.length})</summary>
+        {#if data.recentPasswordRequests.length === 0}
+          <p class="py-4 text-xs text-text-muted">Belum ada permintaan yang diproses.</p>
+        {:else}
+          <div class="mt-2 divide-y divide-surface-muted">
+            {#each data.recentPasswordRequests as item (item.id)}
+              {@const target = data.accounts.find((account) => account.id === item.user_id)}
+              <div class="flex flex-wrap items-start justify-between gap-2 py-3 text-xs">
+                <div class="min-w-0">
+                  <p class="font-semibold text-text-primary">{target?.full_name || item.nip} · {item.nip}</p>
+                  <p class="mt-0.5 text-text-secondary">{item.status === 'approved' ? 'Disetujui' : 'Ditolak'}{item.admin_note ? ` · ${item.admin_note}` : ''}</p>
+                </div>
+                <time class="shrink-0 text-[11px] text-text-muted">{formatWib(item.reviewed_at || item.created_at)}</time>
+              </div>
+            {/each}
+          </div>
+        {/if}
+      </details>
+    </section>
   {/if}
 
   <div class="rounded-3xl border border-rule/80 bg-white p-4 shadow-xs sm:p-6">
@@ -158,6 +243,16 @@
                       >
                         Simpan
                       </button>
+                    </form>
+
+                    <form method="POST" action="?/forceResetPassword" use:enhance={() => {
+                      isPasswordAction = true;
+                      return async ({ update }) => { isPasswordAction = false; await update(); };
+                    }} class="inline-flex">
+                      <input type="hidden" name="user_id" value={acc.id} />
+                      <button type="submit" disabled={isPasswordAction} onclick={(event) => {
+                        if (!confirm(`Reset password ${acc.full_name} menjadi "password1234"? must_change_password akan diaktifkan dan pengguna wajib mengganti password saat login berikutnya.`)) event.preventDefault();
+                      }} class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-60">Reset Password</button>
                     </form>
 
                     <button

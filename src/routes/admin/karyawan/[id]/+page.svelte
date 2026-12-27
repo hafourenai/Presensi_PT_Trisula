@@ -22,7 +22,7 @@
 
   let { data, form } = $props();
 
-  let resetPwdInput = $state('');
+  let isResettingPassword = $state(false);
   let showDeleteConfirm = $state(false);
   let deleteInputConfirm = $state('');
   let isDeleting = $state(false);
@@ -139,8 +139,8 @@
   </div>
 
   {#if form?.successReset}
-    <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800">
-      Kata sandi berhasil direset menjadi: <strong class="font-mono text-sm text-emerald-900">{form.resetPwd}</strong> (Karyawan wajib ganti saat login berikutnya).
+    <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800" role="status">
+      Password direset menjadi <strong class="font-mono text-sm text-emerald-900">"password1234"</strong>. Pengguna wajib menggantinya saat login berikutnya.
     </div>
   {/if}
 
@@ -223,27 +223,24 @@
 
       <!-- Reset Password Card -->
       <div class="rounded-3xl border border-rule/80 bg-white p-6 shadow-xs">
-        <h4 class="text-xs font-bold text-text-primary uppercase tracking-wider">Reset Kata Sandi Karyawan</h4>
-        <p class="mt-1 text-[11px] text-text-secondary">
-          Buat kata sandi baru. Karyawan akan diwajibkan menggantinya saat login kembali.
+        <h4 class="text-xs font-bold text-text-primary uppercase tracking-wider">Reset Password Akun</h4>
+        <p class="mt-1 text-[11px] leading-relaxed text-text-secondary">
+          Password akan direset menjadi <strong class="font-mono text-text-primary">"password1234"</strong>. Pengguna wajib membuat password baru saat login berikutnya.
         </p>
-
-        <form method="POST" action="?/resetPassword" class="mt-4 space-y-3">
-          <input
-            name="password"
-            type="text"
-            required
-            minlength="8"
-            placeholder="Kata sandi baru (min 8 char)"
-            class="w-full rounded-xl border border-rule bg-paper/50 px-3.5 py-2.5 text-xs font-mono text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none"
-          />
-          <button
-            type="submit"
-            class="w-full rounded-xl bg-brand py-2.5 text-xs font-semibold text-white hover:bg-brand-hover"
-          >
-            Reset Kata Sandi
-          </button>
-        </form>
+        {#if data.isAdministrator && data.employee.role !== 'administrator'}
+          <form method="POST" action="?/resetPassword" use:enhance={() => {
+            isResettingPassword = true;
+            return async ({ update }) => { isResettingPassword = false; await update(); };
+          }} class="mt-4">
+            <button type="submit" disabled={isResettingPassword} onclick={(event) => {
+              if (!confirm(`Reset password ${data.employee.full_name} menjadi "password1234"? Pengguna wajib menggantinya saat login berikutnya.`)) event.preventDefault();
+            }} class="w-full rounded-xl bg-brand py-2.5 text-xs font-semibold text-white hover:bg-brand-hover disabled:cursor-wait disabled:opacity-60">
+              {isResettingPassword ? 'Mereset...' : 'Reset ke "password1234"'}
+            </button>
+          </form>
+        {:else}
+          <p class="mt-3 rounded-xl border border-surface-muted bg-paper/70 p-3 text-[11px] text-text-secondary">{data.employee.role === 'administrator' ? 'Password Administrator tidak dapat direset melalui halaman ini.' : 'Hanya Administrator yang dapat mereset password akun.'}</p>
+        {/if}
       </div>
 
       <!-- Hapus Akun Permanen (Khusus Administrator) -->

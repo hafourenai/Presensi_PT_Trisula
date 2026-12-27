@@ -1,8 +1,18 @@
 import { supabaseAdmin } from '$lib/server/admin.js';
+import { getPendingPasswordRequestCount } from '$lib/server/password-requests.js';
 
 export const load = async ({ locals }) => {
   const { session, user, profile } = await locals.safeGetSession();
   let adminNotifications = { unreadCount: 0, alerts: [] };
+  let pendingPasswordRequestCount = 0;
+
+  if (user && profile?.role === 'administrator') {
+    try {
+      pendingPasswordRequestCount = await getPendingPasswordRequestCount({ db: supabaseAdmin });
+    } catch (error) {
+      console.error('Gagal memuat jumlah permintaan password pending:', error);
+    }
+  }
 
   if (user && ['administrator', 'admin_hr'].includes(profile?.role)) {
     const targetFilter = 'target_role.eq.admin_hr,target_role.eq.administrator,target_role.is.null';
@@ -37,6 +47,7 @@ export const load = async ({ locals }) => {
     session,
     user,
     profile,
-    adminNotifications
+    adminNotifications,
+    pendingPasswordRequestCount
   };
 };

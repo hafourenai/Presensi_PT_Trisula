@@ -1,8 +1,31 @@
 import { supabaseAdmin } from '$lib/server/admin.js';
 import { fail } from '@sveltejs/kit';
 import { createAuditLog } from '$lib/server/audit.js';
+import { createNotification } from '$lib/server/notifications.js';
+import { clearVerifiedAuthCache } from '$lib/server/auth-cache.js';
+import {
+  approvePasswordRequest as approvePasswordRequestService,
+  forceResetPasswordByAdmin,
+  listPasswordRequests,
+  rejectPasswordRequest as rejectPasswordRequestService
+} from '$lib/server/password-requests.js';
 
-export const load = async () => {
+function passwordDeps() {
+  return {
+    db: supabaseAdmin,
+    authAdmin: supabaseAdmin.auth.admin,
+    createNotification,
+    createAuditLog,
+    invalidateAuthCache: () => clearVerifiedAuthCache(),
+    invalidateProfileCache: () => supabaseAdmin.invalidateCache?.('profiles')
+  };
+}
+
+function requireAdministrator(actor, user) {
+  return Boolean(user && actor?.role === 'administrator');
+}
+
+export const load = async ({ locals }) => {
   const [{ data: accounts }, { data: devices }] = await Promise.all([
     supabaseAdmin
       .from('profiles')
@@ -13,13 +36,70 @@ export const load = async () => {
       .select('id, user_id, device_name, is_trusted, last_used_at')
   ]);
 
+  const { user, profile: actor } = await locals.safeGetSession();
+  let pendingPasswordRequests = [];
+  let recentPasswordRequests = [];
+  if (requireAdministrator(actor, user)) {
+    [pendingPasswordRequests, ...recentPasswordRequests] = await Promise.all([
+      listPasswordRequests({ db: supabaseAdmin, status: 'pending', limit: 100 }),
+      listPasswordRequests({ db: supabaseAdmin, status: 'approved', limit: 30 }),
+      listPasswordRequests({ db: supabaseAdmin, status: 'rejected', limit: 30 })
+    ]);
+    recentPasswordRequests = recentPasswordRequests.flat().sort((a, b) => new Date(b.reviewed_at || b.created_at) - new Date(a.reviewed_at || a.created_at)).slice(0, 30);
+  }
+
   return {
     accounts: accounts || [],
-    devices: devices || []
+    devices: devices || [],
+    isAdministrator: requireAdministrator(actor, user),
+    pendingPasswordRequests,
+    recentPasswordRequests
   };
 };
 
 export const actions = {
+  approvePasswordRequest: async ({ request, locals }) => {
+    const { user, profile: actor } = await locals.safeGetSession();
+    if (!requireAdministrator(actor, user)) return fail(403, { error: 'Hanya Administrator yang dapat menyetujui permintaan password.' });
+    const formData = await request.formData();
+    const requestId = String(formData.get('request_id') || '').trim();
+    if (!requestId) return fail(400, { error: 'Permintaan password tidak valid.' });
+    try {
+      await approvePasswordRequestService({ deps: passwordDeps(), actor, requestId, adminNote: String(formData.get('admin_note') || '').trim() });
+      return { successPasswordAction: 'Permintaan disetujui. Password direset menjadi "password1234" dan pengguna wajib menggantinya saat login berikutnya.' };
+    } catch (error) {
+      return fail(400, { error: error.message });
+    }
+  },
+
+  rejectPasswordRequest: async ({ request, locals }) => {
+    const { user, profile: actor } = await locals.safeGetSession();
+    if (!requireAdministrator(actor, user)) return fail(403, { error: 'Hanya Administrator yang dapat menolak permintaan password.' });
+    const formData = await request.formData();
+    const requestId = String(formData.get('request_id') || '').trim();
+    if (!requestId) return fail(400, { error: 'Permintaan password tidak valid.' });
+    try {
+      await rejectPasswordRequestService({ deps: passwordDeps(), actor, requestId, adminNote: String(formData.get('admin_note') || '').trim() });
+      return { successPasswordAction: 'Permintaan password telah ditolak.' };
+    } catch (error) {
+      return fail(400, { error: error.message });
+    }
+  },
+
+  forceResetPassword: async ({ request, locals }) => {
+    const { user, profile: actor } = await locals.safeGetSession();
+    if (!requireAdministrator(actor, user)) return fail(403, { error: 'Hanya Administrator yang dapat mereset password.' });
+    const formData = await request.formData();
+    const userId = String(formData.get('user_id') || '').trim();
+    if (!userId) return fail(400, { error: 'Target akun tidak valid.' });
+    try {
+      await forceResetPasswordByAdmin({ deps: passwordDeps(), actor, userId });
+      return { successPasswordAction: 'Password akun direset menjadi "password1234". Pengguna wajib menggantinya saat login berikutnya.' };
+    } catch (error) {
+      return fail(400, { error: error.message });
+    }
+  },
+
   updateRole: async ({ request, locals }) => {
     const { user, profile: actor } = await locals.safeGetSession();
     if (!user || actor?.role !== 'administrator') {

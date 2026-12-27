@@ -1,8 +1,12 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { supabaseAdmin } from '$lib/server/admin.js';
 import { createAuditLog } from '$lib/server/audit.js';
+import { createNotification } from '$lib/server/notifications.js';
+import { clearVerifiedAuthCache } from '$lib/server/auth-cache.js';
+import { forceResetPasswordByAdmin } from '$lib/server/password-requests.js';
 
-export const load = async ({ params }) => {
+export const load = async ({ params, locals }) => {
+  const { profile: actor } = await locals.safeGetSession();
   const id = params.id;
 
   // Profil Karyawan
@@ -40,6 +44,7 @@ export const load = async ({ params }) => {
 
   return {
     employee,
+    isAdministrator: actor?.role === 'administrator',
     departments: departments || [],
     recentAttendances: recentAttendances || [],
     devices: devices || []
@@ -82,47 +87,30 @@ export const actions = {
     return { successStatus: true };
   },
 
-  resetPassword: async ({ params, request, locals }) => {
+  resetPassword: async ({ params, locals }) => {
     const { user, profile: actor } = await locals.safeGetSession();
-    if (!user || !actor || !['administrator', 'admin_hr'].includes(actor.role)) {
-      return fail(403, { error: 'Akses ditolak.' });
+    if (!user || actor?.role !== 'administrator') {
+      return fail(403, { errorReset: 'Hanya Administrator yang dapat mereset password.' });
     }
 
-    const id = params.id;
-    const formData = await request.formData();
-    const newPassword = String(formData.get('password') || '').trim();
-
-    if (!newPassword || newPassword.length < 8) {
-      return fail(400, { errorReset: 'Kata sandi baru minimal 8 karakter.' });
+    try {
+      await forceResetPasswordByAdmin({
+        deps: {
+          db: supabaseAdmin,
+          authAdmin: supabaseAdmin.auth.admin,
+          createNotification,
+          createAuditLog,
+          invalidateAuthCache: () => clearVerifiedAuthCache(),
+          invalidateProfileCache: () => supabaseAdmin.invalidateCache?.('profiles')
+        },
+        actor,
+        userId: params.id,
+        adminNote: 'Direset langsung oleh administrator dari halaman detail akun'
+      });
+      return { successReset: true };
+    } catch (error) {
+      return fail(400, { errorReset: error.message });
     }
-
-    const { data: target } = await supabaseAdmin.from('profiles').select('role').eq('id', id).single();
-    if (target?.role === 'administrator') {
-      return fail(403, { errorReset: 'Anda tidak dapat mereset password akun Administrator.' });
-    }
-
-    const { error: resetErr } = await supabaseAdmin.auth.admin.updateUserById(id, {
-      password: newPassword
-    });
-
-    if (resetErr) {
-      return fail(500, { errorReset: 'Gagal mereset kata sandi di Auth server.' });
-    }
-
-    // Set must_change_password = true
-    await supabaseAdmin
-      .from('profiles')
-      .update({ must_change_password: true, updated_at: new Date().toISOString() })
-      .eq('id', id);
-
-    await createAuditLog({
-      actorId: user.id,
-      action: 'admin_reset_employee_password',
-      targetType: 'profiles',
-      targetId: id
-    });
-
-    return { successReset: true, resetPwd: newPassword };
   },
 
   updateLocation: async ({ params, request, locals }) => {
