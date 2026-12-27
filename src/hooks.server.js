@@ -106,7 +106,7 @@ export async function handle({ event, resolve }) {
         needsDeviceRegistration = !trustedDevices || trustedDevices.length === 0;
       }
       if (!needsDeviceRegistration) {
-        throw redirect(303, isKaryawanRole ? '/presensi' : '/admin/dashboard');
+        throw redirect(303, isKaryawanRole ? '/presensi/mobile' : '/admin/dashboard');
       }
     }
 
@@ -114,7 +114,7 @@ export async function handle({ event, resolve }) {
       if (profile.must_change_password) {
         throw redirect(303, '/ganti-password');
       }
-      throw redirect(303, isKaryawanRole ? '/presensi' : '/admin/dashboard');
+      throw redirect(303, isKaryawanRole ? '/presensi/mobile' : '/admin/dashboard');
     }
 
     // Isolasi Subdomain: Admin Subdomain vs Domain Utama
@@ -132,7 +132,7 @@ export async function handle({ event, resolve }) {
     if (isKaryawanRole) {
       const allowedPrefixes = ['/presensi', '/riwayat', '/profil', '/ganti-password', '/auth', '/api'];
       if (!allowedPrefixes.some((p) => url.startsWith(p))) {
-        throw redirect(303, '/presensi');
+        throw redirect(303, '/presensi/mobile');
       }
     } else if (isAdminRole) {
       if (url.startsWith('/presensi') || url.startsWith('/riwayat')) {

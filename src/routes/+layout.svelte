@@ -418,9 +418,9 @@
             <span>Riwayat</span>
           </a>
           <a
-            href="/presensi"
-            aria-current={page.url.pathname === '/presensi' ? 'page' : undefined}
-            class="nav-choice {page.url.pathname === '/presensi' ? 'nav-choice-active' : ''}"
+            href="/presensi/mobile"
+            aria-current={page.url.pathname === '/presensi/mobile' ? 'page' : undefined}
+            class="nav-choice {page.url.pathname === '/presensi/mobile' ? 'nav-choice-active' : ''}"
           >
             <Camera class="h-5 w-5" />
             <span>Presensi</span>
