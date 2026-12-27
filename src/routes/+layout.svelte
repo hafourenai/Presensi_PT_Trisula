@@ -405,7 +405,7 @@
       {#if isKaryawan}
         <nav
           aria-label="Navigasi karyawan"
-          class="employee-bottom-nav fixed right-0 bottom-0 left-0 z-40 grid h-[76px] grid-cols-3 items-center border-t border-rule/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg sm:hidden"
+          class="employee-bottom-nav fixed right-0 bottom-0 left-0 z-40 grid h-[76px] grid-cols-3 items-end border-t border-rule/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg sm:hidden"
           style={`--bubble-left: ${page.url.pathname === '/riwayat' ? '16.6667%' : page.url.pathname === '/profil' ? '83.3333%' : '50%'}`}
         >
           <span class="nav-bubble" aria-hidden="true"></span>

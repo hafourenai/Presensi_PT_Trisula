@@ -502,7 +502,7 @@
     </div>
 
     <div class="hero-meta">
-      <div><LogIn size={15} /><span>Jam Masuk</span><strong class="numeric-time">{data.settings.work_start} WIB</strong><small>+{data.settings.late_tolerance_min}m toleransi</small></div>
+      <div><LogIn size={15} /><span>Jam Masuk</span><strong class="numeric-time">{data.settings.work_start} WIB</strong><small>+{data.settings.late_tolerance_min} menit toleransi</small></div>
       <div><LogOut size={15} /><span>Jam Pulang</span><strong class="numeric-time">{data.settings.work_end} WIB</strong></div>
       <div><MapPin size={15} /><span>Lokasi Target</span><strong>{data.settings.location_name} (Radius {data.settings.office_radius_m}m)</strong></div>
     </div>
