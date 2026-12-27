@@ -1,13 +1,11 @@
 <script>
   import { onMount, onDestroy } from 'svelte';
   import { goto } from '$app/navigation';
-  import { page } from '$app/stores';
   import {
     Camera,
     MapPin,
     Clock,
     UserCircle,
-    History,
     CheckCircle,
     AlertTriangle,
     XCircle,
@@ -60,13 +58,6 @@
   // Status Presensi
   const hasCheckedIn = $derived(!!attendance?.check_in_at);
   const hasCheckedOut = $derived(!!attendance?.check_out_at);
-
-  // Current path for active nav
-  let currentPath = $state('');
-  
-  $effect(() => {
-    currentPath = $page.url.pathname;
-  });
 
   function updateClock() {
     const now = new Date(Date.now() - serverClockOffset);
@@ -537,39 +528,6 @@
     {/if}
   </main>
 
-  <!-- Bottom Navigation -->
-  <nav class="bottom-nav" aria-label="Navigasi utama">
-    <a 
-      href="/riwayat" 
-      class="nav-item {currentPath === '/riwayat' ? 'nav-item-active' : ''}"
-      aria-label="Riwayat"
-    >
-      <History size={24} />
-      <span>Riwayat</span>
-    </a>
-    
-    <div class="nav-item-center">
-      <button
-        type="button"
-        class="nav-camera-btn"
-        onclick={() => hasCheckedIn && !hasCheckedOut ? startAttendanceFlow('out') : startAttendanceFlow('in')}
-        disabled={cameraActive || (hasCheckedIn && hasCheckedOut)}
-        aria-label="Presensi"
-      >
-        <Camera size={24} />
-      </button>
-      <span class="nav-center-label {currentPath === '/presensi/mobile' ? 'nav-center-label-active' : ''}">Presensi</span>
-    </div>
-    
-    <a 
-      href="/profil" 
-      class="nav-item {currentPath === '/profil' ? 'nav-item-active' : ''}"
-      aria-label="Profil"
-    >
-      <UserCircle size={24} />
-      <span>Profil</span>
-    </a>
-  </nav>
 </div>
 
 <style>
@@ -1023,136 +981,11 @@
     font-size: 13px;
   }
 
-  /* Bottom Navigation */
-  .bottom-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: #FFFFFF;
-    border-top: 1px solid #E5E7EB;
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    align-items: end;
-    height: 64px;
-    padding-bottom: env(safe-area-inset-bottom);
-    box-shadow: 0 -4px 12px rgba(17, 26, 51, 0.04);
-    max-width: 480px;
-    margin: 0 auto;
-    overflow: visible;
-    z-index: 100;
-  }
-
-  .nav-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 4px;
-    color: #6B7280;
-    text-decoration: none;
-    min-height: 48px;
-    padding: 8px 0;
-    padding-bottom: 8px;
-    transition: color 0.2s;
-    position: relative;
-  }
-
-  .nav-item span {
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 1;
-  }
-
-  .nav-item-active {
-    color: #0A2AA8;
-  }
-
-  .nav-item-active span {
-    font-weight: 600;
-  }
-
-  .nav-item-center {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
-    position: relative;
-    padding-bottom: 8px;
-  }
-
-  .nav-camera-btn {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background: #0A2AA8;
-    border: 4px solid #FFFFFF;
-    color: #FFFFFF;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 16px rgba(10, 42, 168, 0.3);
-    transition: all 0.2s;
-    position: absolute;
-    top: -28px;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-
-  .nav-camera-btn:hover:not(:disabled) {
-    background: #0B1D63;
-    transform: translateX(-50%) translateY(-2px);
-    box-shadow: 0 6px 20px rgba(10, 42, 168, 0.4);
-  }
-
-  .nav-camera-btn:active:not(:disabled) {
-    transform: translateX(-50%) translateY(0px);
-  }
-
-  .nav-camera-btn:disabled {
-    background: #CBD5E1;
-    cursor: not-allowed;
-    box-shadow: 0 4px 12px rgba(203, 213, 225, 0.3);
-  }
-
-  .nav-center-label {
-    font-size: 12px;
-    font-weight: 500;
-    color: #6B7280;
-    line-height: 1;
-    margin-top: 32px;
-  }
-
-  .nav-center-label-active {
-    color: #0A2AA8;
-    font-weight: 600;
-  }
-
   /* Responsive */
   @media (min-width: 480px) {
     .mobile-portal {
       border-left: 1px solid #E2E6F0;
       border-right: 1px solid #E2E6F0;
-    }
-
-    .bottom-nav {
-      border-left: 1px solid #E2E6F0;
-      border-right: 1px solid #E2E6F0;
-    }
-  }
-
-  /* Ensure proper spacing on small screens */
-  @media (max-width: 374px) {
-    .nav-item span,
-    .nav-center-label {
-      font-size: 11px;
-    }
-    
-    .nav-camera-btn {
-      width: 52px;
-      height: 52px;
-      top: -26px;
     }
   }
 </style>
