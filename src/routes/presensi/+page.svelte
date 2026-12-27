@@ -547,12 +547,12 @@
     </div>
   {:else if deviceSyncData?.isTrusted}
     <!-- Perangkat Utama Terverifikasi -->
-    <div class="flex items-center justify-between rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4 text-xs shadow-xs">
-      <div class="flex items-center gap-2 text-text-primary">
-        <Smartphone class="h-4 w-4 text-emerald-600" />
-        <span>Perangkat terdaftar: <strong>{currentDeviceInfo.deviceName || 'Perangkat Utama'}</strong></span>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4 text-xs shadow-xs">
+      <div class="flex min-w-0 flex-1 items-start gap-2 text-text-primary leading-snug">
+        <Smartphone class="h-4 w-4 shrink-0 text-emerald-600" />
+        <span class="min-w-0">Perangkat terdaftar: <strong>{currentDeviceInfo.deviceName || 'Perangkat Utama'}</strong></span>
       </div>
-      <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
+      <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
         <Check class="h-3 w-3" />
         <span>Perangkat Utama</span>
       </span>
@@ -583,7 +583,7 @@
       <button
         type="button"
         onclick={startLocationWatch}
-        class="flex items-center gap-1 font-semibold text-emerald-700 hover:text-emerald-800 text-[11px]"
+        class="inline-flex shrink-0 items-center gap-1 rounded-full border border-brand/20 bg-white px-2.5 py-1 font-semibold text-brand hover:bg-brand-soft active:bg-brand-soft text-[11px]"
       >
         <RefreshCw class="h-3 w-3 {locationLoading ? 'animate-spin' : ''}" />
         <span>{locationLoading ? 'Mencari...' : 'Perbarui GPS'}</span>
@@ -598,10 +598,10 @@
       </div>
     {:else if locationData.lat !== null}
       <div class="space-y-1.5 text-[11px]">
-        <div class="flex items-center justify-between">
-          <span class="text-text-secondary">Jarak ke {data.settings.location_name}:</span>
+        <div class="flex items-start justify-between gap-3">
+          <span class="min-w-0 text-text-secondary">Jarak ke {data.settings.location_name}:</span>
           {#if distanceToOffice !== null}
-            <strong class="{distanceToOffice <= data.settings.office_radius_m ? 'text-emerald-700' : 'text-amber-700 font-bold'}">
+            <strong class="min-w-0 text-right tabular-nums {distanceToOffice <= data.settings.office_radius_m ? 'text-emerald-700' : 'text-amber-700 font-bold'}">
               {distanceToOffice} meter ({distanceToOffice <= data.settings.office_radius_m ? `Dalam radius ${data.settings.office_radius_m}m` : `Di luar radius ${data.settings.office_radius_m}m`})
             </strong>
           {:else}
@@ -609,9 +609,9 @@
           {/if}
         </div>
 
-        <div class="flex items-center justify-between">
-          <span class="text-text-secondary">Akurasi Sinyal GPS:</span>
-          <span class="font-medium {locationData.accuracy <= 30 ? 'text-emerald-700' : locationData.accuracy <= 100 ? 'text-brand-hover' : 'text-amber-700'}">
+        <div class="flex items-start justify-between gap-3">
+          <span class="shrink-0 text-text-secondary">Akurasi Sinyal GPS:</span>
+          <span class="min-w-0 text-right tabular-nums font-medium {locationData.accuracy <= 30 ? 'text-emerald-700' : locationData.accuracy <= 100 ? 'text-brand-hover' : 'text-amber-700'}">
             ±{Math.round(locationData.accuracy || 0)}m
             {#if locationData.accuracy <= 30}
               (Sangat Akurat)
@@ -624,7 +624,7 @@
         </div>
 
         {#if locationData.accuracy > 100}
-          <div class="rounded-lg bg-amber-100/70 p-2.5 text-[10px] text-amber-900 leading-relaxed mt-1 flex items-start gap-1.5">
+          <div class="mt-1 flex items-start gap-1.5 rounded-lg bg-white/80 p-3 text-xs leading-relaxed text-amber-900">
             <Info class="h-3.5 w-3.5 shrink-0 text-amber-700 mt-0.5" />
             <div>
               <strong>Petunjuk Akurasi:</strong> Jika menggunakan perangkat ponsel, pastikan mode GPS <em>"Akurasi Tinggi"</em> aktif dan berada di area terbuka agar sinyal satelit GPS dapat terkunci maksimal.
@@ -635,14 +635,6 @@
     {:else}
       <p class="text-[11px] font-medium text-red-600">{locationError || 'Lokasi GPS belum terdeteksi. Izinkan akses GPS pada browser Anda.'}</p>
     {/if}
-  </div>
-
-  <!-- Work Hours Status Badge -->
-  <div class="flex items-center justify-between rounded-2xl border {timeStatus.allowed ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50'} p-4 text-xs shadow-xs">
-    <div class="flex items-center gap-2 {timeStatus.allowed ? 'text-emerald-700' : 'text-amber-700'}">
-      <Clock class="h-4 w-4" />
-      <span>{timeStatus.message}</span>
-    </div>
   </div>
 
   <!-- Kamera & Action Section -->
@@ -783,7 +775,7 @@
           <button
             onclick={() => startAttendanceFlow('in')}
             disabled={cameraLoading || !timeStatus.allowed}
-            class="flex w-full min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 p-5 text-sm font-bold text-white shadow-lg shadow-emerald-600/25 transition hover:from-emerald-700 hover:to-teal-700 hover:shadow-emerald-600/35 active:scale-[0.99] focus:ring-4 focus:ring-emerald-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="flex w-full min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-transparent bg-brand p-5 text-sm font-bold text-white shadow-lg shadow-brand/20 transition hover:bg-brand-hover active:scale-[0.99] focus:ring-4 focus:ring-brand/20 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-200 disabled:text-slate-500 disabled:opacity-100 disabled:shadow-none"
           >
             {#if cameraLoading && activeType === 'in'}
               <div class="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
@@ -800,7 +792,7 @@
           <button
             onclick={() => startAttendanceFlow('out')}
             disabled={cameraLoading || !checkoutAllowed}
-            class="flex w-full min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-700 p-5 text-sm font-bold text-white shadow-lg shadow-teal-600/25 transition hover:from-teal-700 hover:to-emerald-800 hover:shadow-teal-600/35 active:scale-[0.99] focus:ring-4 focus:ring-teal-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="flex w-full min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-transparent bg-brand p-5 text-sm font-bold text-white shadow-lg shadow-brand/20 transition hover:bg-brand-hover active:scale-[0.99] focus:ring-4 focus:ring-brand/20 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-200 disabled:text-slate-500 disabled:opacity-100 disabled:shadow-none"
           >
             {#if cameraLoading && activeType === 'out'}
               <div class="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent"></div>

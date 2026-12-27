@@ -397,7 +397,7 @@
       </header>
 
       <!-- Page Content -->
-      <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 {isKaryawan ? 'pb-24 sm:pb-8' : 'pb-8'}">
+      <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 {isKaryawan ? 'pb-28 sm:pb-8' : 'pb-8'}">
         {@render children()}
       </main>
 
@@ -405,8 +405,8 @@
       {#if isKaryawan}
         <nav
           aria-label="Navigasi karyawan"
-          class="employee-bottom-nav fixed right-0 bottom-0 left-0 z-40 grid h-[76px] grid-cols-3 items-center border-t border-rule/80 bg-white/95 px-3 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg sm:hidden"
-          style={`--bubble-left: ${page.url.pathname === '/riwayat' ? 'calc(16.6667% + 8px)' : page.url.pathname === '/profil' ? 'calc(83.3333% - 8px)' : '50%'}`}
+          class="employee-bottom-nav fixed right-0 bottom-0 left-0 z-40 grid h-[76px] grid-cols-3 items-center border-t border-rule/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg sm:hidden"
+          style={`--bubble-left: ${page.url.pathname === '/riwayat' ? '16.6667%' : page.url.pathname === '/profil' ? '83.3333%' : '50%'}`}
         >
           <span class="nav-bubble" aria-hidden="true"></span>
           <a
