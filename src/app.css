@@ -277,9 +277,9 @@
   pointer-events: none;
 }
 .employee-bottom-nav .nav-choice-center.nav-choice-active > svg {
-  width: 26px;
-  height: 26px;
-  top: -15px;
+  width: 30px;
+  height: 30px;
+  top: -17px;
 }
 .employee-bottom-nav .nav-choice:active { transform: scale(.96); }
 .attendance-hero {
