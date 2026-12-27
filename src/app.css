@@ -222,7 +222,7 @@
 .employee-bottom-nav .nav-bubble {
   position: absolute;
   z-index: 0;
-  top: -28px;
+  top: -18px;
   left: var(--bubble-left);
   width: 56px;
   height: 56px;
@@ -259,6 +259,8 @@
   font-weight: 600;
 }
 .employee-bottom-nav .nav-choice > :first-child {
+  width: 24px;
+  height: 24px;
   transition: transform 180ms ease, color 180ms ease;
 }
 .employee-bottom-nav .nav-choice:not(.nav-choice-active):hover > :first-child,
@@ -268,7 +270,7 @@
 .employee-bottom-nav .nav-choice-active > :first-child {
   position: absolute;
   z-index: 2;
-  top: -12px;
+  top: -14px;
   left: 50%;
   color: #fff;
   transform: translateX(-50%);
