@@ -259,8 +259,8 @@
   font-weight: 600;
 }
 .employee-bottom-nav .nav-choice > :first-child {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   transition: transform 180ms ease, color 180ms ease;
 }
 .employee-bottom-nav .nav-choice:not(.nav-choice-active):hover > :first-child,
@@ -275,6 +275,11 @@
   color: #fff;
   transform: translateX(-50%);
   pointer-events: none;
+}
+.employee-bottom-nav .nav-choice-center.nav-choice-active > svg {
+  width: 26px;
+  height: 26px;
+  top: -15px;
 }
 .employee-bottom-nav .nav-choice:active { transform: scale(.96); }
 .attendance-hero {
