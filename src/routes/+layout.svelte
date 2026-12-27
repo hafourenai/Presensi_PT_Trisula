@@ -3,6 +3,7 @@
   import '../app.css';
   import { page, navigating } from '$app/state';
   import PageSkeleton from '$lib/components/PageSkeleton.svelte';
+  import { triggerAttendanceAction } from '$lib/attendance-action.js';
   import {
     LayoutDashboard,
     Camera,
@@ -317,7 +318,7 @@
             </div>
           {:else}
             <div class="flex items-center gap-2.5">
-              <div class="brand-logo-frame h-10 w-10 rounded-xl p-1">
+              <div class="brand-logo-frame h-10 w-10 rounded-xl p-1 shadow-sm">
                 <img src="/logo.jpeg" alt="Trisula Security Service" class="object-contain" />
               </div>
               <div>
@@ -377,7 +378,7 @@
           {/if}
           <a
             href="/profil"
-            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand hover:bg-paper border border-rule font-bold text-xs transition"
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand hover:bg-paper border border-rule font-bold text-xs transition"
             title="Profil Saya"
           >
             <UserCircle class="h-5 w-5" />
@@ -419,7 +420,9 @@
           </a>
           <a
             href="/presensi/mobile"
+            aria-label={page.url.pathname === '/presensi/mobile' ? 'Mulai atau lanjutkan presensi hari ini' : 'Buka presensi'}
             aria-current={page.url.pathname === '/presensi/mobile' ? 'page' : undefined}
+            onclick={(event) => { if (page.url.pathname === '/presensi/mobile') { event.preventDefault(); triggerAttendanceAction(); } }}
             class="nav-choice nav-choice-center {page.url.pathname.startsWith('/presensi') ? 'nav-choice-active' : ''}"
           >
             <Camera class="h-5 w-5" />
