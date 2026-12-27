@@ -8,6 +8,8 @@ import {
   recordUnrecognizedDevice
 } from '$lib/server/device-auth.js';
 import { env } from '$env/dynamic/private';
+import { createNotification } from '$lib/server/notifications.js';
+import { createPasswordRequest } from '$lib/server/password-requests.js';
 
 export const load = async ({ locals, url }) => {
   const portal = portalForHost(url.hostname, portalConfig(env, env.NODE_ENV));
@@ -123,8 +125,8 @@ export const actions = {
     const ipAddress = extractClientIp(request, getClientAddress);
     const userAgent = request.headers.get('user-agent') || '';
 
-    // Verifikasi perangkat untuk karyawan
-    if (profile.role === 'karyawan') {
+    // Bind trusted primary devices for employees and admin_hr; administrator remains exempt.
+    if (['karyawan', 'admin_hr'].includes(profile.role)) {
       const { data: userDevices } = await supabaseAdmin
         .from('user_devices')
         .select('*')
@@ -212,7 +214,7 @@ export const actions = {
         if (profile.must_change_password) {
           throw redirect(303, '/ganti-password');
         }
-        throw redirect(303, '/presensi?device_warning=1');
+        throw redirect(303, profile.role === 'karyawan' ? '/presensi?device_warning=1' : '/admin/dashboard?device_warning=1');
       }
 
       if (deviceEval.status === 'trusted' && deviceEval.primaryDevice) {
@@ -245,10 +247,10 @@ export const actions = {
         throw redirect(303, '/ganti-password');
       }
 
-      throw redirect(303, '/presensi');
+      throw redirect(303, profile.role === 'karyawan' ? '/presensi' : '/admin/dashboard');
     }
 
-    // Catat login untuk role admin / admin_hr
+    // Catat login for administrator; admin_hr completed the shared device flow above.
     await supabaseAdmin
       .from('profiles')
       .update({ last_login_at: now.toISOString() })
@@ -267,5 +269,31 @@ export const actions = {
     }
 
     throw redirect(303, '/admin/dashboard');
+  },
+
+  forgotPassword: async ({ request, getClientAddress }) => {
+    const formData = await request.formData();
+    const nip = String(formData.get('nip') || '').trim();
+    const deviceId = String(formData.get('device_id') || '').trim();
+    const deviceName = String(formData.get('device_name') || '').trim();
+    const reason = String(formData.get('reason') || '').trim();
+
+    try {
+      await createPasswordRequest({
+        db: supabaseAdmin,
+        createNotification,
+        requestType: 'forgot',
+        nip,
+        deviceId,
+        reason,
+        requestIp: extractClientIp(request, getClientAddress)
+      });
+      return {
+        forgotPasswordSuccess: 'Permintaan telah dikirim kepada administrator. Setelah disetujui, password akan direset ke password default dan wajib diganti saat login berikutnya.',
+        forgotNip: nip
+      };
+    } catch (error) {
+      return fail(400, { forgotPasswordError: error.message, forgotNip: nip });
+    }
   }
 };

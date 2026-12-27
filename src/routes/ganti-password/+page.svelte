@@ -134,6 +134,17 @@
         </div>
       {/if}
 
+      {#if data.mustChange}
+        <div class="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs leading-relaxed text-amber-950" role="status">
+          <p class="font-bold">Password sementara wajib diganti</p>
+          {#if data.resetNotice}
+            <p class="mt-1">{data.resetNotice.message}</p>
+          {:else}
+            <p class="mt-1">Buat password pribadi baru untuk mengganti password sementara atau password awal. Setelah berhasil, Anda dapat login normal menggunakan password baru.</p>
+          {/if}
+        </div>
+      {/if}
+
       <div class="mb-6 rounded-2xl bg-emerald-50/60 p-4 text-xs text-emerald-900 border border-emerald-100">
         <div class="flex items-center gap-2 font-semibold">
           <CheckCircle2 class="h-4 w-4 text-emerald-600" />

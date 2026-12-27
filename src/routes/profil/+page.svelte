@@ -1,11 +1,18 @@
 <script>
+  import { onMount } from 'svelte';
   import { enhance } from '$app/forms';
   import { User, Phone, MapPin, Briefcase, Building, Mail, Lock, CheckCircle2, AlertCircle } from '@lucide/svelte';
+  import { getBrowserInfo, getOrCreateDeviceId } from '$lib/device.js';
 
   let { data, form } = $props();
 
   let loadingBio = $state(false);
   let loadingPass = $state(false);
+  let deviceId = $state('');
+
+  onMount(() => {
+    deviceId = getOrCreateDeviceId();
+  });
 </script>
 
 <svelte:head>
@@ -109,69 +116,64 @@
     </form>
   </div>
 
-  <!-- Form Ubah Kata Sandi -->
+  <!-- Password request for employees and admin_hr; direct Auth update remains administrator-only. -->
   <div class="rounded-3xl border border-rule/80 bg-white p-6 shadow-xs sm:p-8">
-    <h3 class="text-sm font-bold text-text-primary">Ubah Kata Sandi Akun</h3>
+    <h3 class="text-sm font-bold text-text-primary">{data.canRequestPasswordChange ? 'Permintaan Ganti Password' : 'Ubah Kata Sandi Akun'}</h3>
 
-    {#if form?.successPassword}
-      <div class="mt-4 flex items-center gap-2 rounded-2xl bg-emerald-50 p-4 text-xs font-semibold text-emerald-800 border border-emerald-200">
+    {#if data.passwordNotice}
+      <div class="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs leading-relaxed text-amber-950" role="status">
+        <p class="font-bold">{data.passwordNotice.type === 'password_request_rejected' ? 'Permintaan password ditolak' : 'Informasi password'}</p>
+        <p class="mt-1">{data.passwordNotice.message}</p>
+      </div>
+    {/if}
+
+    {#if form?.successPassword || form?.successPasswordRequest}
+      <div class="mt-4 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800" role="status">
         <CheckCircle2 class="h-4 w-4 text-emerald-600" />
-        <span>Kata sandi berhasil diperbarui.</span>
+        <span>{form?.successPasswordRequest ? 'Permintaan ganti password berhasil dikirim kepada administrator.' : 'Kata sandi berhasil diperbarui.'}</span>
       </div>
     {/if}
 
     {#if form?.errorPassword}
-      <div class="mt-4 flex items-center gap-2 rounded-2xl bg-red-50 p-4 text-xs font-semibold text-red-800 border border-red-200">
+      <div class="mt-4 flex items-center gap-2 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-800" role="alert">
         <AlertCircle class="h-4 w-4 text-red-600" />
         <span>{form.errorPassword}</span>
       </div>
     {/if}
 
-    <form
-      method="POST"
-      action="?/updatePassword"
-      use:enhance={() => {
+    {#if data.canRequestPasswordChange}
+      {#if data.hasPendingPassword}
+        <div class="mt-4 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-xs font-medium text-sky-950" role="status">Permintaan ganti password Anda sedang menunggu keputusan administrator. Pengajuan baru dinonaktifkan sampai permintaan ini selesai.</div>
+      {:else}
+        <p class="mt-2 text-xs leading-relaxed text-text-secondary">Pengajuan hanya dapat dikirim dari Perangkat Utama terverifikasi. Jika disetujui, password akan direset ke password1234 dan wajib diganti saat login berikutnya.</p>
+        <form method="POST" action="?/requestPasswordChange" use:enhance={({ formData }) => {
+          formData.set('device_id', deviceId || getOrCreateDeviceId());
+          loadingPass = true;
+          return async ({ update }) => { loadingPass = false; await update(); };
+        }} class="mt-4 space-y-4">
+          <input type="hidden" name="device_id" value={deviceId} />
+          <div>
+            <label for="password-reason" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">Alasan (opsional)</label>
+            <textarea id="password-reason" name="reason" rows="3" maxlength="300" placeholder="Catatan singkat untuk administrator" class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"></textarea>
+          </div>
+          <button type="submit" disabled={loadingPass} class="rounded-xl bg-brand px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-brand disabled:opacity-50">{loadingPass ? 'Mengirim...' : 'Ajukan Ganti Password'}</button>
+        </form>
+      {/if}
+    {:else}
+      <form method="POST" action="?/updatePassword" use:enhance={() => {
         loadingPass = true;
-        return async ({ update }) => {
-          loadingPass = false;
-          await update();
-        };
-      }}
-      class="mt-4 space-y-4"
-    >
-      <div>
-        <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">Kata Sandi Baru</label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          required
-          minlength="8"
-          placeholder="Minimal 8 karakter"
-          class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
-        />
-      </div>
-
-      <div>
-        <label for="confirmPassword" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">Konfirmasi Kata Sandi</label>
-        <input
-          id="confirmPassword"
-          name="confirmPassword"
-          type="password"
-          required
-          minlength="8"
-          placeholder="Ulangi kata sandi baru"
-          class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
-        />
-      </div>
-
-      <button
-        type="submit"
-        disabled={loadingPass}
-        class="rounded-xl bg-brand px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-brand disabled:opacity-50"
-      >
-        {loadingPass ? 'Menyimpan...' : 'Perbarui Kata Sandi'}
-      </button>
-    </form>
+        return async ({ update }) => { loadingPass = false; await update(); };
+      }} class="mt-4 space-y-4">
+        <div>
+          <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">Kata Sandi Baru</label>
+          <input id="password" name="password" type="password" required minlength="8" placeholder="Minimal 8 karakter" class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10" />
+        </div>
+        <div>
+          <label for="confirmPassword" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">Konfirmasi Kata Sandi</label>
+          <input id="confirmPassword" name="confirmPassword" type="password" required minlength="8" placeholder="Ulangi kata sandi baru" class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10" />
+        </div>
+        <button type="submit" disabled={loadingPass} class="rounded-xl bg-brand px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-brand disabled:opacity-50">{loadingPass ? 'Menyimpan...' : 'Perbarui Kata Sandi'}</button>
+      </form>
+    {/if}
   </div>
 </div>

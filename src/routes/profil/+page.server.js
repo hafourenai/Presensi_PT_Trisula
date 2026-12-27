@@ -1,12 +1,29 @@
 import { fail } from '@sveltejs/kit';
 import { supabaseAdmin } from '$lib/server/admin.js';
 import { createAuditLog } from '$lib/server/audit.js';
+import { createNotification } from '$lib/server/notifications.js';
+import { createPasswordRequest, getLatestPasswordResetNotice, hasPendingPasswordRequest } from '$lib/server/password-requests.js';
 
 export const load = async ({ locals }) => {
-  const { profile } = await locals.safeGetSession();
+  const { user, profile } = await locals.safeGetSession();
+  const canRequestPasswordChange = ['karyawan', 'admin_hr'].includes(profile?.role);
+  const [hasPendingPassword, resetNotice, latestPasswordNotice] = await Promise.all([
+    canRequestPasswordChange ? hasPendingPasswordRequest({ db: supabaseAdmin, userId: user.id }) : false,
+    canRequestPasswordChange && profile?.must_change_password
+      ? getLatestPasswordResetNotice({ db: supabaseAdmin, userId: user.id, mustChangePassword: true })
+      : null,
+    canRequestPasswordChange
+      ? supabaseAdmin.from('notifications').select('*').eq('user_id', user.id)
+          .in('type', ['password_reset', 'password_request_rejected'])
+          .order('created_at', { ascending: false }).limit(1).maybeSingle()
+      : Promise.resolve({ data: null })
+  ]);
 
   return {
-    profile
+    profile,
+    canRequestPasswordChange,
+    hasPendingPassword,
+    passwordNotice: latestPasswordNotice?.data || resetNotice
   };
 };
 
@@ -40,8 +57,35 @@ export const actions = {
     return { successBiodata: true };
   },
 
+  requestPasswordChange: async ({ request, locals, getClientAddress }) => {
+    const { user, profile } = await locals.safeGetSession();
+    if (!user || !profile) return fail(401, { errorPassword: 'Sesi login tidak ditemukan.' });
+    if (!['karyawan', 'admin_hr'].includes(profile.role)) {
+      return fail(403, { errorPassword: 'Alur permintaan ganti password hanya tersedia untuk karyawan dan admin HR.' });
+    }
+    const formData = await request.formData();
+    try {
+      await createPasswordRequest({
+        db: supabaseAdmin,
+        createNotification,
+        requestType: 'change',
+        userId: user.id,
+        deviceId: String(formData.get('device_id') || '').trim(),
+        reason: String(formData.get('reason') || '').trim(),
+        requestIp: getClientAddress?.() || null
+      });
+      return { successPasswordRequest: true };
+    } catch (error) {
+      return fail(400, { errorPassword: error.message });
+    }
+  },
+
   updatePassword: async ({ request, locals }) => {
-    const { user } = await locals.safeGetSession();
+    const { user, profile } = await locals.safeGetSession();
+    if (!user || !profile) return fail(401, { errorPassword: 'Sesi login tidak ditemukan.' });
+    if (['karyawan', 'admin_hr'].includes(profile.role)) {
+      return fail(403, { errorPassword: 'Gunakan Ajukan Ganti Password dari Perangkat Utama Anda.' });
+    }
     const formData = await request.formData();
     const password = String(formData.get('password') || '');
     const confirmPassword = String(formData.get('confirmPassword') || '');

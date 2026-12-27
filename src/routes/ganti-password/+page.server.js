@@ -7,6 +7,7 @@ import {
   recordUnrecognizedDevice,
   registerPrimaryDevice
 } from '$lib/server/device-auth.js';
+import { getLatestPasswordResetNotice } from '$lib/server/password-requests.js';
 
 export const load = async ({ locals }) => {
   const { user, profile } = await locals.safeGetSession();
@@ -14,10 +15,10 @@ export const load = async ({ locals }) => {
     throw redirect(303, '/login');
   }
 
-  const isKaryawan = profile.role === 'karyawan';
+  const hasPrimaryDeviceFlow = ['karyawan', 'admin_hr'].includes(profile.role);
   let primaryDevice = null;
 
-  if (isKaryawan) {
+  if (hasPrimaryDeviceFlow) {
     const { data: userDevices } = await supabaseAdmin
       .from('user_devices')
       .select('id, device_id, device_name, browser, os, is_trusted, registered_at')
@@ -27,12 +28,18 @@ export const load = async ({ locals }) => {
     primaryDevice = getPrimaryDevice(userDevices || []);
   }
 
+  const resetNotice = profile.must_change_password
+    ? await getLatestPasswordResetNotice({ db: supabaseAdmin, userId: user.id, mustChangePassword: true })
+    : null;
+
   return {
     profile,
-    isKaryawan,
+    isKaryawan: hasPrimaryDeviceFlow,
+    isAdminHr: profile.role === 'admin_hr',
     mustChange: profile.must_change_password,
+    resetNotice,
     needConsent: !profile.consent_accepted_at,
-    needDeviceRegistration: isKaryawan && !primaryDevice,
+    needDeviceRegistration: hasPrimaryDeviceFlow && !primaryDevice,
     primaryDevice
   };
 };
@@ -73,11 +80,11 @@ export const actions = {
       }
     }
 
-    const isKaryawan = profile.role === 'karyawan';
+    const hasPrimaryDeviceFlow = ['karyawan', 'admin_hr'].includes(profile.role);
     let userDevices = [];
     let existingPrimary = null;
 
-    if (isKaryawan) {
+    if (hasPrimaryDeviceFlow) {
       const { data: fetchedDevices } = await supabaseAdmin
         .from('user_devices')
         .select('*')
@@ -106,7 +113,7 @@ export const actions = {
     const userAgent = request.headers.get('user-agent') || '';
 
     // Daftarkan perangkat utama lebih dulu jika belum terdaftar agar mencegah race condition lintas perangkat
-    if (isKaryawan && !existingPrimary) {
+    if (hasPrimaryDeviceFlow && !existingPrimary) {
       const regResult = await registerPrimaryDevice({
         supabaseAdmin,
         userId: user.id,
@@ -138,7 +145,7 @@ export const actions = {
         targetId: regResult.device?.id || user.id,
         detail: { deviceId, deviceName, browser, os, ipAddress }
       });
-    } else if (isKaryawan && existingPrimary && deviceId && existingPrimary.device_id !== deviceId) {
+    } else if (hasPrimaryDeviceFlow && existingPrimary && deviceId && existingPrimary.device_id !== deviceId) {
       // Admin reset password saja (perangkat utama sudah ada), namun user mengganti sandi dari perangkat berbeda
       await recordUnrecognizedDevice({
         supabaseAdmin,
@@ -197,7 +204,7 @@ export const actions = {
         action: 'change_initial_password_and_consent',
         targetType: 'profiles',
         targetId: user.id,
-        detail: isKaryawan ? { deviceId: deviceId || null, deviceName } : undefined
+        detail: hasPrimaryDeviceFlow ? { deviceId: deviceId || null, deviceName } : undefined
       });
     }
 

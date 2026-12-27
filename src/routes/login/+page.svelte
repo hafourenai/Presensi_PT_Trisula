@@ -22,6 +22,9 @@
   let deviceInfo = $state({ deviceName: '', browser: '', os: '' });
   let acknowledgeMismatch = $state(false);
   let dismissedMismatch = $state(false);
+  let forgotOpen = $state(false);
+  let forgotNip = $state('');
+  let forgotLoading = $state(false);
 
   const isAdminPortal = $derived(data?.portal === 'admin');
   const showMismatchWarning = $derived(Boolean(form?.deviceMismatch) && !dismissedMismatch);
@@ -34,6 +37,9 @@
   $effect(() => {
     if (form?.identifier !== undefined) {
       identifierInput = form.identifier;
+    }
+    if (form?.forgotNip !== undefined) {
+      forgotNip = form.forgotNip;
     }
     if (form?.deviceMismatch) {
       dismissedMismatch = false;
@@ -257,6 +263,45 @@
         </div>
       </form>
 
+      <div class="mt-4 text-center">
+        <button type="button" onclick={() => (forgotOpen = !forgotOpen)} class="text-xs font-semibold text-brand underline-offset-4 hover:underline">
+          {forgotOpen ? 'Tutup permintaan reset password' : 'Lupa password?'}
+        </button>
+      </div>
+
+      {#if forgotOpen}
+        <section class="mt-4 rounded-2xl border border-rule bg-paper/70 p-4" aria-labelledby="forgot-password-heading">
+          <h2 id="forgot-password-heading" class="text-sm font-bold text-text-primary">Ajukan Reset Password</h2>
+          <p class="mt-1 text-xs leading-relaxed text-text-secondary">Permintaan hanya dapat dikirim dari Perangkat Utama yang terdaftar. Administrator akan meninjau permintaan Anda.</p>
+          {#if form?.forgotPasswordSuccess}
+            <div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-900" role="status">{form.forgotPasswordSuccess}</div>
+          {/if}
+          {#if form?.forgotPasswordError}
+            <div class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-800" role="alert">{form.forgotPasswordError}</div>
+          {/if}
+          <form method="POST" action="?/forgotPassword" use:enhance={({ formData }) => {
+            const currentId = deviceId || getOrCreateDeviceId();
+            const currentInfo = deviceInfo.deviceName ? deviceInfo : getBrowserInfo();
+            formData.set('device_id', currentId);
+            formData.set('device_name', currentInfo.deviceName || 'Perangkat Web');
+            formData.set('browser', currentInfo.browser || 'Unknown');
+            formData.set('os', currentInfo.os || 'Unknown');
+            forgotLoading = true;
+            return async ({ update }) => { forgotLoading = false; await update({ reset: false }); };
+          }} class="mt-3 space-y-3">
+            <input type="hidden" name="device_id" value={deviceId} />
+            <input type="hidden" name="device_name" value={deviceInfo.deviceName} />
+            <input type="hidden" name="browser" value={deviceInfo.browser} />
+            <input type="hidden" name="os" value={deviceInfo.os} />
+            <label for="forgot-nip" class="block text-xs font-semibold text-text-primary">NIP / Username</label>
+            <input id="forgot-nip" name="nip" type="text" required maxlength="50" autocomplete="username" bind:value={forgotNip} placeholder="Masukkan NIP" class="w-full rounded-xl border border-rule bg-white px-3.5 py-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10" />
+            <label for="forgot-reason" class="block text-xs font-semibold text-text-primary">Alasan (opsional)</label>
+            <textarea id="forgot-reason" name="reason" rows="2" maxlength="300" placeholder="Catatan singkat untuk administrator" class="w-full rounded-xl border border-rule bg-white px-3.5 py-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"></textarea>
+            <button type="submit" disabled={forgotLoading} class="w-full rounded-xl bg-brand px-4 py-3 text-xs font-semibold text-white hover:bg-brand disabled:cursor-wait disabled:opacity-60">{forgotLoading ? 'Mengirim...' : 'Kirim Permintaan'}</button>
+          </form>
+        </section>
+      {/if}
+
       <div class="mt-8 border-t border-surface-muted pt-6 text-center text-xs text-text-secondary">
         <p>Belum memiliki akun? Hubungi Administrator atau HR untuk pendaftaran akun karyawan.</p>
       </div>
@@ -269,7 +314,7 @@
         <span>Koneksi Aman & Data Kepegawaian Terenkripsi</span>
       </div>
       <p class="text-[11px] text-text-muted">
-        © 2026 PT Trisula Prima Agung · Sinkronisasi Waktu Server Resmi (WIB)
+        © 2026 PT Trisula Prima Agung · All Rights Reserved
       </p>
     </div>
   </div>

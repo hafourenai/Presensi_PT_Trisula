@@ -96,7 +96,7 @@ export async function handle({ event, resolve }) {
 
     if (!profile.must_change_password && url === '/ganti-password') {
       let needsDeviceRegistration = false;
-      if (isKaryawanRole) {
+      if (['karyawan', 'admin_hr'].includes(profile.role)) {
         const { data: trustedDevices } = await supabaseAdmin
           .from('user_devices')
           .select('id')
