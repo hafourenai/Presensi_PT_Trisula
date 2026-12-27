@@ -406,9 +406,7 @@
         <nav
           aria-label="Navigasi karyawan"
           class="employee-bottom-nav fixed right-0 bottom-0 left-0 z-40 grid h-[76px] grid-cols-3 items-end border-t border-rule/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg sm:hidden"
-          style={`--bubble-left: ${page.url.pathname === '/riwayat' ? '16.6667%' : page.url.pathname === '/profil' ? '83.3333%' : '50%'}`}
         >
-          <span class="nav-bubble" aria-hidden="true"></span>
           <a
             href="/riwayat"
             aria-current={page.url.pathname === '/riwayat' ? 'page' : undefined}
@@ -420,7 +418,7 @@
           <a
             href="/presensi/mobile"
             aria-current={page.url.pathname === '/presensi/mobile' ? 'page' : undefined}
-            class="nav-choice {page.url.pathname === '/presensi/mobile' ? 'nav-choice-active' : ''}"
+            class="nav-choice nav-choice-center {page.url.pathname.startsWith('/presensi') ? 'nav-choice-active' : ''}"
           >
             <Camera class="h-5 w-5" />
             <span>Presensi</span>
