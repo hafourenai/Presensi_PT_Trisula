@@ -279,7 +279,7 @@
 .employee-bottom-nav .nav-choice-center.nav-choice-active > svg {
   width: 28px;
   height: 28px;
-  top: -16px;
+  top: calc(-16px - env(safe-area-inset-bottom));
 }
 .employee-bottom-nav .nav-choice:active { transform: scale(.96); }
 .attendance-hero {
