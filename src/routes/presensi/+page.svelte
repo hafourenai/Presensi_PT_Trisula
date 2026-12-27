@@ -112,13 +112,17 @@
 
   function updateClock() {
     const now = new Date(Date.now() - serverClockOffset);
-    currentTime = new Intl.DateTimeFormat('id-ID', {
+    const parts = new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Asia/Jakarta',
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
       hour12: false
-    }).format(now);
+    }).formatToParts(now);
+    const h = parts.find(p => p.type === 'hour')?.value || '00';
+    const m = parts.find(p => p.type === 'minute')?.value || '00';
+    const s = parts.find(p => p.type === 'second')?.value || '00';
+    currentTime = `${h}:${m}:${s}`;
     currentSeconds = getJakartaClockSeconds(now);
   }
 
@@ -495,16 +499,35 @@
           {new Intl.DateTimeFormat('id-ID', { dateStyle: 'full', timeZone: 'Asia/Jakarta' }).format(new Date())}
         </p>
       </div>
-      <div class="hero-clock flex items-center gap-2 rounded-2xl px-4 py-2 backdrop-blur-md">
-        <Clock class="h-5 w-5 text-amber-300" />
-        <span class="font-mono text-2xl font-bold tracking-tight text-white">{currentTime || '--:--:--'}</span>
+      <div class="hero-clock flex items-center justify-center gap-2.5 rounded-2xl px-4 py-2 backdrop-blur-md">
+        <Clock class="h-5 w-5 text-amber-300 shrink-0" />
+        <span class="font-mono text-2xl font-bold tracking-tight text-white tabular-nums">{currentTime || '--:--:--'}</span>
       </div>
     </div>
 
-    <div class="hero-meta">
-      <div><LogIn size={15} /><span>Jam Masuk</span><strong class="numeric-time">{data.settings.work_start} WIB</strong><small>+{data.settings.late_tolerance_min} menit toleransi</small></div>
-      <div><LogOut size={15} /><span>Jam Pulang</span><strong class="numeric-time">{data.settings.work_end} WIB</strong></div>
-      <div><MapPin size={15} /><span>Lokasi Target</span><strong>{data.settings.location_name} (Radius {data.settings.office_radius_m}m)</strong></div>
+    <div class="mt-5 space-y-3 border-t border-white/20 pt-4">
+      <div class="flex items-start gap-2.5 min-w-0">
+        <LogIn size={15} class="shrink-0 mt-0.5 text-amber-300" />
+        <div class="flex flex-col gap-0.5 min-w-0">
+          <span class="text-xs text-white/80">Jam Masuk</span>
+          <strong class="text-sm font-bold text-white tabular-nums whitespace-nowrap">{data.settings.work_start} WIB</strong>
+          <small class="text-[10px] text-amber-200">+{data.settings.late_tolerance_min} menit toleransi</small>
+        </div>
+      </div>
+      <div class="flex items-start gap-2.5 min-w-0">
+        <LogOut size={15} class="shrink-0 mt-0.5 text-amber-300" />
+        <div class="flex flex-col gap-0.5 min-w-0">
+          <span class="text-xs text-white/80">Jam Pulang</span>
+          <strong class="text-sm font-bold text-white tabular-nums whitespace-nowrap">{data.settings.work_end} WIB</strong>
+        </div>
+      </div>
+      <div class="flex items-start gap-2.5 min-w-0">
+        <MapPin size={15} class="shrink-0 mt-0.5 text-amber-300" />
+        <div class="flex flex-col gap-0.5 min-w-0">
+          <span class="text-xs text-white/80">Lokasi Target</span>
+          <strong class="text-sm font-bold text-white">{data.settings.location_name} (Radius {data.settings.office_radius_m}m)</strong>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -516,8 +539,8 @@
           <span class="attendance-pill {attendance.status === 'tepat_waktu' ? 'ontime' : 'late'}">{attendance.status === 'tepat_waktu' ? 'Tepat Waktu' : `Terlambat ${attendance.late_minutes}m`}</span>
         {:else}<span class="attendance-pill pending">Belum Masuk</span>{/if}
       </header>
-      <div class="attendance-card-bottom">
-        <p class="numeric-time">{hasCheckedIn ? new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).format(new Date(attendance.check_in_at)) + ' WIB' : '--:--'}</p>
+      <div class="flex items-center justify-between gap-2 mt-3">
+        <p class="text-xl font-bold text-text-primary tabular-nums leading-none whitespace-nowrap">{hasCheckedIn ? new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).format(new Date(attendance.check_in_at)) + ' WIB' : '--:--'}</p>
         <button class="attendance-camera" type="button" aria-label="Ambil foto presensi masuk" onclick={() => startAttendanceFlow('in')} disabled={hasCheckedIn || !timeStatus.allowed || cameraLoading}><Camera size={18} /></button>
       </div>
       {#if hasCheckedIn && attendance.check_in_distance_m !== null}<p class="attendance-distance">Jarak: {attendance.check_in_distance_m} m dari kantor</p>{/if}
@@ -529,8 +552,8 @@
         <span>Presensi Pulang</span>
         {#if hasCheckedOut}<span class="attendance-pill ontime">Selesai</span>{:else}<span class="attendance-pill pending">Belum Pulang</span>{/if}
       </header>
-      <div class="attendance-card-bottom">
-        <p class="numeric-time">{hasCheckedOut ? new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).format(new Date(attendance.check_out_at)) + ' WIB' : '--:--'}</p>
+      <div class="flex items-center justify-between gap-2 mt-3">
+        <p class="text-xl font-bold text-text-primary tabular-nums leading-none whitespace-nowrap">{hasCheckedOut ? new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).format(new Date(attendance.check_out_at)) + ' WIB' : '--:--'}</p>
         <button class="attendance-camera" type="button" aria-label="Ambil foto presensi pulang" onclick={() => startAttendanceFlow('out')} disabled={!hasCheckedIn || hasCheckedOut || !checkoutWindow.allowed || cameraLoading}><Camera size={18} /></button>
       </div>
       {#if hasCheckedOut && attendance.check_out_distance_m !== null}<p class="attendance-distance">Jarak: {attendance.check_out_distance_m} m dari kantor</p>{/if}
@@ -548,7 +571,7 @@
   {:else if deviceSyncData?.isTrusted}
     <!-- Perangkat Utama Terverifikasi -->
     <div class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4 text-xs shadow-xs">
-      <div class="flex min-w-0 flex-1 items-start gap-2 text-text-primary leading-snug">
+      <div class="flex min-w-0 flex-1 items-center gap-2 text-text-primary leading-snug">
         <Smartphone class="h-4 w-4 shrink-0 text-emerald-600" />
         <span class="min-w-0">Perangkat terdaftar: <strong>{currentDeviceInfo.deviceName || 'Perangkat Utama'}</strong></span>
       </div>
