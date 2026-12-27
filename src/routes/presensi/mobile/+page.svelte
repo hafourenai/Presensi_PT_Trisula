@@ -4,7 +4,6 @@
   import {
     Camera,
     MapPin,
-    Clock,
     UserCircle,
     CheckCircle,
     AlertTriangle,
@@ -375,9 +374,10 @@
       </div>
       
       <!-- Jam Digital -->
-      <div class="digital-clock">
-        <Clock class="clock-icon" size={20} />
-        <span class="clock-time">{currentTime || '--:--:--'}</span>
+      <div class="digital-clock" aria-label={`Waktu sekarang ${currentTime || '--:--:--'} WIB`}>
+        <span class="clock-main">{(currentTime || '--:--:--').slice(0, 5)}</span>
+        <span class="clock-seconds">{(currentTime || '--:--:--').slice(6, 8)}</span>
+        <span class="clock-zone">WIB</span>
       </div>
 
       <!-- Info Jam Kerja -->
@@ -587,7 +587,7 @@
     font-size: 13px;
     font-weight: 500;
     color: rgba(255, 255, 255, 0.9);
-    margin-bottom: 16px;
+    margin-bottom: 8px;
   }
 
   .card-navy-date .day {
@@ -596,28 +596,46 @@
 
   /* Digital Clock */
   .digital-clock {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 16px;
-    padding: 16px;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    margin-bottom: 16px;
-  }
-
-  .clock-icon {
-    color: #F2C65A;
-    flex-shrink: 0;
-  }
-
-  .clock-time {
-    font-size: 28px;
-    font-weight: 700;
-    font-family: 'Plus Jakarta Sans', monospace;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 6px;
+    margin-bottom: 24px;
+    color: #FFFFFF;
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .clock-main {
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .clock-seconds {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1;
+    opacity: 0.6;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .clock-zone {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    opacity: 0.6;
+  }
+
+  @media (max-width: 375px) {
+    .clock-main {
+      font-size: 44px;
+    }
+    .digital-clock {
+      gap: 5px;
+    }
   }
 
   /* Work Schedule */
