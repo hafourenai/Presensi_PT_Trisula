@@ -7,7 +7,6 @@
     MapPin,
     Clock,
     UserCircle,
-    LogOut,
     History,
     CheckCircle,
     AlertTriangle,
@@ -16,7 +15,7 @@
     Send,
     Smartphone,
     Check
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { getBrowserInfo, getOrCreateDeviceId } from '$lib/device.js';
   import { calculateDistance } from '$lib/geo.js';
 
@@ -372,29 +371,6 @@
 </svelte:head>
 
 <div class="mobile-portal">
-  <!-- Header -->
-  <header class="portal-header">
-    <div class="portal-header-brand">
-      <div class="portal-logo">
-        <img src="/logo.jpeg" alt="Trisula Security Service" />
-      </div>
-      <div class="portal-brand-text">
-        <h1>Trisula Security Service</h1>
-        <p>Portal Kehadiran</p>
-      </div>
-    </div>
-    <div class="portal-header-actions">
-      <a href="/profil" class="portal-icon-btn" aria-label="Profil">
-        <UserCircle size={20} />
-      </a>
-      <form method="POST" action="/auth/logout">
-        <button type="submit" class="portal-icon-btn" aria-label="Keluar">
-          <LogOut size={20} />
-        </button>
-      </form>
-    </div>
-  </header>
-
   <!-- Main Content -->
   <main class="portal-main">
     <!-- Kartu Presensi Hari Ini -->
@@ -603,82 +579,6 @@
     padding-bottom: calc(64px + env(safe-area-inset-bottom) + 16px);
     max-width: 480px;
     margin: 0 auto;
-  }
-
-  /* Header */
-  .portal-header {
-    background: #FFFFFF;
-    padding: 12px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    border-bottom: 1px solid #E2E6F0;
-  }
-
-  .portal-header-brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
-
-  .portal-logo {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    overflow: hidden;
-    flex-shrink: 0;
-    border: 1px solid #E2E6F0;
-  }
-
-  .portal-logo img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-
-  .portal-brand-text {
-    min-width: 0;
-  }
-
-  .portal-brand-text h1 {
-    font-size: 14px;
-    font-weight: 700;
-    color: #111A33;
-    line-height: 1.2;
-    margin: 0;
-  }
-
-  .portal-brand-text p {
-    font-size: 11px;
-    font-weight: 500;
-    color: #525B73;
-    margin: 2px 0 0 0;
-  }
-
-  .portal-header-actions {
-    display: flex;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-
-  .portal-icon-btn {
-    width: 44px;
-    height: 44px;
-    border-radius: 14px;
-    background: #FFFFFF;
-    border: 1px solid #E2E6F0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #525B73;
-    transition: all 0.2s;
-  }
-
-  .portal-icon-btn:hover {
-    background: #F4F6FB;
-    color: #0B1D63;
   }
 
   /* Main Content */
@@ -1236,7 +1136,6 @@
       border-right: 1px solid #E2E6F0;
     }
 
-    .portal-header,
     .bottom-nav {
       border-left: 1px solid #E2E6F0;
       border-right: 1px solid #E2E6F0;

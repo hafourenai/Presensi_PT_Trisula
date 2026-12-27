@@ -257,9 +257,20 @@
   font-size: 11px;
   font-weight: 700;
 }
+.employee-bottom-nav .nav-choice > :first-child {
+  transition: transform 180ms ease, color 180ms ease;
+}
+.employee-bottom-nav .nav-choice:hover > :first-child,
+.employee-bottom-nav .nav-choice:focus-visible > :first-child {
+  transform: translateY(-3px);
+}
 .employee-bottom-nav .nav-choice-active > :first-child {
   color: #fff;
   transform: translateY(-1px);
+}
+.employee-bottom-nav .nav-choice-active:hover > :first-child,
+.employee-bottom-nav .nav-choice-active:focus-visible > :first-child {
+  transform: translateY(-3px);
 }
 .employee-bottom-nav .nav-choice:active { transform: scale(.96); }
 .attendance-hero {
