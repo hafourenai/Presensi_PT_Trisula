@@ -150,9 +150,6 @@
             />
           </div>
         </div>
-        <p class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-[11px] leading-relaxed text-amber-950">
-          Jam Masuk adalah batas mulai keterlambatan, bukan waktu dibukanya presensi. Toleransi ditambahkan ke batas tersebut; contoh 08:00 + 15 menit berarti tetap tepat waktu sampai 08:15. Presensi masuk dapat dilakukan sebelum batas Jam Masuk dan ditutup setelah Jam Pulang.
-        </p>
 
         <!-- Input Cepat Link Google Maps Kantor -->
         <div class="rounded-2xl border border-emerald-200/70 bg-emerald-50/40 p-3.5 space-y-2">
