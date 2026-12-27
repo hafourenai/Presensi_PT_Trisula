@@ -221,14 +221,14 @@
 .employee-bottom-nav .nav-bubble {
   position: absolute;
   z-index: 0;
-  bottom: 22px;
+  bottom: 26px;
   left: var(--bubble-left);
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   aspect-ratio: 1 / 1;
   border-radius: 9999px;
   background: var(--brand-primary);
-  box-shadow: 0 0 0 4px #ffffff, 0 6px 14px rgba(0, 40, 181, .22);
+  box-shadow: 0 0 0 3px #ffffff, 0 4px 12px rgba(0, 40, 181, .22);
   transform: translateX(-50%);
   transition: left 260ms cubic-bezier(.2, .8, .2, 1);
 }
@@ -243,8 +243,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: end;
-  gap: 4px;
-  padding: 8px 4px 4px;
+  gap: 5px;
+  padding: 6px 4px 4px;
   color: var(--text-muted-accessible);
   font-size: 11px;
   font-weight: 600;
@@ -259,7 +259,7 @@
 }
 .employee-bottom-nav .nav-choice-active > :first-child {
   color: #fff;
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 .employee-bottom-nav .nav-choice:active { transform: scale(.96); }
 .attendance-hero {

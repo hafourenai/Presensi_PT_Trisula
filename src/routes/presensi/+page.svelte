@@ -464,7 +464,7 @@
   <title>Presensi Harian — Presensi Karyawan</title>
 </svelte:head>
 
-<div class="mx-auto max-w-xl space-y-6">
+<div class="mx-auto max-w-xl space-y-4">
   <!-- Peringatan Utama di Paling Atas jika Perangkat Berbeda -->
   {#if !deviceSyncLoading && deviceSyncData && !deviceSyncData.isTrusted}
     <div class="rounded-2xl border-2 border-rose-300 bg-rose-50 p-4 text-xs shadow-xs space-y-2">
@@ -491,41 +491,46 @@
   {/if}
 
   <!-- Header Widget & Live Clock -->
-  <div class="attendance-hero relative overflow-hidden rounded-3xl p-6 text-white shadow-xl sm:p-8">
-    <div class="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-      <div>
-        <p class="hero-kicker"><span class="live-dot" aria-hidden="true"></span>Presensi Hari Ini (WIB)</p>
-        <p class="mt-1 text-sm text-white/90 font-medium">
-          {new Intl.DateTimeFormat('id-ID', { dateStyle: 'full', timeZone: 'Asia/Jakarta' }).format(new Date())}
-        </p>
+  <div class="attendance-hero relative overflow-hidden rounded-3xl px-4 py-4 text-white shadow-xl sm:px-6 sm:py-5">
+    <div class="relative z-10 space-y-3">
+      <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div>
+          <p class="hero-kicker"><span class="live-dot" aria-hidden="true"></span>Presensi Hari Ini (WIB)</p>
+          <p class="mt-1 text-sm text-white/90 font-medium">
+            {new Intl.DateTimeFormat('id-ID', { dateStyle: 'full', timeZone: 'Asia/Jakarta' }).format(new Date())}
+          </p>
+        </div>
+        <div class="flex items-center justify-center gap-2.5 rounded-xl bg-white/10 px-4 py-2.5 backdrop-blur-md border border-white/15">
+          <Clock class="h-4 w-4 text-amber-300 shrink-0" />
+          <span class="font-mono text-xl font-bold tracking-tight text-white tabular-nums">{currentTime || '--:--:--'}</span>
+        </div>
       </div>
-      <div class="hero-clock flex items-center justify-center gap-2.5 rounded-2xl px-4 py-2 backdrop-blur-md">
-        <Clock class="h-5 w-5 text-amber-300 shrink-0" />
-        <span class="font-mono text-2xl font-bold tracking-tight text-white tabular-nums">{currentTime || '--:--:--'}</span>
-      </div>
-    </div>
 
-    <div class="mt-5 space-y-3 border-t border-white/20 pt-4">
-      <div class="flex items-start gap-2.5 min-w-0">
-        <LogIn size={15} class="shrink-0 mt-0.5 text-amber-300" />
-        <div class="flex flex-col gap-0.5 min-w-0">
-          <span class="text-xs text-white/80">Jam Masuk</span>
-          <strong class="text-sm font-bold text-white tabular-nums whitespace-nowrap">{data.settings.work_start} WIB</strong>
-          <small class="text-[10px] text-amber-200">+{data.settings.late_tolerance_min} menit toleransi</small>
+      <div class="border-t border-white/10"></div>
+
+      <div class="grid grid-cols-2 items-start gap-3">
+        <div class="flex items-start gap-2 min-w-0">
+          <LogIn size={14} class="shrink-0 mt-0.5 text-amber-300" />
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <span class="text-xs text-white/75">Jam Masuk</span>
+            <strong class="text-[13px] font-semibold text-white tabular-nums whitespace-nowrap">{data.settings.work_start} WIB</strong>
+            <small class="text-[10px] text-amber-200">+{data.settings.late_tolerance_min} menit toleransi</small>
+          </div>
+        </div>
+        <div class="flex items-start gap-2 min-w-0">
+          <LogOut size={14} class="shrink-0 mt-0.5 text-amber-300" />
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <span class="text-xs text-white/75">Jam Pulang</span>
+            <strong class="text-[13px] font-semibold text-white tabular-nums whitespace-nowrap">{data.settings.work_end} WIB</strong>
+          </div>
         </div>
       </div>
-      <div class="flex items-start gap-2.5 min-w-0">
-        <LogOut size={15} class="shrink-0 mt-0.5 text-amber-300" />
+
+      <div class="flex items-start gap-2 min-w-0 pt-2 border-t border-white/10">
+        <MapPin size={14} class="shrink-0 mt-0.5 text-amber-300" />
         <div class="flex flex-col gap-0.5 min-w-0">
-          <span class="text-xs text-white/80">Jam Pulang</span>
-          <strong class="text-sm font-bold text-white tabular-nums whitespace-nowrap">{data.settings.work_end} WIB</strong>
-        </div>
-      </div>
-      <div class="flex items-start gap-2.5 min-w-0">
-        <MapPin size={15} class="shrink-0 mt-0.5 text-amber-300" />
-        <div class="flex flex-col gap-0.5 min-w-0">
-          <span class="text-xs text-white/80">Lokasi Target</span>
-          <strong class="text-sm font-bold text-white">{data.settings.location_name} (Radius {data.settings.office_radius_m}m)</strong>
+          <span class="text-xs text-white/75">Lokasi Target</span>
+          <strong class="text-[13px] font-semibold text-white">{data.settings.location_name} (Radius {data.settings.office_radius_m}m)</strong>
         </div>
       </div>
     </div>
@@ -539,7 +544,7 @@
           <span class="attendance-pill {attendance.status === 'tepat_waktu' ? 'ontime' : 'late'}">{attendance.status === 'tepat_waktu' ? 'Tepat Waktu' : `Terlambat ${attendance.late_minutes}m`}</span>
         {:else}<span class="attendance-pill pending">Belum Masuk</span>{/if}
       </header>
-      <div class="flex items-center justify-between gap-2 mt-3">
+      <div class="flex items-center justify-between gap-2 mt-4">
         <p class="text-xl font-bold text-text-primary tabular-nums leading-none whitespace-nowrap">{hasCheckedIn ? new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).format(new Date(attendance.check_in_at)) + ' WIB' : '--:--'}</p>
         <button class="attendance-camera" type="button" aria-label="Ambil foto presensi masuk" onclick={() => startAttendanceFlow('in')} disabled={hasCheckedIn || !timeStatus.allowed || cameraLoading}><Camera size={18} /></button>
       </div>
@@ -552,7 +557,7 @@
         <span>Presensi Pulang</span>
         {#if hasCheckedOut}<span class="attendance-pill ontime">Selesai</span>{:else}<span class="attendance-pill pending">Belum Pulang</span>{/if}
       </header>
-      <div class="flex items-center justify-between gap-2 mt-3">
+      <div class="flex items-center justify-between gap-2 mt-4">
         <p class="text-xl font-bold text-text-primary tabular-nums leading-none whitespace-nowrap">{hasCheckedOut ? new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).format(new Date(attendance.check_out_at)) + ' WIB' : '--:--'}</p>
         <button class="attendance-camera" type="button" aria-label="Ambil foto presensi pulang" onclick={() => startAttendanceFlow('out')} disabled={!hasCheckedIn || hasCheckedOut || !checkoutWindow.allowed || cameraLoading}><Camera size={18} /></button>
       </div>
