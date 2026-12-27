@@ -13,7 +13,8 @@ const ALLOWED_TABLES = new Set([
   'holidays',
   'audit_logs',
   'user_devices',
-  'notifications'
+  'notifications',
+  'password_requests'
 ]);
 
 const DATE_ONLY_COLUMNS = new Set(['work_date', 'holiday_date', 'join_date']);

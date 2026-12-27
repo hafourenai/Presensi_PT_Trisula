@@ -205,6 +205,30 @@ create index if not exists idx_notifications_is_read on public.notifications(is_
 create index if not exists idx_notifications_created_at on public.notifications(created_at desc);
 create index if not exists notifications_role_created_idx on public.notifications(target_role, created_at desc);
 
+create table if not exists public.password_requests (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  nip text not null,
+  request_type text not null check (request_type in ('forgot', 'change')),
+  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  reason text,
+  requested_device_id text,
+  requested_device_name text,
+  request_ip text,
+  reviewed_by uuid references public.profiles(id) on delete set null,
+  reviewed_at timestamptz,
+  admin_note text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create unique index if not exists password_requests_one_pending_per_user_idx
+  on public.password_requests (user_id) where status = 'pending';
+create index if not exists password_requests_status_created_idx
+  on public.password_requests (status, created_at desc);
+create index if not exists password_requests_user_created_idx
+  on public.password_requests (user_id, created_at desc);
+
 create or replace function private.touch_updated_at()
 returns trigger language plpgsql set search_path = ''
 as $$
@@ -224,6 +248,10 @@ for each row execute function private.touch_updated_at();
 
 drop trigger if exists settings_updated on public.settings;
 create trigger settings_updated before update on public.settings
+for each row execute function private.touch_updated_at();
+
+drop trigger if exists password_requests_updated on public.password_requests;
+create trigger password_requests_updated before update on public.password_requests
 for each row execute function private.touch_updated_at();
 
 create or replace function private.protect_administrator_profile()
