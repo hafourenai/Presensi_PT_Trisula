@@ -536,7 +536,7 @@
 </div>
 
 <style>
-  .mobile-portal { min-height: 100vh; background: #F4F6FB; padding-bottom: calc(104px + env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; }
+  .mobile-portal { min-height: 100vh; background: #F4F6FB; padding-bottom: calc(76px + env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; }
   .portal-main { padding: 12px 14px 18px; display: flex; flex-direction: column; gap: 12px; }
   .portal-card-navy { position: relative; isolation: isolate; overflow: hidden; border: 1px solid rgba(255,255,255,.09); border-radius: 22px; padding: 15px; color: #fff; background: linear-gradient(135deg,#0D2266 0%,#071338 100%); box-shadow: 0 10px 24px rgba(7,19,56,.16); }
   .portal-card-navy::before { content: ''; position: absolute; z-index: 2; top: 0; left: 50%; width: 72px; height: 2px; transform: translateX(-50%); background: #D6AD55; }
