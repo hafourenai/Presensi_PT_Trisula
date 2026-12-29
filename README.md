@@ -1,88 +1,153 @@
 # Presensi Karyawan
 
-Aplikasi presensi internal perusahaan sesuai [PRD.md](./PRD.md). Antarmuka berbahasa Indonesia, mobile-first, zona waktu aplikasi Asia/Jakarta.
+Aplikasi presensi internal PT Trisula, berbahasa Indonesia, mobile-first, dengan waktu Asia/Jakarta (WIB). Ringkasan ini mencerminkan kode sampai commit `ba348ce`.
 
-## Status
+## Arsitektur produksi
 
-Aplikasi menggunakan SvelteKit 2 + Svelte 5, Tailwind CSS 4, Supabase Cloud, dan adapter Node. Deployment produksi tersedia melalui Docker Compose dengan Caddy sebagai reverse proxy dan pengelola HTTPS otomatis.
+SvelteKit 2, Svelte 5, Tailwind CSS 4, dan adapter-node menghasilkan server Node.js 22 di `build`.
 
-**Fase 1:** migrasi database/RLS/storage, seed departemen, skrip bootstrap administrator, dan tes lokal sudah tersedia. Penerapan SQL dan pembuatan administrator di Supabase cloud masih menunggu langkah pengguna pada [panduan Fase 1](./docs/fase-1-database.md). Autentikasi dan fitur presensi belum diimplementasikan.
+- **Supabase Cloud** menangani Auth dan Storage foto.
+- **Data aplikasi hybrid:** saat `DATABASE_URL` terisi, operasi tabel dan RPC berjalan di PostgreSQL lokal; Auth dan Storage tetap di cloud. Tanpa variabel itu, data aplikasi menggunakan Supabase Cloud. Compose mengisi koneksi PostgreSQL lokal secara default.
+- **Docker Compose:** `app` menjalankan aplikasi; `postgres` memakai `postgres:16-alpine` dengan volume persisten; `admin-tools` tersedia melalui profil `tools` untuk CLI administrator.
+- **Nginx** menerima HTTPS untuk `presensi.trisulaprimaagung.my.id` (karyawan) dan `admin.trisulaprimaagung.my.id` (administrator/HR). Keduanya diteruskan ke `127.0.0.1:3002`; port aplikasi terikat ke loopback. Compose masih menyimpan Caddy dalam profil opsional `caddy`, yang tidak digunakan pada deployment produksi Nginx ini.
 
-Arahan desain pengguna: gunakan UI UX Pro Max pada fase desain dan sediakan HTML untuk impor Figma. Lihat [catatan handoff desain](./docs/design-handoff.md).
+## Fitur dan akses
 
-## Menjalankan lokal
+| Area | Perilaku saat ini |
+| --- | --- |
+| Login | `/login` memakai NIP dan password; role dan host diperiksa di server. Karyawan diarahkan ke `/presensi/mobile`, administrator/HR ke `/admin/dashboard`. |
+| Presensi | Desktop `/presensi` dan mobile `/presensi/mobile` memakai aturan jadwal, keterlambatan, dan kunci checkout yang selaras. Checkout memerlukan presensi masuk dan jam pulang sudah tercapai; waktu server WIB menjadi acuan. |
+| GPS dan foto | `POST /api/presensi` mewajibkan `lat`/`lng` valid dan memeriksa radius dengan `calculateDistance` di server sebelum pencatatan. Lokasi profil didahulukan, lalu pengaturan kantor; koordinat tidak valid ditolak. Foto disaring sebagai JPEG maksimal 5 MiB. |
+| Layanan pribadi | `/riwayat` untuk riwayat pribadi; `/profil` untuk biodata dan permintaan password. |
+| Backoffice | `/admin/karyawan` dan `/admin/laporan` tersedia untuk administrator/HR aktif. `/admin/akun`, `/admin/pengaturan`, dan `/admin/audit-log` khusus administrator. |
+| Antarmuka | Bottom nav liquid pill mendukung pointer scrubbing, KPI dashboard memakai count-up, `PageSkeleton` mengikuti layout route tujuan, dan lonceng kanan atas header membuka dropdown notifikasi sesuai penerima. |
 
-Gunakan Node.js 22.x dan npm. Proyek ini kompatibel dengan Node.js 22.13.1 yang tersedia saat setup; disarankan memakai patch Node.js 22 terbaru.
+Presensi tidak memakai fallback WFH, toleransi keterlambatan 100 menit, atau koordinat hardcoded. Default radius 100 **meter** tetap tersedia bila radius belum diisi; ini bukan toleransi waktu. Kamera dan geolokasi browser memerlukan izin pengguna dan konteks aman (HTTPS atau localhost).
+
+### Password dan perangkat utama
+
+- `karyawan` dan `admin_hr` hanya dapat mengajukan permintaan lupa/ganti password dari Perangkat Utama yang dipercaya. `password_requests` menyimpan maksimal satu permintaan pending per akun; hanya administrator aktif yang menyetujui, menolak, atau menjalankan reset langsung.
+- Reset yang disetujui memakai password aplikasi `password1234` dan memasang `must_change_password = true`. Pengguna wajib menggantinya lewat `/ganti-password` sebelum melanjutkan; alur password awal juga memakai halaman tersebut.
+- Identitas perangkat disimpan di `localStorage` dengan key `app_presence_device_id`. Login dari perangkat berbeda dapat menghasilkan HTTP `409` dengan `deviceMismatch`. Identifier browser ini bukan bukti perangkat keras.
+
+Lihat [audit keamanan dan handover](docs/security-audit-handover.md) untuk hardening otorisasi, GPS/upload, URL Maps, signed storage, notifikasi, dan throttling. Dokumen itu juga mencatat keputusan tertunda tentang kebijakan HR, cookie HttpOnly, CSP, pesan publik, serta batasan throttling per proses dan GPS browser.
+
+## Environment
+
+Salin `.env.example` menjadi `.env` dan isi konfigurasi melalui kanal pengelolaan secret yang sesuai. Jangan commit `.env`. Tabel berikut hanya memuat **nama variabel**, tanpa nilai kredensial.
+
+| Kebutuhan | Nama variabel |
+| --- | --- |
+| Wajib untuk Auth dan Storage | `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` |
+| Data aplikasi lokal | `DATABASE_URL`; Compose memakai `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` untuk koneksi default. Tetapkan kredensial produksi sendiri. |
+| Portal dan host | `EMPLOYEE_ORIGIN`, `ADMIN_ORIGIN`, `INTERNAL_HOSTS`. Origin memiliki default dua portal produksi di atas; host internal tambahan diatur eksplisit. |
+| Adapter dan port Compose | `NODE_ENV`, `HOST`, `PORT`, `APP_PORT`, `PROTOCOL_HEADER`, `HOST_HEADER`, `ADDRESS_HEADER`, `BODY_SIZE_LIMIT` |
+| Opsional: cache dan pool | `AUTH_CACHE_TTL_MS`, `LOCAL_DB_CACHE_TTL_MS`, `PG_POOL_MAX` |
+| Opsional: Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
+| Bootstrap lewat npm | `INITIAL_ADMIN_EMAIL`, `INITIAL_ADMIN_PASSWORD`, `INITIAL_ADMIN_NIP`, `INITIAL_ADMIN_NAME` |
+| Rotasi lewat npm | `ROTATION_ADMIN_EMAIL`, `ROTATION_ADMIN_PASSWORD`, `ROTATION_ADMIN_NIP`, `ROTATION_ADMIN_NAME`, `PREVIOUS_ADMIN_ROLE`, `DEACTIVATE_PREVIOUS_ADMIN` |
+
+`SUPABASE_SECRET_KEY` dan `DATABASE_URL` hanya digunakan di server. Jangan beri prefix `PUBLIC_` pada secret. `EMPLOYEE_DOMAIN` dan `ADMIN_DOMAIN` dipakai profil Caddy opsional, bukan routing aplikasi Nginx.
+
+### Header Nginx dan alamat klien
+
+Compose menetapkan `ADDRESS_HEADER=x-real-ip`, `PROTOCOL_HEADER=x-forwarded-proto`, dan `HOST_HEADER=x-forwarded-host`. Pada kedua virtual host Nginx, teruskan:
+
+```nginx
+proxy_pass http://127.0.0.1:3002;
+proxy_set_header Host $host;
+proxy_set_header X-Forwarded-Host $host;
+proxy_set_header X-Forwarded-Proto $scheme;
+proxy_set_header X-Real-IP $remote_addr;
+```
+
+Nginx harus menimpa header alamat klien dengan alamat koneksi yang dipercaya. `XFF_DEPTH` hanya berlaku bila `ADDRESS_HEADER` memakai `x-forwarded-for`; variabel itu tidak memengaruhi `x-real-ip`. Jika header yang dikonfigurasi pada `ADDRESS_HEADER` tidak ada, adapter melempar error saat `getClientAddress()` dipanggil. Healthcheck Compose sudah mengirim header proxy yang diperlukan; pemeriksaan langsung ke loopback juga harus menyertakannya.
+
+## Menjalankan dan menguji lokal
+
+Gunakan Node.js 22.x dan npm. Setelah environment dan database siap:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Buka URL yang dicetak terminal (umumnya `http://localhost:5173`). Halaman awal bisa berjalan tanpa environment Supabase. Pengisian environment pada tahap ini menyiapkan fase berikutnya, belum melakukan koneksi database.
+Buka alamat yang dicetak Vite. Host `localhost` dan `127.0.0.1` diizinkan otomatis pada mode development. Konfigurasi Supabase diperlukan untuk autentikasi.
 
 ```sh
+npm test
 npm run check
 npm run build
 npm run preview
 ```
 
-`check` memeriksa JavaScript/JSDoc dan komponen Svelte. Paket TypeScript hanya digunakan sebagai alat pemeriksaan; kode aplikasi menggunakan JavaScript. `build` menghasilkan server Node di direktori `build`. `preview` untuk memeriksa hasil build lokal.
+`test` menjalankan suite Node test; `check` memeriksa JavaScript/JSDoc dan Svelte; `build` menghasilkan server adapter-node; `preview` memeriksa build lokal. `npm run check:supabase` dan `npm run check:database` memeriksa koneksi/struktur Supabase Cloud dengan `.env` yang sudah diisi, bukan database lokal.
 
-## Mendapatkan environment Supabase
+## Migrasi: dua target berbeda
 
-1. Masuk ke <https://supabase.com/dashboard>.
-2. Buat **New project** pada organisasi milik Anda, pilih paket Free jika tersedia, beri nama proyek (misalnya `presensi-karyawan`), dan simpan password database. Pilih region Singapore jika tersedia, agar dekat dengan server aplikasi.
-3. Tunggu proyek siap. Buka **Connect**, lalu salin **Project URL**.
-4. Buka **Settings → API Keys**. Salin **Publishable key** (`sb_publishable_...`). Buat key jika belum tersedia.
-5. Di halaman yang sama, buat/salin **Secret key** (`sb_secret_...`) untuk akses Admin API dari server.
-6. Salin file `.env.example` menjadi `.env` di folder utama proyek melalui editor, lalu isi:
-
-```dotenv
-PUBLIC_SUPABASE_URL=https://PROJECT_REF.supabase.co
-PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_ISI_DARI_DASHBOARD
-SUPABASE_SECRET_KEY=sb_secret_ISI_DARI_DASHBOARD
-```
-
-Nilai di atas hanya contoh. Password database bukan API key dan belum diperlukan di `.env` ini. Key `secret` menggantikan peran key legacy `service_role` yang disebut dalam PRD; penggunaannya tetap hanya di server. Supabase kini merekomendasikan publishable/secret untuk proyek baru.
-
-Simpan secret key langsung di `.env` atau pengaturan environment Vercel, bukan di chat. Jangan beri prefix `PUBLIC_` pada secret key. `.gitignore` sudah mengecualikan `.env` beserta varian lokalnya. Setelah mengubah environment, restart `npm run dev`.
-
-Sumber: <https://supabase.com/docs/guides/api/api-keys>.
-
-## Repository GitHub
-
-GitHub CLI belum tersedia pada lingkungan setup ini. Untuk menyiapkan repository lewat GitHub Desktop:
-
-1. Login ke GitHub Desktop.
-2. Pilih **File → New repository**, nama `absen`, lokasi induk `D:\` sehingga lokasi repository adalah folder proyek `D:\absen`.
-3. Periksa daftar perubahan. Pastikan `.env`, `node_modules`, `.svelte-kit`, dan `.vercel` tidak ikut.
-4. Buat commit awal, kemudian **Publish repository**. Gunakan repository private untuk proyek internal.
-
-Jika Anda menggunakan alur Git lain, unggah isi folder proyek sebagai root repository (file `package.json` berada di root).
-
-## Deployment VPS
-
-Deployment produksi menggunakan image Node.js 22 dan Docker Compose, dengan Caddy bawaan atau Nginx existing. Untuk update standar dari VPS, jalankan `sudo bash deploy-vps.sh`. Script memverifikasi working tree, membuat backup terkompresi untuk PostgreSQL lokal yang aktif, mengambil `main` secara fast-forward-only, membangun ulang image aplikasi, menjalankan Compose, lalu memeriksa endpoint `/login`. Konfigurasi dapat diubah melalui `APP_DIR`, `APP_USER`, `BACKUP_DIR`, `COMPOSE_FILE`, dan `HEALTH_URL`. Untuk database eksternal, script melewati dump lokal; pastikan backup database eksternal tetap dijadwalkan. Panduan detail: [portal dokumentasi](https://hafourenai.github.io/Presensi_PT_Trisula/) dan [docs/deployment-vps.md](./docs/deployment-vps.md).
-
-## Pemeriksaan Fase 0
-
-- `npm run check` selesai tanpa error.
-- `npm run build` menghasilkan output Vercel.
-- Halaman `/` tampil dalam bahasa Indonesia.
-- Periksa tampilan di browser pada lebar 360px dan desktop.
-- Setelah deploy, URL HTTPS memuat halaman yang sama.
-- Isi `.env` untuk melanjutkan setup database dan autentikasi.
-
-Urutan pekerjaan berikutnya mengikuti bagian 11 PRD: Fase 1 adalah skema SQL, RLS, storage, serta administrator awal. Fitur login belum tersedia pada fase ini.
-
-## Perintah Fase 1
+**Supabase Cloud:** gunakan Supabase CLI yang sudah diarahkan ke proyek cloud yang benar untuk menerapkan `supabase/migrations/`:
 
 ```sh
-npm test
-npm run check:supabase
-npm run check:database
-npm run seed:admin
+supabase db push
 ```
 
-`seed:admin` hanya dijalankan setelah migrasi cloud berhasil dan empat `INITIAL_ADMIN_*` pada `.env` terisi. Ikuti [panduan Fase 1](./docs/fase-1-database.md) secara berurutan.
+Migrasi cloud termasuk `20261227000100_password_requests.sql` untuk tabel permintaan password dan kebijakan aksesnya. Perintah ini tidak memperbarui PostgreSQL lokal.
+
+**PostgreSQL lokal:** `scripts/migrate-local-db.mjs` menerapkan `supabase/local_schema.sql`, termasuk `password_requests`, ke database pada `DATABASE_URL`:
+
+```sh
+npm run db:migrate:local
+```
+
+Koneksi harus dapat dijangkau dari lingkungan eksekusinya. Untuk jaringan database Compose:
+
+```sh
+docker compose --profile tools run --build --rm admin-tools node scripts/migrate-local-db.mjs
+```
+
+Volume PostgreSQL baru diinisialisasi dari `supabase/local_schema.sql`; volume yang sudah ada memerlukan migrasi eksplisit. Jangan pipe `supabase/migrations/*.sql` langsung ke `postgres:16-alpine`: role/fasilitas Supabase seperti `anon` tidak tersedia pada PostgreSQL biasa. Siapkan backup sebelum perubahan skema.
+
+## Administrator tunggal
+
+Role `administrator` bersifat singleton. Dari root repository, gunakan Bash, Docker Compose, dan `.env` yang sudah diisi:
+
+```sh
+./scripts/manage-admin.sh
+```
+
+| Menu | Operasi |
+| --- | --- |
+| 1 | List akun administrator dan admin_hr. |
+| 2 | Create/bootstrap bila administrator belum ada; password minimal 12 karakter. |
+| 3 | Rotate ke administrator baru; akun lama diturunkan ke admin_hr atau karyawan. |
+| 4 | Update administrator saat ini; field kosong mempertahankan nilai lama. |
+| 5 | Delete akun admin_hr, termasuk mantan administrator yang didemote ke admin_hr. Administrator aktif tidak dapat dihapus; akun yang didemote ke karyawan tidak ditargetkan menu ini. |
+
+CLI meminta konfirmasi untuk perubahan dan menjalankan helper lewat `admin-tools`. `Dockerfile.admin` memakai `npm ci --omit=dev --ignore-scripts`. Alternatif noninteraktif tersedia sebagai `npm run admin:bootstrap` dan `npm run admin:rotate`; `npm run seed:admin` juga tersedia untuk bootstrap dengan `.env` wajib.
+
+## Deployment dan pembaruan
+
+Siapkan environment, migrasi pada kedua target yang digunakan, dan Nginx. Deployment awal:
+
+```sh
+docker compose up -d --build app
+```
+
+Pembaruan manual dari checkout bersih:
+
+```sh
+git pull --ff-only origin main
+docker compose up -d --build app
+```
+
+Gunakan `docker compose up -d app` tanpa `--build` hanya bila image yang diperlukan sudah dibangun.
+
+`deploy-vps.sh` memvalidasi lokasi repository, branch `main`, dan working tree bersih; menjalankan `git pull --ff-only origin main`, `docker compose build`, lalu `docker compose up -d app --remove-orphans`; menampilkan status dan 100 baris log aplikasi; kemudian memeriksa `/login` dengan curl. Variabel konfigurasinya adalah `APP_DIR` dan `HEALTH_URL`. Script saat ini tidak membuat backup atau menjalankan migrasi; lakukan terpisah bila diperlukan.
+
+```sh
+bash deploy-vps.sh
+```
+
+Atur `APP_DIR` ke checkout yang benar dan `HEALTH_URL` ke URL login melalui Nginx agar header proxy tersedia. URL loopback default script tidak menyertakan header tersebut sehingga belum memvalidasi konfigurasi proxy produksi. Setelah deployment, periksa status container, login kedua portal, izin role, dan alur presensi.
+
+Rujukan: [audit keamanan dan keputusan tertunda](docs/security-audit-handover.md), [catatan desain](docs/design-handoff.md), dan [wiki modul](docs/wiki/README.md). Beberapa panduan lama mencerminkan tahap implementasi sebelumnya; gunakan README ini sebagai ringkasan kode pada commit acuan.
