@@ -217,11 +217,18 @@ export async function POST({ request, locals, getClientAddress }) {
     // Tentukan koordinat target (utamakan profil khusus karyawan, fallback ke pengaturan kantor)
     const targetLat = profile?.work_lat ?? settings?.office_lat;
     const targetLng = profile?.work_lng ?? settings?.office_lng;
-    const targetRadius = profile?.work_radius_m ?? (settings?.office_radius_m || 100);
+    const targetRadius = profile?.work_radius_m ?? (settings?.office_radius_m ?? 100);
+    if (
+      !Number.isFinite(targetLat) || targetLat < -90 || targetLat > 90 ||
+      !Number.isFinite(targetLng) || targetLng < -180 || targetLng > 180 ||
+      !Number.isFinite(targetRadius) || targetRadius <= 0
+    ) {
+      return json({ success: false, message: 'Lokasi presensi tidak dapat diverifikasi. Hubungi administrator; presensi belum dicatat.' }, { status: 500 });
+    }
 
     // Hitung jarak jika GPS tersedia
     let distanceM = null;
-    if (lat !== null && lng !== null && targetLat && targetLng) {
+    if (lat !== null && lng !== null) {
       distanceM = calculateDistance(lat, lng, targetLat, targetLng);
     }
 

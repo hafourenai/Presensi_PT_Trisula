@@ -18,7 +18,7 @@ export const load = async ({ locals }) => {
     supabaseAdmin.from('settings').select('*').eq('id', 1).single()
   ]);
 
-  if (attendanceResult.error || settingsResult.error) {
+  if (attendanceResult.error || settingsResult.error || !settingsResult.data) {
     console.error('Gagal memuat data presensi hari ini:', attendanceResult.error || settingsResult.error);
     throw new Error('Data presensi hari ini tidak dapat dimuat. Silakan muat ulang halaman.');
   }
@@ -27,10 +27,18 @@ export const load = async ({ locals }) => {
   const settings = settingsResult.data;
 
   // Tentukan lokasi target (prioritas profil khusus, fallback settings kantor)
-  const office_lat = profile?.work_lat ?? (settings?.office_lat || -6.200000);
-  const office_lng = profile?.work_lng ?? (settings?.office_lng || 106.816666);
-  const office_radius_m = profile?.work_radius_m ?? (settings?.office_radius_m || 100);
-  const location_name = profile?.work_location_name || 'WFH';
+  const office_lat = profile?.work_lat ?? settings.office_lat;
+  const office_lng = profile?.work_lng ?? settings.office_lng;
+  const office_radius_m = profile?.work_radius_m ?? (settings.office_radius_m ?? 100);
+  if (
+    !profile ||
+    !Number.isFinite(office_lat) || office_lat < -90 || office_lat > 90 ||
+    !Number.isFinite(office_lng) || office_lng < -180 || office_lng > 180 ||
+    !Number.isFinite(office_radius_m) || office_radius_m <= 0
+  ) {
+    throw new Error('Lokasi presensi tidak dapat diverifikasi. Hubungi administrator.');
+  }
+  const location_name = profile?.work_location_name || 'Kantor Pusat';
 
   return {
     today,
@@ -42,7 +50,7 @@ export const load = async ({ locals }) => {
       office_lat,
       office_lng,
       office_radius_m,
-      late_tolerance_min: settings?.late_tolerance_min || 100,
+      late_tolerance_min: settings?.late_tolerance_min || 0,
       location_name,
       is_custom_location: !!(profile?.work_lat && profile?.work_lng)
     }
