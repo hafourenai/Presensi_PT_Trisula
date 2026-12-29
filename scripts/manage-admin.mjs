@@ -13,7 +13,7 @@ const inputText = await new Promise((resolve, reject) => {
   process.stdin.on('error', reject);
 });
 const input = {};
-for (const line of inputText.split(/\\r?\\n/)) {
+for (const line of inputText.split(/\r?\n/)) {
   if (!line) continue;
   const separator = line.indexOf('=');
   if (separator < 1) continue;
