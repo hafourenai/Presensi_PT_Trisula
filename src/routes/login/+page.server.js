@@ -36,7 +36,7 @@ export const load = async ({ locals, url }) => {
 };
 
 export const actions = {
-  default: async ({ request, locals, url, getClientAddress }) => {
+  login: async ({ request, locals, url, getClientAddress }) => {
     const formData = await request.formData();
     const identifier = String(formData.get('identifier') || '').trim();
     const password = String(formData.get('password') || '');

@@ -130,6 +130,7 @@
 
       <form
         method="POST"
+        action="?/login"
         use:enhance={({ formData }) => {
           const currentId = deviceId || getOrCreateDeviceId();
           const currentInfo = deviceInfo.deviceName ? deviceInfo : getBrowserInfo();

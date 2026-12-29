@@ -218,10 +218,15 @@ export async function getPendingPasswordRequestCount({ db }) {
 
 export async function getLatestPasswordResetNotice({ db, userId, mustChangePassword }) {
   if (!db || !userId || !mustChangePassword) return null;
-  const { data, error } = await db.from('notifications').select('*').eq('user_id', userId).eq('type', 'password_reset')
-    .order('created_at', { ascending: false }).limit(1).maybeSingle();
-  if (error) throw new Error('Gagal membaca pemberitahuan reset password.');
-  return data || null;
+  try {
+    const { data, error } = await db.from('notifications').select('*').eq('user_id', userId).eq('type', 'password_reset')
+      .order('created_at', { ascending: false }).limit(1).maybeSingle();
+    if (error) throw error;
+    return data || null;
+  } catch (error) {
+    console.error('Gagal membaca pemberitahuan reset password:', error?.message || error);
+    return null;
+  }
 }
 
 export async function hasPendingPasswordRequest({ db, userId }) {
