@@ -2,6 +2,8 @@
   import { onMount } from 'svelte';
   import '../app.css';
   import { page, navigating } from '$app/state';
+  import { goto } from '$app/navigation';
+  import { navPillDrag } from '$lib/nav-pill-drag.js';
   import PageSkeleton from '$lib/components/PageSkeleton.svelte';
   import { triggerAttendanceAction } from '$lib/attendance-action.js';
   import {
@@ -73,6 +75,20 @@
   const isAuthPage = $derived(
     page.url.pathname === '/login' || page.url.pathname === '/ganti-password'
   );
+
+  let navPreviewIndex = $state(null);
+  const activeNavIndex = $derived(page.url.pathname === '/riwayat' ? 0 : page.url.pathname === '/profil' ? 2 : 1);
+  const highlightedNavIndex = $derived(navPreviewIndex ?? activeNavIndex);
+
+  function previewNavTab(index) { navPreviewIndex = index; }
+
+  function selectNavTab(index) {
+    if (index === 1 && page.url.pathname === '/presensi/mobile') {
+      triggerAttendanceAction();
+      return;
+    }
+    return goto(['/riwayat', '/presensi/mobile', '/profil'][index]);
+  }
 </script>
 
 <svelte:head>
@@ -415,22 +431,25 @@
           aria-label="Navigasi karyawan"
           class="employee-bottom-nav fixed right-0 bottom-0 left-0 z-40 grid h-[76px] grid-cols-3 items-end border-t border-rule/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg sm:hidden"
           style={`--bubble-left: ${page.url.pathname === '/riwayat' ? '16.6667%' : page.url.pathname === '/profil' ? '83.3333%' : '50%'}`}
+          use:navPillDrag={{ activeIndex: activeNavIndex, onPreview: previewNavTab, onSelect: selectNavTab }}
         >
           <span class="nav-bubble" aria-hidden="true"></span>
           <a
             href="/riwayat"
+            draggable="false"
             aria-current={page.url.pathname === '/riwayat' ? 'page' : undefined}
-            class="nav-choice {page.url.pathname === '/riwayat' ? 'nav-choice-active' : ''}"
+            class="nav-choice {highlightedNavIndex === 0 ? 'nav-choice-active' : ''}"
           >
             <History class="h-5 w-5" />
             <span>Riwayat</span>
           </a>
           <a
             href="/presensi/mobile"
+            draggable="false"
             aria-label={page.url.pathname === '/presensi/mobile' ? 'Mulai atau lanjutkan presensi hari ini' : 'Buka presensi'}
             aria-current={page.url.pathname === '/presensi/mobile' ? 'page' : undefined}
             onclick={(event) => { if (page.url.pathname === '/presensi/mobile') { event.preventDefault(); triggerAttendanceAction(); } }}
-            class="nav-choice nav-choice-center {page.url.pathname.startsWith('/presensi') ? 'nav-choice-active' : ''}"
+            class="nav-choice nav-choice-center {highlightedNavIndex === 1 ? 'nav-choice-active' : ''}"
           >
             <Camera class="h-5 w-5" />
             <span>Presensi</span>
@@ -438,7 +457,8 @@
           <a
             href="/profil"
             aria-current={page.url.pathname === '/profil' ? 'page' : undefined}
-            class="nav-choice {page.url.pathname === '/profil' ? 'nav-choice-active' : ''}"
+            draggable="false"
+            class="nav-choice {highlightedNavIndex === 2 ? 'nav-choice-active' : ''}"
           >
             <UserCircle class="h-5 w-5" />
             <span>Profil</span>

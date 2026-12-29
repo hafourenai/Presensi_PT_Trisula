@@ -221,6 +221,7 @@
   padding-bottom: env(safe-area-inset-bottom);
   border-top: 1px solid #E2E8F0;
   box-shadow: 0 -5px 18px rgba(15, 23, 42, .08);
+  touch-action: none;
 }
 .employee-bottom-nav .nav-bubble {
   position: absolute;
@@ -258,7 +259,18 @@
   line-height: 16px;
   text-decoration: none;
   transition: color 180ms ease, transform 180ms ease;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
 }
+.employee-bottom-nav[data-pill-ready] .nav-bubble {
+  left: 0;
+  transform: translate3d(var(--pill-x), 0, 0) translateX(-50%) scaleX(var(--pill-stretch, 1)) scaleY(var(--pill-squash, 1));
+}
+.employee-bottom-nav[data-pill-dragging] .nav-bubble { transition: none; }
+.employee-bottom-nav[data-pill-dragging] .nav-choice:active { transform: none; }
 .employee-bottom-nav .nav-choice-active {
   color: #0D2266;
   font-weight: 600;
@@ -286,6 +298,7 @@
   .employee-bottom-nav .nav-bubble,
   .employee-bottom-nav .nav-choice,
   .employee-bottom-nav .nav-choice > :first-child { transition: none !important; }
+  .employee-bottom-nav[data-pill-ready] .nav-bubble { transform: translate3d(var(--pill-x), 0, 0) translateX(-50%); }
 }
 .attendance-hero {
   background: var(--brand-hero-start);
