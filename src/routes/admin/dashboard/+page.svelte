@@ -1,4 +1,5 @@
 <script>
+  import CountUp from '$lib/components/CountUp.svelte';
   import { ArrowUpRight, Search, Users, Clock, UserCheck, Calendar, MapPin, ShieldAlert, ChevronLeft, ChevronRight } from '@lucide/svelte';
 
   let { data } = $props();
@@ -9,10 +10,9 @@
   const pageSize = 5;
   const time = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' });
   const date = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'long' });
-  const number = new Intl.NumberFormat('id-ID');
   const metrics = $derived([
     { label: 'Karyawan aktif', value: data.totalActiveEmployees, note: 'Terdaftar dalam sistem', icon: Users },
-    { label: 'Sudah hadir', value: data.summary.totalHadir, note: `${data.summary.hadirTepatWaktu} tepat waktu`, icon: UserCheck },
+    { label: 'Sudah hadir', value: data.summary.totalHadir, note: 'tepat waktu', count: data.summary.hadirTepatWaktu, icon: UserCheck },
     { label: 'Terlambat', value: data.summary.terlambat, note: 'Memerlukan perhatian', icon: Clock },
     { label: 'Belum presensi', value: data.summary.belumPresensi, note: 'Menunggu check-in', icon: Calendar }
   ]);
@@ -55,8 +55,8 @@
     {#each metrics as metric}
       <article class="panel metric">
         <div class="metric-label"><h2>{metric.label}</h2><metric.icon size={16} strokeWidth={1.6} /></div>
-        <p class="metric-value">{number.format(metric.value)}</p>
-        <p class="muted">{metric.note}</p>
+        <p class="metric-value"><CountUp value={metric.value} /></p>
+        <p class="muted">{#if metric.count !== undefined}<CountUp value={metric.count} /> {/if}{metric.note}</p>
       </article>
     {/each}
   </section>
@@ -83,7 +83,7 @@
               <tr>
                 <td><div class="employee"><span class="avatar">{initials(item.profile?.full_name)}</span><div class="person"><strong>{item.profile?.full_name || 'Tanpa nama'}</strong><span>{item.profile?.nip || '—'}</span></div></div></td>
                 <td>{item.profile?.department?.name || '—'}</td>
-                <td><span class:late={item.status === 'terlambat'} class="status">{item.status === 'tepat_waktu' ? 'Tepat waktu' : item.status === 'terlambat' ? `Terlambat ${item.late_minutes || 0}m` : 'Tidak hadir'}</span></td>
+                <td><span class:late={item.status === 'terlambat'} class="status">{#if item.status === 'terlambat'}Terlambat <CountUp value={item.late_minutes || 0} />m{:else}{item.status === 'tepat_waktu' ? 'Tepat waktu' : 'Tidak hadir'}{/if}</span></td>
                 <td class="numeric">{item.check_in_at ? time.format(new Date(item.check_in_at)) : '—'}</td>
                 <td><div class="flags">{#if item.is_unrecognized_device}<span>Perangkat asing</span>{/if}{#if item.is_suspicious_location}<span>Lokasi mencurigakan</span>{/if}{#if !item.is_unrecognized_device && !item.is_suspicious_location}<span class="muted">—</span>{/if}</div></td>
               </tr>
@@ -102,7 +102,7 @@
     <aside class="side-column">
       <section class="panel distribution" aria-labelledby="distribution-title">
         <div class="section-heading"><div><h2 id="distribution-title">Kehadiran hari ini</h2><p class="muted">Distribusi status presensi</p></div><span class="date-label">HARI INI</span></div>
-        <div class="attendance-total"><strong>{number.format(data.summary.totalHadir)}</strong><span>karyawan sudah hadir</span></div>
+        <div class="attendance-total"><strong><CountUp value={data.summary.totalHadir} /></strong><span>karyawan sudah hadir</span></div>
         <div class="distribution-bar" aria-hidden="true">
           {#each distribution as item}
             {#if item.value > 0}<span style:width={`${item.value / (distributionTotal || 1) * 100}%`} style:background={item.color}></span>{/if}
@@ -110,10 +110,10 @@
         </div>
         <ul class="distribution-legend">
           {#each distribution as item}
-            <li><span class="legend-label"><i style:background={item.color}></i>{item.label}</span><strong>{number.format(item.value)}</strong></li>
+            <li><span class="legend-label"><i style:background={item.color}></i>{item.label}</span><strong><CountUp value={item.value} /></strong></li>
           {/each}
         </ul>
-        <div class="signals"><span><MapPin size={14} /> {data.summary.diLuarRadius} di luar radius</span><span><ShieldAlert size={14} /> {data.summary.perangkatTidakDikenal} perangkat asing</span></div>
+        <div class="signals"><span><MapPin size={14} /> <CountUp value={data.summary.diLuarRadius} /> di luar radius</span><span><ShieldAlert size={14} /> <CountUp value={data.summary.perangkatTidakDikenal} /> perangkat asing</span></div>
       </section>
 
       <section class="panel ranking" aria-labelledby="ranking-title">
@@ -121,7 +121,7 @@
         {#if data.topLateList.length}
           <ol class="ranking-list">
             {#each data.topLateList as item, index}
-              <li><span class="rank">{index + 1}</span><div class="person"><strong>{item.name}</strong><span>{item.dept}</span></div><div class="late-count"><strong>{item.count} kali</strong><span>{item.totalMinutes} menit</span></div></li>
+              <li><span class="rank">{index + 1}</span><div class="person"><strong>{item.name}</strong><span>{item.dept}</span></div><div class="late-count"><strong><CountUp value={item.count} /> kali</strong><span><CountUp value={item.totalMinutes} /> menit</span></div></li>
             {/each}
           </ol>
         {:else}
