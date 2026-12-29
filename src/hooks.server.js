@@ -62,6 +62,14 @@ async function handleRequest({ event, resolve }) {
 
   const url = event.url.pathname;
 
+  if (user && (!profile || !['administrator', 'admin_hr', 'karyawan'].includes(profile.role))) {
+    throw error(403, 'Profil atau role akun tidak dapat diverifikasi.');
+  }
+  if ((url === '/admin' || url.startsWith('/admin/')) &&
+    (!user || !profile?.is_active || !['administrator', 'admin_hr'].includes(profile.role))) {
+    throw error(403, 'Akses administrator diperlukan.');
+  }
+
   const domains = portalConfig(env, env.NODE_ENV);
   const portal = portalForHost(event.url.hostname, domains);
   if (!portal) {
@@ -161,6 +169,11 @@ async function handleRequest({ event, resolve }) {
       return name === 'content-range' || name === 'x-supabase-api-version';
     }
   });
+
+  response.headers.set('x-content-type-options', 'nosniff');
+  response.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
+  response.headers.set('x-frame-options', 'SAMEORIGIN');
+  response.headers.set('permissions-policy', 'camera=(self), geolocation=(self), microphone=()');
 
   try {
     const totalDur = performance.now() - reqStart;

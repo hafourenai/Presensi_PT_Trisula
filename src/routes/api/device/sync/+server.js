@@ -13,21 +13,28 @@ export async function POST({ request, locals, getClientAddress }) {
   }
 
   try {
-    const { deviceId, deviceName, browser, os } = await request.json();
-    if (!deviceId) {
-      return json({ success: false, message: 'Device ID wajib diisi.' }, { status: 400 });
+    let input;
+    try { input = await request.json(); }
+    catch { return json({ success: false, message: 'Data perangkat tidak valid.' }, { status: 400 }); }
+    if (!input || typeof input !== 'object' || Array.isArray(input) ||
+      typeof input.deviceId !== 'string' || !input.deviceId.trim() || input.deviceId.length > 255 ||
+      ['deviceName', 'browser', 'os'].some((key) => input[key] != null && (typeof input[key] !== 'string' || input[key].length > 120))) {
+      return json({ success: false, message: 'Identitas perangkat tidak valid atau terlalu panjang.' }, { status: 400 });
     }
+    const { deviceName, browser, os } = input;
+    const deviceId = input.deviceId.trim();
 
     const now = new Date();
     const ipAddress = extractClientIp(request, getClientAddress);
     const userAgent = request.headers.get('user-agent') || '';
 
     // Cari seluruh perangkat yang pernah terdaftar untuk akun karyawan ini
-    const { data: userDevices } = await supabaseAdmin
+    const { data: userDevices, error: devicesError } = await supabaseAdmin
       .from('user_devices')
       .select('*')
       .eq('user_id', user.id)
       .order('registered_at', { ascending: true });
+    if (devicesError) return json({ success: false, message: 'Status perangkat tidak dapat diverifikasi.' }, { status: 500 });
 
     const devices = userDevices || [];
     const evalResult = evaluateLoginDevice({ devices, deviceId });
@@ -48,7 +55,7 @@ export async function POST({ request, locals, getClientAddress }) {
     }
 
     if (evalResult.status === 'trusted' && evalResult.primaryDevice) {
-      await supabaseAdmin
+      const { error: updateError } = await supabaseAdmin
         .from('user_devices')
         .update({
           last_used_at: now.toISOString(),
@@ -56,6 +63,7 @@ export async function POST({ request, locals, getClientAddress }) {
           device_name: deviceName || evalResult.primaryDevice.device_name
         })
         .eq('id', evalResult.primaryDevice.id);
+      if (updateError) return json({ success: false, message: 'Status perangkat tidak dapat disimpan.' }, { status: 500 });
 
       return json({
         success: true,

@@ -1,6 +1,8 @@
 import { supabaseAdmin } from '$lib/server/admin.js';
 import { sendTelegramAlert } from '$lib/server/telegram.js';
 
+const escapeHtml = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 export async function createNotification({ userId = null, targetRole = null, title, message, type = 'device_mismatch', payload = {} }) {
   try {
     const { data, error } = await supabaseAdmin
@@ -79,12 +81,12 @@ export async function alertUnrecognizedDevice({
 
   const telegramMsg = `<b>${telegramHeader}</b>
 ━━━━━━━━━━━━━━━━━━
-Karyawan: <b>${employeeName}</b>
-NIP: <b>${nip}</b>
-Departemen: <b>${dept}</b>
+Karyawan: <b>${escapeHtml(employeeName)}</b>
+NIP: <b>${escapeHtml(nip)}</b>
+Departemen: <b>${escapeHtml(dept)}</b>
 Waktu: <b>${dateStr} ${timeStr} WIB</b>
-Perangkat: <b>${deviceName || 'Tidak Dikenal'}</b>
-Browser/OS: <b>${browser || '-'} / ${os || '-'}</b>
+Perangkat: <b>${escapeHtml(deviceName || 'Tidak Dikenal')}</b>
+Browser/OS: <b>${escapeHtml(browser || '-')} / ${escapeHtml(os || '-')}</b>
 Status: <b>${telegramStatus}</b>
 ━━━━━━━━━━━━━━━━━━
 <i>Pemberitahuan otomatis sistem Anti-Joki Presensi Web</i>`;

@@ -11,14 +11,15 @@ import { supabaseAdmin } from '$lib/server/admin.js';
  */
 export async function createAuditLog({ actorId, action, targetType, targetId, detail }) {
   try {
-    await supabaseAdmin.from('audit_logs').insert({
+    const { error } = await supabaseAdmin.from('audit_logs').insert({
       actor_id: actorId || null,
       action,
       target_type: targetType || null,
       target_id: targetId || null,
       detail: detail || null
     });
+    if (error) console.error('Gagal mencatat audit log:', { code: error.code });
   } catch (err) {
-    console.error('Gagal mencatat audit log:', err);
+    console.error('Gagal mencatat audit log:', { code: err?.code });
   }
 }

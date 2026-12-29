@@ -19,6 +19,7 @@ export async function sendTelegramAlert(messageText) {
     const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
     const res = await fetch(url, {
       method: 'POST',
+      signal: AbortSignal.timeout(5000),
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         chat_id: chatId,
@@ -30,7 +31,7 @@ export async function sendTelegramAlert(messageText) {
     const json = await res.json();
     return { success: json.ok, data: json };
   } catch (err) {
-    console.error('Gagal mengirim notifikasi Telegram:', err);
+    console.error('Gagal mengirim notifikasi Telegram:', { name: err?.name });
     return { success: false, error: err };
   }
 }

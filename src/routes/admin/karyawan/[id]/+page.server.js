@@ -5,6 +5,11 @@ import { createNotification } from '$lib/server/notifications.js';
 import { clearVerifiedAuthCache } from '$lib/server/auth-cache.js';
 import { forceResetPasswordByAdmin } from '$lib/server/password-requests.js';
 
+async function targetCanBeManaged(id) {
+  const { data, error } = await supabaseAdmin.from('profiles').select('role').eq('id', id).single();
+  return !error && data && data.role !== 'administrator';
+}
+
 export const load = async ({ params, locals }) => {
   const { profile: actor } = await locals.safeGetSession();
   const id = params.id;
@@ -63,8 +68,7 @@ export const actions = {
     const isActive = formData.get('is_active') === 'true';
 
     // Cek target
-    const { data: target } = await supabaseAdmin.from('profiles').select('role').eq('id', id).single();
-    if (target?.role === 'administrator') {
+    if (!await targetCanBeManaged(id)) {
       return fail(403, { error: 'Anda tidak dapat mengubah akun Administrator.' });
     }
 
@@ -120,6 +124,7 @@ export const actions = {
     }
 
     const id = params.id;
+    if (!await targetCanBeManaged(id)) return fail(403, { errorLocation: 'Akun target tidak dapat dikelola melalui alur ini.' });
     const formData = await request.formData();
     const work_location_name = String(formData.get('work_location_name') || '').trim() || null;
     const work_lat = formData.get('work_lat') ? parseFloat(String(formData.get('work_lat'))) : null;
@@ -241,6 +246,7 @@ export const actions = {
       return fail(403, { errorDevice: 'Akses ditolak.' });
     }
     const id = params.id;
+    if (!await targetCanBeManaged(id)) return fail(403, { errorDevice: 'Akun target tidak dapat dikelola melalui alur ini.' });
     const formData = await request.formData();
     const deviceDbId = String(formData.get('deviceDbId') || '');
     if (!deviceDbId) return fail(400, { errorDevice: 'ID perangkat tidak valid.' });
@@ -279,6 +285,7 @@ export const actions = {
       return fail(403, { errorDevice: 'Akses ditolak.' });
     }
     const id = params.id;
+    if (!await targetCanBeManaged(id)) return fail(403, { errorDevice: 'Akun target tidak dapat dikelola melalui alur ini.' });
     const formData = await request.formData();
     const deviceDbId = String(formData.get('deviceDbId') || '');
     if (!deviceDbId) return fail(400, { errorDevice: 'ID perangkat tidak valid.' });
@@ -310,6 +317,7 @@ export const actions = {
       return fail(403, { errorDevice: 'Akses ditolak.' });
     }
     const id = params.id;
+    if (!await targetCanBeManaged(id)) return fail(403, { errorDevice: 'Akun target tidak dapat dikelola melalui alur ini.' });
 
     const { error: delErr } = await supabaseAdmin
       .from('user_devices')

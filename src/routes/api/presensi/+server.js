@@ -41,7 +41,7 @@ export async function POST({ request, locals, getClientAddress }) {
     try {
       ipAddress = getClientAddress();
     } catch {
-      ipAddress = request.headers.get('x-forwarded-for') || '127.0.0.1';
+      ipAddress = '127.0.0.1';
     }
 
     // Anti-Fake GPS / Anomaly Inspection
@@ -72,6 +72,13 @@ export async function POST({ request, locals, getClientAddress }) {
 
     if (!type || !photo || (type !== 'in' && type !== 'out')) {
       return json({ success: false, message: 'Data presensi tidak lengkap.' }, { status: 400 });
+    }
+    if (!(photo instanceof Blob) || photo.type !== 'image/jpeg' || photo.size < 4 || photo.size > 5 * 1024 * 1024) {
+      return json({ success: false, message: 'Foto presensi harus berupa JPEG dengan ukuran maksimal 5 MB.' }, { status: 400 });
+    }
+    const signature = new Uint8Array(await photo.slice(0, 3).arrayBuffer());
+    if (signature[0] !== 0xff || signature[1] !== 0xd8 || signature[2] !== 0xff) {
+      return json({ success: false, message: 'Isi foto presensi bukan JPEG yang valid.' }, { status: 400 });
     }
 
     // Ambil tanggal hari ini zona Jakarta WIB

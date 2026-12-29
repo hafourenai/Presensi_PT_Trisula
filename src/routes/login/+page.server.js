@@ -10,6 +10,7 @@ import {
 import { env } from '$env/dynamic/private';
 import { createNotification } from '$lib/server/notifications.js';
 import { createPasswordRequest } from '$lib/server/password-requests.js';
+import { allowAuthAttempt } from '$lib/server/auth-rate-limit.js';
 
 export const load = async ({ locals, url }) => {
   const portal = portalForHost(url.hostname, portalConfig(env, env.NODE_ENV));
@@ -37,6 +38,9 @@ export const load = async ({ locals, url }) => {
 
 export const actions = {
   login: async ({ request, locals, url, getClientAddress }) => {
+    if (!allowAuthAttempt('login', extractClientIp(request, getClientAddress))) {
+      return fail(429, { error: 'Terlalu banyak percobaan login. Silakan coba lagi setelah satu menit.' });
+    }
     const formData = await request.formData();
     const identifier = String(formData.get('identifier') || '').trim();
     const password = String(formData.get('password') || '');
@@ -272,6 +276,9 @@ export const actions = {
   },
 
   forgotPassword: async ({ request, getClientAddress }) => {
+    if (!allowAuthAttempt('forgot', extractClientIp(request, getClientAddress))) {
+      return fail(429, { forgotPasswordError: 'Terlalu banyak permintaan. Silakan coba lagi setelah satu menit.' });
+    }
     const formData = await request.formData();
     const nip = String(formData.get('nip') || '').trim();
     const deviceId = String(formData.get('device_id') || '').trim();

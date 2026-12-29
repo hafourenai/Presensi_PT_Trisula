@@ -79,7 +79,8 @@ test('missing employee overrides use the configured office; explicit overrides r
   }
 });
 
-async function runAttendance(settingsResult, profileOverrides = {}, { type = 'in', fields = { lat: '0', lng: '0' }, currentSeconds = type === 'out' ? 57600 : 28860 } = {}) {
+async function runAttendance(settingsResult, profileOverrides = {}, { type = 'in', fields = { lat: '0', lng: '0' }, currentSeconds = type === 'out' ? 57600 : 28860,
+  photo = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0xff, 0xd9])], { type: 'image/jpeg' }) } = {}) {
   const source = await readFile(new URL('../src/routes/api/presensi/+server.js', import.meta.url), 'utf8');
   let uploads = 0;
   let attendanceWrites = 0;
@@ -113,7 +114,8 @@ async function runAttendance(settingsResult, profileOverrides = {}, { type = 'in
   const post = new Function(...names, stripImports(source).replace('export async function POST', 'async function POST') + '\nreturn POST;')(...values);
   const form = new FormData();
   form.set('type', type);
-  form.set('photo', new Blob(['photo'], { type: 'image/jpeg' }), `${type}.jpg`);
+  if (typeof photo === 'string') form.set('photo', photo);
+  else form.set('photo', photo, `${type}.jpg`);
   form.set('device_id', 'trusted');
   for (const [key, value] of Object.entries(fields)) {
     if (value !== null) form.set(key, value);
@@ -229,4 +231,20 @@ test('GPS hardening preserves fake-GPS signals and checkout time lock', async ()
   assert.match((await locked.response.json()).message, /Presensi pulang baru dapat diakses mulai pukul 16:00 WIB/);
   assert.equal(locked.uploads, 0);
   assert.equal(locked.attendanceWrites, 0);
+});
+
+test('API rejects non-file, oversized, wrong-MIME and forged JPEG uploads before storage or attendance writes', async () => {
+  for (const type of ['in', 'out']) {
+    for (const photo of [
+      'not-a-file', new Blob([], { type: 'image/jpeg' }),
+      new Blob(['not JPEG'], { type: 'image/jpeg' }),
+      new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], { type: 'text/html' }),
+      new Blob([new Uint8Array(5 * 1024 * 1024 + 1)], { type: 'image/jpeg' })
+    ]) {
+      const result = await runAttendance({ data: zeroOffice }, {}, { type, photo });
+      assert.equal(result.response.status, 400);
+      assert.equal(result.uploads, 0);
+      assert.equal(result.attendanceWrites, 0);
+    }
+  }
 });

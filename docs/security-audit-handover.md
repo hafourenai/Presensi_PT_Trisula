@@ -1,0 +1,65 @@
+# Application security handover audit
+
+Base commit: `0296d75`. Scope: local source review and isolated regression tests; no production probing, external network exploitation, infrastructure changes, dependency upgrades, or migration changes. All requested server modules, every tracked route server file, the root server layout, and `svelte.config.js` were read before editing. Locations below refer to the hardened working tree unless explicitly marked unchanged.
+
+Starting commands:
+
+```text
+git status -sb
+## main...origin/main
+
+git log -n 5 --oneline
+0296d75 fix(attendance): enforce server GPS and radius validation
+456f2cb fix(attendance): enforce safe mobile fallback rules
+d1271e6 fix(admin-cli): parse newline-delimited input correctly
+f27b186 fix(server): guard late auth cookies and harden password request reads
+375508e style(ui): match loading skeletons to page layouts
+```
+
+## Findings
+
+Severity describes potential application impact. Fixed findings were reproduced through isolated tests against real route/helper code with network/auth/storage boundaries substituted. Deferred policy and defense-in-depth observations are identified separately; they are not claims of a successful live exploit.
+
+| Severity | Location + lines | Issue | Fixed or deferred + reason |
+| --- | --- | --- | --- |
+| High | `src/routes/api/resolve-maps/+server.js:66-116`; `src/lib/server/maps-url.js:6-81` | An authenticated HR/admin caller could previously fetch arbitrary HTTP destinations, follow unchecked redirects, and read unbounded responses without a deadline. | Fixed: exact Maps hosts and path allowlist; HTTP(S) only; no credentials/custom ports; redirects revalidated; DNS answers checked in the actual socket lookup, rejecting private/link-local/metadata and non-global addresses; five redirects, eight-second total deadline, 256 KiB HTML cap. Direct coordinates and pin precedence remain available. |
+| High | `src/routes/api/storage/signed-url/+server.js:6-41` | Arbitrary buckets and loose employee-prefix validation exposed the storage service-role signing authority to path/bucket abuse; unsupported roles were not denied. | Fixed: active recognized roles, attendance bucket only, canonical UUID/date/in-or-out JPEG paths, employee ownership before database reads, matching attendance photo record, and HR denial for administrator photo targets. Signed URLs still expire after 60 seconds. |
+| High | `src/hooks.server.js:65-71` | A verified Auth user with a missing profile or unsupported role skipped the profile-dependent route guards; several admin loaders depend on those guards. | Fixed centrally: fail closed for missing/unsupported profiles and require active administrator/admin_hr roles for the entire admin subtree. Existing administrator-only account/settings/audit route guards remain intact. |
+| Medium | `src/routes/admin/karyawan/[id]/+page.server.js:8-10,71,127,249,288,320` | HR location/device actions could mutate administrator targets; status protection did not fail closed on target lookup errors. | Fixed: reject administrator, absent, or unverifiable targets before these writes. Existing employee/HR management permissions remain intact. |
+| Medium | `src/routes/+layout.server.js:18-30` | The navbar notification query included all personal notifications via null target roles and exposed administrator-only request notices to HR. | Fixed: explicit role recipients plus the current user's own notices. Verified against a real isolated PostgreSQL-compatible database containing other users' private notices. Password-request processing is unchanged. |
+| Medium | `src/routes/api/presensi/+server.js:76-82` | A photo upload needed neither a file, JPEG MIME, valid JPEG signature, nor an application size limit. | Fixed: require a Blob/File, image/jpeg, 4 bytes to 5 MiB, and JPEG start signature before device/photo/attendance writes. Existing GPS, radius, schedule, late-minute and checkout checks are retained. This is format screening, not full image decoding or face attestation. |
+| Medium | `src/routes/login/+page.server.js:41-43,279-281`; `src/lib/server/auth-rate-limit.js:1-20` | Login and forgot-password actions had no application throttling. | Fixed for the stated single-instance deployment: 30 login attempts or five forgot requests per adapter-verified IP/action per minute. Map capped at 1,000 entries; expired entries pruned; requests rejected before form parsing. No account-based lockout or Redis. See operational limitations below. |
+| Medium | `src/lib/server/device-auth.js:1-13`; `src/routes/api/presensi/+server.js:39-45` | Fallbacks trusted attacker-supplied X-Forwarded-For values when adapter address lookup failed. | Fixed: use adapter-derived addresses only, otherwise a stable loopback fallback. No raw CF-Connecting-IP or X-Forwarded-For trust is added. Proxy trust remains an adapter/deployment responsibility. |
+| Medium | `src/routes/api/device/sync/+server.js:16-38,58-66` | Unbounded/wrong-type device fields reached persistence; failed device reads were treated as an empty device list and successful trust-state responses could ignore update errors. | Fixed: JSON/type/length checks, required trimmed ID, explicit lookup/update failure responses. No silent primary registration or change to localStorage device identification. |
+| Medium | `src/hooks.server.js:173-176` | Resolved application responses lacked basic framing, sniffing, referrer and browser-feature restrictions. | Fixed: SAMEORIGIN, nosniff, strict-origin-when-cross-origin, and camera/geolocation=(self), microphone=(). No CSP enforcement added. Framework-generated redirects/errors that bypass resolve need a separate deployment-level header review. |
+| Medium | `src/lib/server/notifications.js:4,84-89`; `src/lib/server/telegram.js:22,34` | User-controlled names/device labels could inject Telegram HTML/link markup; transport errors could log token-bearing URLs; notification transport had no deadline. | Fixed: escape dynamic HTML text, retain trusted template markup, log only error names, and use a five-second timeout. In-app notification text and recipient semantics are retained. |
+| Medium | `src/lib/server/audit.js:13-23` | Returned database errors silently dropped audit events without an operational signal; raw thrown errors could include unnecessary data. | Fixed: observe returned errors and log error codes only, while retaining the existing non-blocking audit behavior. Durable retry/transactional auditing requires a separate design decision. |
+| Medium — policy review | `src/routes/admin/karyawan/baru/+page.server.js:20-38` (unchanged); `src/routes/admin/karyawan/+page.server.js:10-19`; `src/routes/admin/karyawan/[id]/+page.server.js:13-25` | HR can provision another HR account and the employee directory/detail loads include administrator profiles. This does not grant HR the administrator role, but the intended provisioning/read boundary is not explicit. | Deferred: confirm whether peer-HR creation and administrator directory visibility are intended. Option: permit HR to create/view only employee accounts while keeping administrator privileges unchanged. This changes existing business permissions. Writes to administrator targets are protected by this pass. |
+| Low — observation | `src/routes/login/+page.server.js:67-82`; `src/lib/server/password-requests.js:79-90` (unchanged) | Distinct missing/inactive NIP messages reveal account existence. | Deferred: generic public responses would change the established user-facing workflow. Throttling reduces abuse. Recommend confirming a generic-message policy. |
+| Medium — defense in depth, no XSS demonstrated | `src/lib/server/supabase.js:31-34`; installed Supabase SSR cookie defaults; `src/lib/supabase.js:8` (unchanged) | Supabase SSR defaults set HttpOnly=false for browser-client compatibility. | Deferred: confirm server-only auth/browser-client use before forcing HttpOnly and testing refresh/login/logout. Secure cookies and SameSite=Lax remain supplied by installed SvelteKit/SSR defaults. The late-cookie guard from f27b186 remains intact. |
+| Low — defense in depth | `svelte.config.js:6-9` (unchanged) | No enforced application CSP. | Deferred as requested: first validate a nonce-based/report-only policy against SvelteKit inline code, MediaPipe WASM/CDN/model fetches, camera previews and Supabase connectivity. Blind enforcement risks breaking attendance. CSRF origin checks remain enabled by framework defaults; no trusted origins are added. |
+| Low — observation | `src/routes/admin/karyawan/+page.server.js:18` (unchanged) | Search text is interpolated into the PostgREST OR filter language. Delimiters can affect filter semantics. | Deferred: no SQL injection or additional data authorization bypass demonstrated because the directory is already admin-scoped. Recommend a separate search-parser/escaping change. Local SQL values remain parameterized. |
+
+## Coverage and preserved behavior
+
+- All tracked `/admin/*` server loads/actions are covered by the global hook. Account, settings and audit-log paths remain administrator-only; shared employee-management/reporting paths permit administrator and admin_hr. Password approvals, rejection and force reset additionally enforce administrator in both route actions and the password service. Administrator role assignment/deletion remains CLI-only and the singleton constraints are untouched.
+- All four API endpoints were reviewed. Attendance/device sync require active employees; Maps requires active administrator/admin_hr; signing has explicit role/object authorization. Form actions retain framework CSRF checks.
+- `local-db.js` parameterizes filter/write/limit values, allowlists tables and RPC functions, and validates interpolated SQL identifiers. It uses identifier validation rather than a schema-wide column-name allowlist; current callers choose column names in server code. There is no confirmed SQL injection in the reviewed flows. No raw user HTML rendering (`{@html}`) was found.
+- CSV imports create employee profiles with must_change_password=true. Passwords go to Auth, not profile/password-request/audit fields. CSV text is not evaluated. ExcelJS report cells receive strings rather than formula objects. CSV quoting/large-import behavior is a functional follow-up, not a demonstrated injection flaw.
+- Public environment references under src are Supabase URL and publishable key only. Service secret and database URL reads remain confined to server modules. Pattern searches found no literal production credentials in the reviewed tracked code. This is not an exhaustive secret-history scan. Reset password text in authorized user-facing notices remains intentionally unchanged.
+- `auth-cache.js`, `local-db.js`, singleton administrator behavior, default reset password, password_requests approval workflow, app_presence_device_id, 409 deviceMismatch, canonical schedules, lateness, checkout locks, GPS/radius checks, MediaPipe and UI layouts were preserved. No README, scripts/manage-admin.*, infrastructure file, dependency or migration was changed.
+
+## Operational limitations
+
+- Throttles are process-local and reset on restart; multiple app processes do not share counters. Users behind one verified NAT/proxy address share its allowance. When the adapter cannot supply an address, the fallback shares one allowance rather than trusting spoofable headers. Correct trusted-proxy configuration must be verified separately by the deployment owner; this audit does not configure it.
+- DNS/redirect and signed-storage tests use substituted network/storage boundaries. No real Google, Telegram, Supabase or production service was probed. Live compatibility of unusual/oversized Google Maps pages remains unverified; direct coordinates still work. Legacy storage paths outside UUID/date/in-or-out.jpg require a confirmed compatibility policy rather than loosening signing rules blindly.
+- Device identifiers remain client-controlled identifiers, not hardware attestation. Web GPS remains client-supplied input with existing anomaly flags. Stronger attestation would change the requested business model.
+- JPEG signature/MIME/size screening does not decode the image. The HTTP server's existing request-body limit still applies before multipart parsing; no infrastructure limit was raised.
+
+## Verification
+
+- `npm test`: 128 tests passed, zero failed.
+- `npm run build`: passed using adapter-node.
+- `git diff --check` and `git diff --cached --check`: passed.
+- New `tests/security-hardening.test.mjs` covers URL/DNS/redirect boundaries, signed-photo roles/paths, HR administrator-target denials, hook fail-closed rules/headers, notification audiences, trusted IPs/throttling, device validation, audit logging, and Telegram escaping/log hygiene.
+- `tests/attendance-fallbacks.test.mjs` adds upload-rejection cases. Its prior placeholder photo bytes were replaced with JPEG-signature fixture bytes so the existing GPS/radius/lateness/checkout tests continue exercising their intended paths.

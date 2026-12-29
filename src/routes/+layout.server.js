@@ -15,7 +15,9 @@ export const load = async ({ locals }) => {
   }
 
   if (user && ['administrator', 'admin_hr'].includes(profile?.role)) {
-    const targetFilter = 'target_role.eq.admin_hr,target_role.eq.administrator,target_role.is.null';
+    const targetFilter = profile.role === 'administrator'
+      ? `target_role.eq.admin_hr,target_role.eq.administrator,user_id.eq.${user.id}`
+      : `target_role.eq.admin_hr,user_id.eq.${user.id}`;
     const [unreadResult, alertsResult] = await Promise.all([
       supabaseAdmin
         .from('notifications')

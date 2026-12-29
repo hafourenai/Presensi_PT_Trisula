@@ -5,11 +5,7 @@ export function extractClientIp(request, getClientAddress) {
       if (addr) return addr;
     }
   } catch {
-    // Fallback to proxy header below
-  }
-  const forwarded = request?.headers?.get?.('x-forwarded-for');
-  if (forwarded) {
-    return forwarded.split(',')[0].trim() || '127.0.0.1';
+    // Adapter/proxy trust configuration is the boundary; raw request headers are untrusted.
   }
   return '127.0.0.1';
 }

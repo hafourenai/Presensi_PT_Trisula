@@ -1,4 +1,5 @@
 import { json } from '@sveltejs/kit';
+import { resolveMapsUrl, validateMapsUrl } from '$lib/server/maps-url.js';
 
 /**
  * Helper untuk mengekstrak latitude dan longitude dari string URL atau text koordinat
@@ -64,7 +65,7 @@ function extractCoordsFromUrl(text) {
 
 export async function POST({ request, locals }) {
   const { user, profile } = await locals.safeGetSession();
-  if (!user || !profile || !['administrator', 'admin_hr'].includes(profile.role)) {
+  if (!user || !profile || !profile.is_active || !['administrator', 'admin_hr'].includes(profile.role)) {
     return json({ success: false, message: 'Akses ditolak.' }, { status: 403 });
   }
 
@@ -76,6 +77,11 @@ export async function POST({ request, locals }) {
       return json({ success: false, message: 'URL atau teks koordinat tidak boleh kosong.' }, { status: 400 });
     }
 
+    // URL inputs must use the allowlist even when coordinates can be parsed directly.
+    if (!/^(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)$/.test(inputUrl)) {
+      try { validateMapsUrl(inputUrl); }
+      catch { return json({ success: false, message: 'Tautan harus menggunakan domain Google Maps yang diizinkan.' }, { status: 400 }); }
+    }
     // 1. Coba parse langsung jika sudah berupa URL panjang atau format koordinat
     let coords = extractCoordsFromUrl(inputUrl);
     if (coords) {
@@ -85,14 +91,7 @@ export async function POST({ request, locals }) {
     // 2. Jika merupakan URL shortlink seperti maps.app.goo.gl / goo.gl/maps, follow redirect
     if (inputUrl.startsWith('http://') || inputUrl.startsWith('https://')) {
       try {
-        const response = await fetch(inputUrl, {
-          method: 'GET',
-          redirect: 'follow',
-          headers: {
-            'User-Agent':
-              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-          }
-        });
+        const response = await resolveMapsUrl(inputUrl, { extractCoords: extractCoordsFromUrl });
 
         const finalUrl = response.url;
         coords = extractCoordsFromUrl(finalUrl);
@@ -102,13 +101,13 @@ export async function POST({ request, locals }) {
         }
 
         // Coba cari di body jika URL tidak mencantumkan di path tapi ada di meta/content
-        const html = await response.text();
+        const html = response.html;
         coords = extractCoordsFromUrl(html);
         if (coords) {
           return json({ success: true, ...coords });
         }
       } catch (fetchErr) {
-        console.warn('Gagal follow redirect Google Maps link:', fetchErr);
+        console.warn('Gagal memproses tautan Google Maps.');
       }
     }
 
