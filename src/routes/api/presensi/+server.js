@@ -22,12 +22,11 @@ export async function POST({ request, locals, getClientAddress }) {
     const lng = lngValue ? Number(lngValue) : null;
     const accuracy = accuracyValue ? Number(accuracyValue) : null;
     if (
-      (lat !== null && (!Number.isFinite(lat) || lat < -90 || lat > 90)) ||
-      (lng !== null && (!Number.isFinite(lng) || lng < -180 || lng > 180)) ||
-      (accuracy !== null && (!Number.isFinite(accuracy) || accuracy < 0)) ||
-      ((lat === null) !== (lng === null))
+      !Number.isFinite(lat) || lat < -90 || lat > 90 ||
+      !Number.isFinite(lng) || lng < -180 || lng > 180 ||
+      (accuracy !== null && (!Number.isFinite(accuracy) || accuracy < 0))
     ) {
-      return json({ success: false, message: 'Data koordinat atau akurasi GPS tidak valid.' }, { status: 400 });
+      return json({ success: false, message: 'Koordinat GPS wajib diisi dengan latitude dan longitude yang valid; akurasi GPS harus valid jika disertakan.' }, { status: 400 });
     }
     const clientTimestamp = formData.get('timestamp') ? parseInt(formData.get('timestamp'), 10) : null;
     const isMockClient = formData.get('is_mock') === 'true';
@@ -226,10 +225,13 @@ export async function POST({ request, locals, getClientAddress }) {
       return json({ success: false, message: 'Lokasi presensi tidak dapat diverifikasi. Hubungi administrator; presensi belum dicatat.' }, { status: 500 });
     }
 
-    // Hitung jarak jika GPS tersedia
-    let distanceM = null;
-    if (lat !== null && lng !== null) {
-      distanceM = calculateDistance(lat, lng, targetLat, targetLng);
+    // Verifikasi radius di server untuk presensi masuk dan pulang.
+    const distanceM = calculateDistance(lat, lng, targetLat, targetLng);
+    if (!Number.isFinite(distanceM)) {
+      return json({ success: false, message: 'Perhitungan jarak GPS tidak valid. Presensi belum dicatat.' }, { status: 500 });
+    }
+    if (distanceM > targetRadius) {
+      return json({ success: false, message: `Anda berada ${distanceM}m dari lokasi. Harus dalam radius ${targetRadius}m. Presensi belum dicatat.` }, { status: 400 });
     }
 
     // Path foto: {user_id}/{yyyy-mm-dd}/{in|out}.jpg

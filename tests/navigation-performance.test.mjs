@@ -48,7 +48,7 @@ async function runLoader(path, expectedConcurrency, locals = {}) {
         peak = Math.max(peak, active);
         await new Promise(setImmediate);
         active--;
-        resolve({ data: table === 'settings' ? { office_radius_m: 100 } : [], count: 0 });
+        resolve({ data: table === 'settings' ? { office_lat: -6.2, office_lng: 106.816666, office_radius_m: 100 } : [], count: 0 });
       };
       return () => query;
     } });
