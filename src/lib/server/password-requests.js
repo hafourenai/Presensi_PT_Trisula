@@ -211,9 +211,14 @@ export async function listPasswordRequests({ db, status = null, limit = 100 }) {
 
 export async function getPendingPasswordRequestCount({ db }) {
   if (!db) throw new Error('Database password tidak tersedia.');
-  const { count, error } = await db.from('password_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending');
-  if (error) throw new Error('Gagal menghitung permintaan password pending.');
-  return count || 0;
+  try {
+    const { count, error } = await db.from('password_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending');
+    if (error) throw error;
+    return count || 0;
+  } catch (error) {
+    console.error('getPendingPasswordRequestCount failed:', { code: error?.code, message: error?.message });
+    throw new Error('Gagal menghitung permintaan password pending.');
+  }
 }
 
 export async function getLatestPasswordResetNotice({ db, userId, mustChangePassword }) {
@@ -231,7 +236,13 @@ export async function getLatestPasswordResetNotice({ db, userId, mustChangePassw
 
 export async function hasPendingPasswordRequest({ db, userId }) {
   if (!db || !userId) return false;
-  const { data, error } = await db.from('password_requests').select('id').eq('user_id', userId).eq('status', 'pending').limit(1).maybeSingle();
-  if (error) throw new Error('Gagal memeriksa permintaan password pending.');
-  return Boolean(data);
+  try {
+    const { data, error } = await db.from('password_requests').select('id').eq('user_id', userId).eq('status', 'pending').limit(1).maybeSingle();
+    if (error) throw error;
+    return Boolean(data);
+  } catch (error) {
+    console.error('hasPendingPasswordRequest failed:', { code: error?.code, message: error?.message });
+    // Unknown is distinct from no pending request; the profile must not offer a new request.
+    return null;
+  }
 }

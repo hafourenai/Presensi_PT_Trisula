@@ -25,12 +25,20 @@ export function createServerSupabaseClient(event) {
         return event.cookies.getAll();
       },
       setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value, options }) => {
-          event.cookies.set(name, value, {
-            ...options,
-            path: options?.path ?? '/'
+        if (event.locals.authCookiesWritable === false) return;
+        try {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            event.cookies.set(name, value, {
+              ...options,
+              path: options?.path ?? '/'
+            });
           });
-        });
+        } catch (error) {
+          // SvelteKit can seal cookies before resolve has settled (e.g. streaming).
+          if (error?.message !== 'Cannot use `cookies.set(...)` after the response has been generated') throw error;
+          event.locals.authCookiesWritable = false;
+          console.warn('Supabase cookie update skipped: response already generated.');
+        }
       }
     }
   });

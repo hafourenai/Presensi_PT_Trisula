@@ -6,6 +6,16 @@ import { error, redirect } from '@sveltejs/kit';
 
 /** @type {import('@sveltejs/kit').Handle} */
 export async function handle({ event, resolve }) {
+  event.locals.authCookiesWritable = true;
+  try {
+    return await handleRequest({ event, resolve });
+  } finally {
+    // Auth callbacks may outlive resolve, including redirects and failed renders.
+    event.locals.authCookiesWritable = false;
+  }
+}
+
+async function handleRequest({ event, resolve }) {
   const reqStart = performance.now();
   let sessionDur = 0;
   event.locals.supabase = createServerSupabaseClient(event);

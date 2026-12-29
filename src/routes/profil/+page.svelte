@@ -142,7 +142,9 @@
     {/if}
 
     {#if data.canRequestPasswordChange}
-      {#if data.hasPendingPassword}
+      {#if data.hasPendingPassword === null}
+        <p class="mt-4 rounded-2xl border border-rule bg-paper p-4 text-xs text-text-secondary" role="status">Status permintaan password belum dapat dimuat. Silakan muat ulang halaman untuk mencoba lagi.</p>
+      {:else if data.hasPendingPassword}
         <div class="mt-4 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-xs font-medium text-sky-950" role="status">Permintaan ganti password Anda sedang menunggu keputusan administrator. Pengajuan baru dinonaktifkan sampai permintaan ini selesai.</div>
       {:else}
         <p class="mt-2 text-xs leading-relaxed text-text-secondary">Pengajuan hanya dapat dikirim dari Perangkat Utama terverifikasi. Jika disetujui, password akan direset ke password1234 dan wajib diganti saat login berikutnya.</p>
