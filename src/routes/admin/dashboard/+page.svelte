@@ -19,7 +19,7 @@
   const distribution = $derived([
     { label: 'Tepat waktu', value: data.summary.hadirTepatWaktu, color: 'var(--status-ontime)' },
     { label: 'Terlambat', value: data.summary.terlambat, color: 'var(--status-late)' },
-    { label: 'Belum presensi', value: data.summary.belumPresensi, color: 'var(--text-muted)' },
+    { label: 'Belum presensi', value: data.summary.belumPresensi, color: 'var(--dashboard-pending, var(--text-muted))' },
     { label: 'Tidak hadir', value: data.summary.tidakHadir, color: 'var(--status-absent)' }
   ]);
   const distributionTotal = $derived(distribution.reduce((sum, item) => sum + item.value, 0));
@@ -134,7 +134,7 @@
 </div>
 
 <style>
-  .attendance-dashboard { color: var(--text-primary); max-width: 1360px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  .attendance-dashboard { --brand-primary: #0F34A8; --brand-hover: #0D2266; --dashboard-pending: #94A3B8; color: var(--text-primary); max-width: 1360px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
   .dashboard-heading, .section-heading, .metric-label, .table-toolbar, .pagination, .pagination > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .dashboard-heading { flex-wrap: wrap; margin-bottom: 2px; }
   .section-heading { align-items: flex-start; }
