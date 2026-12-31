@@ -423,8 +423,9 @@
       {#if isKaryawan}
         <nav
           aria-label="Navigasi karyawan"
-          class="employee-bottom-nav fixed right-0 bottom-0 left-0 z-40 grid grid-cols-3 sm:hidden"
+          class="employee-bottom-nav nav-active-{page.url.pathname === '/riwayat' ? 0 : page.url.pathname === '/profil' ? 2 : 1} fixed right-0 bottom-0 left-0 z-40 grid grid-cols-3 sm:hidden"
         >
+          <span class="nav-indicator" aria-hidden="true"></span>
           <a
             href="/riwayat"
             draggable="false"
@@ -440,7 +441,7 @@
             aria-label={page.url.pathname === '/presensi/mobile' ? 'Mulai atau lanjutkan presensi hari ini' : 'Buka presensi'}
             aria-current={page.url.pathname === '/presensi/mobile' ? 'page' : undefined}
             onclick={(event) => { if (page.url.pathname === '/presensi/mobile') { event.preventDefault(); triggerAttendanceAction(); } }}
-            class="nav-choice nav-choice-center {page.url.pathname === '/presensi/mobile' ? 'nav-choice-active' : ''}"
+            class="nav-choice {page.url.pathname === '/presensi/mobile' ? 'nav-choice-active' : ''}"
           >
             <span class="nav-icon"><Camera class="h-6 w-6" /></span>
             <span>Presensi</span>

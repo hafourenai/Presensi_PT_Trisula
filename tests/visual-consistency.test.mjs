@@ -46,11 +46,15 @@ test('dashboard uses a balanced Trisula palette and moves audit alerts out of th
   assert.match(layout, /\/admin\/audit-log/);
 });
 
-test('mobile navigation has three destinations and a raised central presensi action', async () => {
+test('mobile navigation cuts a moving semicircle for the selected destination', async () => {
   const layout = await readFile(new URL('../src/routes/+layout.svelte', import.meta.url), 'utf8');
   const css = await readFile(new URL('../src/app.css', import.meta.url), 'utf8');
   assert.doesNotMatch(layout, /nav-bubble|navPillDrag/);
-  assert.match(css, /\.nav-choice-center \.nav-icon \{[\s\S]*margin-top: -20px;[\s\S]*border-radius: 50%/);
+  assert.match(layout, /class="nav-indicator"/);
+  assert.match(css, /mask-image: radial-gradient\(circle 37px at var\(--notch-x\) 0, transparent 36px, #000 37px\)/);
+  assert.match(css, /\.nav-active-0 \{ --notch-x: 16\.6667%; \}/);
+  assert.match(css, /\.nav-active-2 \{ --notch-x: 83\.3333%; \}/);
+  assert.match(css, /\.nav-choice > :last-child \{[\s\S]*margin-top: auto;/);
   assert.match(layout, /href="\/riwayat"[\s\S]*href="\/presensi\/mobile"[\s\S]*href="\/profil"/);
   assert.match(layout, /triggerAttendanceAction\(\)/);
 });
