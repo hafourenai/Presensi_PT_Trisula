@@ -46,14 +46,13 @@ test('dashboard uses a balanced Trisula palette and moves audit alerts out of th
   assert.match(layout, /\/admin\/audit-log/);
 });
 
-test('mobile navigation has a sliding active bubble across Riwayat, Presensi and Profil', async () => {
+test('mobile navigation has three destinations and a raised central presensi action', async () => {
   const layout = await readFile(new URL('../src/routes/+layout.svelte', import.meta.url), 'utf8');
   const css = await readFile(new URL('../src/app.css', import.meta.url), 'utf8');
-  assert.match(layout, /class="nav-bubble"/);
-  assert.match(css, /width: min\(112px, calc\(33\.3333% - 16px\)\);[\s\S]*height: 56px;[\s\S]*aspect-ratio: 2 \/ 1;[\s\S]*border-radius: 9999px;/);
-  assert.match(css, /left: var\(--bubble-left\);[\s\S]*transform: translateX\(-50%\)/);
-  assert.match(layout, /--bubble-left:[\s\S]*'16\.6667%'[\s\S]*'83\.3333%'/);
+  assert.doesNotMatch(layout, /nav-bubble|navPillDrag/);
+  assert.match(css, /\.nav-choice-center \.nav-icon \{[\s\S]*margin-top: -20px;[\s\S]*border-radius: 50%/);
   assert.match(layout, /href="\/riwayat"[\s\S]*href="\/presensi\/mobile"[\s\S]*href="\/profil"/);
+  assert.match(layout, /triggerAttendanceAction\(\)/);
 });
 
 test('interactive cursor pointer and accessible navigation skeleton are configured', async () => {

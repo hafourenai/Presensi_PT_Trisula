@@ -1,11 +1,11 @@
 import { supabaseAdmin } from '$lib/server/admin.js';
+import { monthRange } from '$lib/month-range.js';
 
 export const load = async ({ locals, url }) => {
   const { user } = await locals.safeGetSession();
 
-  const monthParam = url.searchParams.get('bulan') || new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date()).slice(0, 7);
-  const startDate = `${monthParam}-01`;
-  const endDate = `${monthParam}-31`;
+  const currentMonth = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date()).slice(0, 7);
+  const { month: monthParam, startDate, nextMonthStart } = monthRange(url.searchParams.get('bulan'), currentMonth);
 
   // Ambil data presensi user pada bulan terpilih
   const { data: list, error } = await supabaseAdmin
@@ -13,7 +13,7 @@ export const load = async ({ locals, url }) => {
     .select('*')
     .eq('user_id', user.id)
     .gte('work_date', startDate)
-    .lte('work_date', endDate)
+    .lt('work_date', nextMonthStart)
     .order('work_date', { ascending: false });
 
   if (error) {
