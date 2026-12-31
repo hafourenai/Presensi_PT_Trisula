@@ -2,6 +2,8 @@
   import { onMount } from 'svelte';
   import '../app.css';
   import { page, navigating } from '$app/state';
+  import { goto } from '$app/navigation';
+  import { navNotchDrag } from '$lib/nav-notch-drag.js';
   import PageSkeleton from '$lib/components/PageSkeleton.svelte';
   import { triggerAttendanceAction } from '$lib/attendance-action.js';
   import {
@@ -77,6 +79,17 @@
   const isAuthPage = $derived(
     page.url.pathname === '/login' || page.url.pathname === '/ganti-password'
   );
+
+  let navPreviewIndex = $state(null);
+  const activeNavIndex = $derived(page.url.pathname === '/riwayat' ? 0 : page.url.pathname === '/profil' ? 2 : 1);
+
+  function selectNavTab(index) {
+    if (index === 1 && page.url.pathname === '/presensi/mobile') {
+      triggerAttendanceAction();
+      return;
+    }
+    return goto(['/riwayat', '/presensi/mobile', '/profil'][index]);
+  }
 
 </script>
 
@@ -424,13 +437,14 @@
         <nav
           aria-label="Navigasi karyawan"
           class="employee-bottom-nav nav-active-{page.url.pathname === '/riwayat' ? 0 : page.url.pathname === '/profil' ? 2 : 1} fixed right-0 bottom-0 left-0 z-40 grid grid-cols-3 sm:hidden"
+          use:navNotchDrag={{ activeIndex: activeNavIndex, onPreview: (index) => navPreviewIndex = index, onSelect: selectNavTab }}
         >
           <span class="nav-indicator" aria-hidden="true"></span>
           <a
             href="/riwayat"
             draggable="false"
             aria-current={page.url.pathname === '/riwayat' ? 'page' : undefined}
-            class="nav-choice {page.url.pathname === '/riwayat' ? 'nav-choice-active' : ''}"
+            class="nav-choice {page.url.pathname === '/riwayat' ? 'nav-choice-active' : ''} {navPreviewIndex === 0 ? 'nav-choice-preview' : ''}"
           >
             <span class="nav-icon"><History class="h-5 w-5" /></span>
             <span>Riwayat</span>
@@ -441,7 +455,7 @@
             aria-label={page.url.pathname === '/presensi/mobile' ? 'Mulai atau lanjutkan presensi hari ini' : 'Buka presensi'}
             aria-current={page.url.pathname === '/presensi/mobile' ? 'page' : undefined}
             onclick={(event) => { if (page.url.pathname === '/presensi/mobile') { event.preventDefault(); triggerAttendanceAction(); } }}
-            class="nav-choice {page.url.pathname === '/presensi/mobile' ? 'nav-choice-active' : ''}"
+            class="nav-choice {page.url.pathname === '/presensi/mobile' ? 'nav-choice-active' : ''} {navPreviewIndex === 1 ? 'nav-choice-preview' : ''}"
           >
             <span class="nav-icon"><Camera class="h-6 w-6" /></span>
             <span>Presensi</span>
@@ -450,7 +464,7 @@
             href="/profil"
             aria-current={page.url.pathname === '/profil' ? 'page' : undefined}
             draggable="false"
-            class="nav-choice {page.url.pathname === '/profil' ? 'nav-choice-active' : ''}"
+            class="nav-choice {page.url.pathname === '/profil' ? 'nav-choice-active' : ''} {navPreviewIndex === 2 ? 'nav-choice-preview' : ''}"
           >
             <span class="nav-icon"><UserCircle class="h-5 w-5" /></span>
             <span>Profil</span>

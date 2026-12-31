@@ -255,7 +255,8 @@
   background: linear-gradient(145deg, #DDE7FF, #ECF1FF);
   box-shadow: 0 4px 12px rgba(15, 52, 168, .11), inset 0 1px 0 #fff;
   transform: translateX(-50%);
-  pointer-events: none;
+  touch-action: none;
+  pointer-events: auto;
 }
 .employee-bottom-nav .nav-choice {
   position: relative;
@@ -275,6 +276,11 @@
   line-height: 14px;
   text-decoration: none;
   transition: color 180ms ease;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
 }
 .employee-bottom-nav .nav-choice-active {
   color: var(--brand-primary);
@@ -304,6 +310,23 @@
 .employee-bottom-nav:has(.nav-choice:is(:hover, :focus-visible)) .nav-choice-active:not(:is(:hover, :focus-visible)) .nav-icon {
   color: var(--brand-primary);
   transform: none;
+}
+.employee-bottom-nav[data-notch-dragging] {
+  transition: none;
+}
+.employee-bottom-nav:is([data-notch-dragging], [data-notch-pending]) .nav-choice-active:not(.nav-choice-preview),
+.employee-bottom-nav:is([data-notch-dragging], [data-notch-pending]) .nav-choice:is(:hover, :focus-visible):not(.nav-choice-preview) {
+  color: #657084;
+}
+.employee-bottom-nav:is([data-notch-dragging], [data-notch-pending]) .nav-choice-active:not(.nav-choice-preview) .nav-icon,
+.employee-bottom-nav:is([data-notch-dragging], [data-notch-pending]) .nav-choice:is(:hover, :focus-visible):not(.nav-choice-preview) .nav-icon {
+  transform: none;
+}
+.employee-bottom-nav:is([data-notch-dragging], [data-notch-pending]) .nav-choice-preview {
+  color: var(--brand-primary);
+}
+.employee-bottom-nav:is([data-notch-dragging], [data-notch-pending]) .nav-choice-preview .nav-icon {
+  transform: translateY(-24px);
 }
 .employee-bottom-nav .nav-choice:focus-visible {
   outline: 2px solid var(--brand-primary);

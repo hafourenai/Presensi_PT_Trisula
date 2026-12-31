@@ -51,6 +51,8 @@ test('mobile navigation cuts a moving semicircle for the selected destination', 
   const css = await readFile(new URL('../src/app.css', import.meta.url), 'utf8');
   assert.doesNotMatch(layout, /nav-bubble|navPillDrag/);
   assert.match(layout, /class="nav-indicator"/);
+  assert.match(layout, /use:navNotchDrag=/);
+  assert.match(css, /\.nav-indicator \{[\s\S]*touch-action: none;/);
   assert.match(css, /mask-image: radial-gradient\(circle 37px at var\(--notch-x\) 0, transparent 36px, #000 37px\)/);
   assert.match(css, /\.nav-active-0 \{ --notch-x: 16\.6667%; \}/);
   assert.match(css, /\.nav-active-2 \{ --notch-x: 83\.3333%; \}/);
