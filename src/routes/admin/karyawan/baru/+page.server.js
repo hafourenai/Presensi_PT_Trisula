@@ -20,6 +20,9 @@ export const actions = {
     if (!nip || !full_name || !email || !initialPassword) {
       return fail(400, { error: 'Semua field bertanda bintang wajib diisi.' });
     }
+    if (position?.length > 100) {
+      return fail(400, { error: 'Jabatan maksimal 100 karakter.' });
+    }
 
     if (!['admin_hr', 'karyawan'].includes(role)) {
       return fail(400, { error: 'Role akun tidak valid. Administrator hanya dapat ditetapkan melalui rotasi CLI.' });

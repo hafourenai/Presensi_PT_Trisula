@@ -30,6 +30,27 @@ export const load = async ({ locals }) => {
 };
 
 export const actions = {
+  deletePhoto: async ({ locals }) => {
+    const { user, profile } = await locals.safeGetSession();
+    if (!user || profile?.role !== 'karyawan' || !profile.is_active) {
+      return fail(403, { errorPhoto: 'Hanya karyawan aktif yang dapat menghapus foto profil.' });
+    }
+    const { data: current, error: readError } = await supabaseAdmin.from('profiles')
+      .select('photo_path').eq('id', user.id).single();
+    if (readError) return fail(500, { errorPhoto: 'Foto profil gagal diperiksa.' });
+    if (!isOwnedAvatarPath(current?.photo_path, user.id)) {
+      return fail(400, { errorPhoto: 'Tidak ada foto profil yang dapat dihapus.' });
+    }
+    const { error: updateError } = await supabaseAdmin.from('profiles')
+      .update({ photo_path: null, updated_at: new Date().toISOString() })
+      .eq('id', user.id);
+    if (updateError) return fail(500, { errorPhoto: 'Foto profil gagal dihapus.' });
+    supabaseAdmin.invalidateCache?.('profiles');
+    await supabaseAdmin.storage.from('avatars').remove([current.photo_path]);
+    await createAuditLog({ actorId: user.id, action: 'delete_profile_photo', targetType: 'profiles', targetId: user.id });
+    return { successDeletePhoto: true };
+  },
+
   uploadPhoto: async ({ request, locals }) => {
     const { user, profile } = await locals.safeGetSession();
     if (!user || profile?.role !== 'karyawan' || !profile.is_active) {

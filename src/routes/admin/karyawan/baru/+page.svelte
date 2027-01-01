@@ -1,11 +1,10 @@
 <script>
   import { enhance } from '$app/forms';
-  import { UserPlus, ArrowLeft, ShieldAlert } from '@lucide/svelte';
+  import { UserPlus, ArrowLeft, ShieldAlert, Building2 } from '@lucide/svelte';
 
   let { form } = $props();
   let loading = $state(false);
   let generatedPassword = $state('');
-
 
   function generateRandomPassword() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
@@ -62,7 +61,7 @@
     >
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label for="nip" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">
+          <label for="nip" class="block text-sm font-semibold text-text-primary">
             NIP / Username Presensi *
           </label>
           <input
@@ -72,12 +71,12 @@
             type="text"
             required
             placeholder="Contoh: KRY001"
-            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
+            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-sm text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
           />
         </div>
 
         <div>
-          <label for="full_name" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">
+          <label for="full_name" class="block text-sm font-semibold text-text-primary">
             Nama Lengkap *
           </label>
           <input
@@ -86,14 +85,14 @@
             type="text"
             required
             placeholder="Nama lengkap karyawan"
-            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
+            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-sm text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
           />
         </div>
       </div>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">
+          <label for="email" class="block text-sm font-semibold text-text-primary">
             Alamat Email *
           </label>
           <input
@@ -102,18 +101,18 @@
             type="email"
             required
             placeholder="email@perusahaan.com"
-            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
+            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-sm text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
           />
         </div>
 
         <div>
-          <label for="role" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">
+          <label for="role" class="block text-sm font-semibold text-text-primary">
             Role Akun *
           </label>
           <select
             id="role"
             name="role"
-            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-3 py-3 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none"
+            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-3 py-3 text-sm text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none"
           >
             <option value="karyawan">Karyawan (Presensi)</option>
             <option value="admin_hr">Admin HR</option>
@@ -121,36 +120,34 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div class="rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs">
-          <span class="font-semibold uppercase tracking-wider text-text-primary">Lokasi Kerja</span>
-          <p class="mt-1 text-text-secondary">Head Office · mengikuti titik dan radius dari Pengaturan</p>
+      <div class="rounded-2xl border border-brand/15 bg-brand-soft/40 p-4">
+        <div class="flex items-center gap-3">
+          <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-brand shadow-xs"><Building2 class="h-5 w-5" /></span>
+          <div>
+            <p class="text-xs font-medium text-text-secondary">Kantor penempatan</p>
+            <p class="text-sm font-bold text-text-primary">Head Office</p>
+          </div>
         </div>
-        <div>
-          <label for="position" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">
-            Jabatan
-          </label>
-          <input
-            id="position"
-            name="position"
-            type="text"
-            list="position-suggestions"
-            placeholder="Contoh: Staf Operasional"
-            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
-          />
-          <datalist id="position-suggestions">
-            <option value="Staf Operasional"></option>
-            <option value="Staf Administrasi"></option>
-            <option value="Supervisor"></option>
-            <option value="Manajer"></option>
-            <option value="Admin HR"></option>
-          </datalist>
-        </div>
+        <p class="mt-3 text-xs leading-relaxed text-text-secondary">Lokasi presensi mengikuti koordinat dan radius pada pengaturan kantor.</p>
+      </div>
+
+      <div>
+        <label for="position" class="block text-sm font-semibold text-text-primary">Jabatan / Posisi</label>
+        <input
+          id="position"
+          name="position"
+          type="text"
+          maxlength="100"
+          autocomplete="organization-title"
+          placeholder="Contoh: Staf Operasional"
+          class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-sm text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
+        />
+        <p class="mt-1.5 text-xs text-text-muted">Gunakan nama jabatan yang biasa dipakai di kantor.</p>
       </div>
 
       <div>
         <div class="flex items-center justify-between">
-          <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">
+          <label for="password" class="block text-sm font-semibold text-text-primary">
             Kata Sandi Awal *
           </label>
           <button
@@ -170,7 +167,7 @@
             minlength="8"
             value={generatedPassword}
             placeholder="Minimal 8 karakter"
-            class="w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary font-mono hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
+            class="w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-sm text-text-primary font-mono hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
           />
         </div>
         <p class="mt-1 text-[11px] text-text-muted">
