@@ -57,12 +57,25 @@
       <div class="panel device-bar">{@render line('67%', '13px')}{@render line('23%', '22px')}</div>
       {#if layout === 'attendance'}<div class="panel action-card">{@render line('65%', '14px')}{@render line('90%')}{@render line('100%', '52px')}</div>{/if}
     {:else if layout === 'dashboard'}
-      {@render heading()}{@render metrics()}
+      <div class="dashboard-heading-skeleton">
+        <div class="dashboard-identity"><div class="dashboard-heading-icon skeleton-shimmer"></div><div class="dashboard-title">{@render line('min(100%, 280px)', '29px')}{@render line('min(100%, 210px)', '12px')}</div></div>
+        <div class="dashboard-controls">{@render line('116px', '40px')}{@render line('148px', '40px')}{@render line('78px', '40px')}{@render line('126px', '40px')}</div>
+      </div>
+      <div class="metrics dashboard-metrics">
+        {#each [1,2,3,4] as item (item)}
+          <div class="panel dashboard-metric"><div class="dashboard-metric-heading"><div class="dashboard-metric-icon skeleton-shimmer"></div>{@render line('48%', '15px')}</div>{@render line('44%', '36px')}{@render line('75%', '12px')}</div>
+        {/each}
+      </div>
       <div class="dashboard-grid">
-        <div class="activity"><div class="panel toolbar">{@render line('65%', '18px')}{@render fields(2)}</div>{@render table()}</div>
+        <div class="panel dashboard-activity">
+          <div class="dashboard-activity-top">{@render line('45%', '18px')}{@render line('78%', '12px')}<div class="dashboard-filter-row">{@render line('min(100%, 340px)', '40px')}{@render line('124px', '40px')}</div></div>
+          <div class="dashboard-table-head skeleton-shimmer"></div>
+          {#each [1,2,3,4,5,6,7,8,9,10] as item (item)}<div class="dashboard-table-row"><div class="dashboard-employee"><div class="dashboard-avatar skeleton-shimmer"></div><div class="dashboard-name">{@render line('100%', '12px')}{@render line('65%', '10px')}</div></div>{@render line('80%', '24px')}{@render line('70%', '12px')}{@render line('70%', '12px')}{@render line('90%', '28px')}{@render line('70%', '38px')}</div>{/each}
+          <div class="dashboard-footer">{@render line('100px', '12px')}{@render line('82px', '30px')}</div>
+        </div>
         <div class="side">
-          <div class="panel progress">{@render line('65%', '16px')}{@render line('35%', '30px')}{@render line('100%', '11px')}<div class="legend">{#each [1,2,3,4] as item (item)}{@render line('90%', '12px')}{/each}</div>{@render line('85%', '12px')}</div>
-          <div class="panel ranking">{@render line('75%', '16px')}{#each [1,2,3] as item (item)}<div class="rank-row">{@render line('12%', '30px')}{@render line('70%', '14px')}</div>{/each}</div>
+          <div class="panel progress">{@render line('65%', '16px')}{@render line('52%', '30px')}{@render line('100%', '14px')}<div class="legend">{#each [1,2,3,4] as item (item)}{@render line('90%', '12px')}{/each}</div>{@render line('85%', '12px')}</div>
+          <div class="panel ranking">{@render line('75%', '16px')}{#each [1,2,3] as item (item)}<div class="rank-row"><div class="dashboard-avatar skeleton-shimmer"></div>{@render line('60%', '14px')}{@render line('20%', '22px')}</div>{/each}</div>
         </div>
       </div>
     {:else if layout === 'history'}
@@ -115,10 +128,26 @@
   .device-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px; min-height: 64px; }
   .metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
   .metrics.three { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .dashboard-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 20px; align-items: start; }
-  .activity { min-width: 0; }
-  .activity .toolbar { border-radius: 18px 18px 0 0; border-bottom: 0; }
-  .activity .table { border-radius: 0 0 18px 18px; }
+  .dashboard-grid { display: grid; grid-template-columns: 8fr 4fr; gap: 20px; align-items: start; }
+  .dashboard-heading-skeleton, .dashboard-identity, .dashboard-controls, .dashboard-metric-heading, .dashboard-filter-row, .dashboard-footer { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .dashboard-heading-skeleton, .dashboard-filter-row, .dashboard-footer { justify-content: space-between; }
+  .dashboard-heading-skeleton { flex-wrap: wrap; }
+  .dashboard-heading-icon { width: 48px; height: 48px; flex: none; border-radius: 14px; }
+  .dashboard-title { display: grid; gap: 9px; width: 280px; max-width: 100%; }
+  .dashboard-controls { flex-wrap: wrap; }
+  .dashboard-controls .line { border-radius: 12px; }
+  .dashboard-metric { display: grid; align-content: space-between; min-height: 180px; padding: 22px; }
+  .dashboard-metric-heading { gap: 14px; }
+  .dashboard-metric-icon { width: 44px; height: 44px; flex: none; border-radius: 12px; }
+  .dashboard-activity { overflow: hidden; }
+  .dashboard-activity-top { display: grid; gap: 12px; padding: 22px 20px 14px; }
+  .dashboard-filter-row { margin-top: 4px; }
+  .dashboard-table-head { height: 42px; border-radius: 0; }
+  .dashboard-table-row { display: grid; grid-template-columns: 2fr 1.2fr .6fr .6fr 1fr .7fr; gap: 12px; align-items: center; min-height: 90px; padding: 12px; border-top: 1px solid #E2E8F0; }
+  .dashboard-employee { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .dashboard-avatar { width: 38px; height: 38px; flex: none; border-radius: 50%; }
+  .dashboard-name { display: grid; gap: 6px; width: 80px; max-width: 100%; }
+  .dashboard-footer { padding: 16px 20px; border-top: 1px solid #E2E8F0; }
   .toolbar, .progress, .ranking, .profile-summary, .form-card, .password-card, .device-card, .settings-form, .holidays, .queue, .fallback-card { display: grid; gap: 20px; padding: 20px; }
   .fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
   .field { display: grid; gap: 8px; }
@@ -151,9 +180,13 @@
     .history-heading { flex-wrap: wrap; }
     .history-heading .heading { min-width: 100%; }
     .fields, .settings-form .fields { grid-template-columns: 1fr; }
-    .activity .fields { grid-template-columns: 1fr 1fr; }
     .metric { padding: 14px; gap: 12px; }
     .table-row { gap: 10px; padding-inline: 12px; }
     .metrics.three .metric { padding: 12px; }
+    .dashboard-controls { width: 100%; }
+    .dashboard-metric { min-height: 140px; padding: 14px; }
+    .dashboard-metric-icon { width: 30px; height: 30px; }
+    .dashboard-table-row { grid-template-columns: 2fr 1fr .8fr; }
+    .dashboard-table-row > :nth-child(n+4) { display: none; }
   }
 </style>

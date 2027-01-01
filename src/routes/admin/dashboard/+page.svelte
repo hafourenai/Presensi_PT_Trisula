@@ -83,19 +83,18 @@
       <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel status karyawan, geser untuk melihat semua kolom">
         <table>
           <caption class="sr-only">Semua karyawan aktif pada tanggal terpilih, sepuluh baris per halaman. Jam dalam WIB.</caption>
-          <thead><tr><th scope="col">Karyawan</th><th scope="col">Departemen</th><th scope="col">Status</th><th scope="col">Masuk</th><th scope="col">Pulang</th><th scope="col">Lokasi</th><th scope="col">Aksi</th></tr></thead>
+          <thead><tr><th scope="col">Karyawan</th><th scope="col">Status</th><th scope="col">Masuk</th><th scope="col">Pulang</th><th scope="col">Lokasi</th><th scope="col">Aksi</th></tr></thead>
           <tbody>
             {#each visible as item (item.id)}
               <tr>
                 <td><div class="employee"><span class="avatar" class:avatar-late={item.status === 'terlambat'} class:avatar-present={item.status === 'tepat_waktu'}><ProfileAvatar id={item.id} name={item.profile.full_name} photoPath={item.profile.photo_path} updatedAt={item.profile.updated_at} className="h-full w-full rounded-full" /></span><div class="person"><strong title={item.profile.full_name}>{item.profile.full_name}</strong><span>NIP: {item.profile.nip}</span></div></div></td>
-                <td>{item.department}</td>
                 <td><span class="status" class:late={item.status === 'terlambat'} class:pending={item.status === 'belum_presensi' || item.status === 'hari_libur'} class:absent={item.status === 'tidak_hadir'}>{statusLabels[item.status]}{#if item.status === 'terlambat'} · {item.late_minutes}m{/if}</span></td>
                 <td class="numeric">{attendanceTime(item.check_in_at)}</td><td class="numeric">{attendanceTime(item.check_out_at)}</td>
                 <td><span class="location" class:outside={item.outsideRadius} class:located={!item.outsideRadius && item.location === 'Dalam radius kantor'}>{item.location}</span></td>
                 <td><a class="detail-link" href={`/admin/karyawan/${item.id}`} aria-label={`Lihat detail ${item.profile.full_name}`}>Detail</a></td>
               </tr>
             {:else}
-              <tr class="empty-row"><td colspan="7"><div class="empty"><span class="empty-icon"><Search size={21} /></span><p>{query || status !== 'all' ? 'Tidak ada karyawan yang sesuai filter.' : 'Belum ada karyawan aktif untuk ditampilkan.'}</p><small>{query || status !== 'all' ? 'Coba ubah kata kunci atau filter status.' : data.departmentId ? 'Pilih departemen lain atau semua departemen.' : 'Karyawan aktif yang terdaftar akan muncul di sini.'}</small>{#if query || status !== 'all'}<button class="text-link" onclick={() => { query = ''; status = 'all'; page = 0; }}>Hapus filter</button>{/if}</div></td></tr>
+              <tr class="empty-row"><td colspan="6"><div class="empty"><span class="empty-icon"><Search size={21} /></span><p>{query || status !== 'all' ? 'Tidak ada karyawan yang sesuai filter.' : 'Belum ada karyawan aktif untuk ditampilkan.'}</p><small>{query || status !== 'all' ? 'Coba ubah kata kunci atau filter status.' : data.departmentId ? 'Pilih departemen lain atau semua departemen.' : 'Karyawan aktif yang terdaftar akan muncul di sini.'}</small>{#if query || status !== 'all'}<button class="text-link" onclick={() => { query = ''; status = 'all'; page = 0; }}>Hapus filter</button>{/if}</div></td></tr>
             {/each}
           </tbody>
         </table>
@@ -143,14 +142,16 @@
   .action:hover { background: var(--brand-hover); }
   .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .panel { background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 18px; min-width: 0; }
-  .metric { --metric-color: var(--brand-primary); --metric-tint: var(--brand-soft); padding: 22px; background: linear-gradient(115deg, var(--surface) 25%, color-mix(in srgb, var(--metric-tint) 65%, var(--surface))); }
+  .metric { --metric-color: var(--brand-primary); --metric-tint: var(--brand-soft); display: flex; flex-direction: column; min-height: 180px; padding: 22px; background: linear-gradient(115deg, var(--surface) 25%, color-mix(in srgb, var(--metric-tint) 65%, var(--surface))); }
   .metric.present { --metric-color: var(--status-ontime); --metric-tint: var(--status-ontime-bg); }
   .metric.late { --metric-color: var(--status-late-text); --metric-tint: var(--status-late-bg); }
   .metric.review { --metric-color: var(--status-absent); --metric-tint: var(--status-absent-bg); }
-  .metric-label { justify-content: flex-start; color: var(--text-primary); gap: 14px; }
+  .metric-label { justify-content: flex-start; color: var(--text-primary); gap: 14px; min-height: 44px; }
+  .metric-label h2 { font-size: 15px; line-height: 1.25; }
   .metric-icon { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; color: var(--metric-color); background: var(--metric-tint); }
   .metric-denominator { font-weight: 650; }
-  .metric-value { color: var(--text-primary); font-size: 36px; font-weight: 700; line-height: 1.15; letter-spacing: -.04em; margin: 20px 0 10px; font-variant-numeric: tabular-nums; }
+  .metric-value { color: var(--text-primary); font-size: clamp(28px, 2.5vw, 36px); font-weight: 700; line-height: 1.15; letter-spacing: -.04em; margin: auto 0 10px; padding-top: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .metric > .muted { min-height: 19px; margin: 0; }
 
   .content-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: start; }
   .activity { grid-column: span 8; min-width: 0; }
@@ -227,13 +228,13 @@
   @media (max-width: 900px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 560px) {
     .attendance-dashboard { gap: 16px; }
-    .metric { padding: 14px; }
-    .metric-label { gap: 8px; align-items: flex-start; }
+    .metric { min-height: 150px; padding: 14px; }
+    .metric-label { gap: 8px; align-items: center; min-height: 36px; }
     .metric-label h2 { font-size: 12px; }
     .metric-icon { width: 30px; height: 30px; border-radius: 9px; }
     .metric-icon :global(svg) { width: 17px; height: 17px; }
     .heading-icon { display: none; }
-    .metric-value { font-size: 26px; }
+    .metric-value { font-size: clamp(24px, 7vw, 30px); padding-top: 12px; margin-bottom: 7px; }
     .distribution, .ranking { padding: 16px; }
     .distribution-legend { gap: 10px; font-size: 11px; }
     .activity-heading, .table-toolbar { padding-inline: 14px; }
