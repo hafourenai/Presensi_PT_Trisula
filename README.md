@@ -124,7 +124,7 @@ Pratinjau menampilkan kode proyek Supabase. Setelah memastikan proyek dan jumlah
 docker compose --profile tools run --rm admin-tools npm run db:reset:test -- --execute --project-ref=KODE_PROYEK
 ```
 
-Lalu jalankan isi [`supabase/reset-test-data-cloud.sql`](supabase/reset-test-data-cloud.sql) di **Supabase SQL Editor** untuk membersihkan tabel cloud lama, termasuk audit log yang tidak dapat dihapus lewat API. Hasil query terakhir harus menunjukkan `auth_users=1`, `profiles=1`, `settings=1`, dan tabel data uji lainnya `0`. Setelah itu:
+Pastikan perintah `--execute` di atas selesai dengan pesan **PostgreSQL VPS, Auth, dan Storage bersih**. SQL berikutnya akan menolak berjalan selama masih ada akun Auth selain administrator. Lalu jalankan isi [`supabase/reset-test-data-cloud.sql`](supabase/reset-test-data-cloud.sql) di **Supabase SQL Editor** untuk membersihkan tabel cloud lama, termasuk audit log yang tidak dapat dihapus lewat API. Hasil query terakhir harus menunjukkan `auth_users=1`, `profiles=1`, `settings=1`, dan tabel data uji lainnya `0`. Setelah itu:
 
 ```sh
 docker compose start app

@@ -3,15 +3,21 @@
 begin;
 
 do $$
+declare
+  auth_count int;
+  admin_count int;
+  active_admin_count int;
+  linked_admin_count int;
 begin
-  if (select count(*) from public.profiles where role = 'administrator') <> 1
-    or (select count(*) from public.profiles where role = 'administrator' and is_active) <> 1
-    or (select count(*) from auth.users) <> 1
-    or not exists (
-      select 1 from auth.users u join public.profiles p on p.id = u.id
-      where p.role = 'administrator' and p.is_active
-    ) then
-    raise exception 'Reset dibatalkan: Auth dan profil harus menyisakan satu administrator aktif';
+  select count(*) into auth_count from auth.users;
+  select count(*) into admin_count from public.profiles where role = 'administrator';
+  select count(*) into active_admin_count from public.profiles where role = 'administrator' and is_active;
+  select count(*) into linked_admin_count
+  from auth.users u join public.profiles p on p.id = u.id
+  where p.role = 'administrator' and p.is_active;
+  if auth_count <> 1 or admin_count <> 1 or active_admin_count <> 1 or linked_admin_count <> 1 then
+    raise exception 'Reset dibatalkan (Auth: %, profil admin: %, admin aktif: %, admin terkait Auth: %). Jalankan npm run db:reset:test -- --execute dari VPS sebelum SQL ini.',
+      auth_count, admin_count, active_admin_count, linked_admin_count;
   end if;
 end
 $$;
