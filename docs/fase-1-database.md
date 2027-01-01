@@ -11,9 +11,9 @@ Environment `SUPABASE_SECRET_KEY` memberi akses Data API, Storage, dan Auth Admi
 1. Buka proyek Supabase yang URL-nya sama dengan `PUBLIC_SUPABASE_URL` di `.env`.
 2. Buka **SQL Editor → New query** dan gunakan role **postgres**.
 3. Buka file [`supabase/migrations/20261007000100_initial_schema.sql`](../supabase/migrations/20261007000100_initial_schema.sql) pada editor lokal, salin **seluruh isinya**, lalu jalankan di SQL Editor.
-4. Setelah berhasil, jalankan isi [`supabase/seed.sql`](../supabase/seed.sql) sebagai query berikutnya. File ini mengisi lima departemen contoh; ubah nama departemen sebelum menjalankannya bila diperlukan.
+4. [`supabase/seed.sql`](../supabase/seed.sql) kini tidak menambah departemen karena pengujian hanya menggunakan Head Office.
 
-Migrasi dibungkus transaksi: error membatalkan seluruh perubahan dalam migrasi tersebut. File migrasi awal dijalankan satu kali dan akan menolak benturan tabel/type/bucket yang sudah ada. Jangan menghapus tabel jika muncul error objek sudah ada; periksa kondisi proyek terlebih dahulu. Seed departemen aman diulang.
+Migrasi dibungkus transaksi: error membatalkan seluruh perubahan dalam migrasi tersebut. File migrasi awal dijalankan satu kali dan akan menolak benturan tabel/type/bucket yang sudah ada. Jangan menghapus tabel jika muncul error objek sudah ada; periksa kondisi proyek terlebih dahulu.
 
 File migrasi disimpan sebagai sumber versi skema. Eksekusi manual SQL Editor tidak otomatis mencatat riwayat Supabase CLI. Jika kelak memakai CLI, verifikasi skema remote lalu tandai timestamp `20261007000100` sebagai applied melalui `supabase migration repair --status applied 20261007000100` pada proyek yang sudah di-link, sebelum `db push`. Jangan menjalankan reset database cloud untuk menyelaraskan riwayat.
 
@@ -59,14 +59,14 @@ npm run check:supabase
 npm run check:database
 ```
 
-`check:database` hanya membaca: memeriksa keberadaan tabel, penolakan akses anonim, konfigurasi bucket private/JPEG/200 KB, data pengaturan dan departemen, administrator aktif, serta status signup. Exit code bukan nol berarti setup belum lengkap atau perlu diperiksa. Tidak mencetak key, password, email, atau isi data karyawan.
+`check:database` hanya membaca: memeriksa keberadaan tabel, penolakan akses anonim, konfigurasi bucket private/JPEG, data pengaturan kantor, administrator aktif, serta status signup. Exit code bukan nol berarti setup belum lengkap atau perlu diperiksa. Tidak mencetak key, password, email, atau isi data karyawan.
 
 Di Dashboard, konfirmasi:
 
 - Enam tabel: `departments`, `profiles`, `attendances`, `settings`, `holidays`, `audit_logs` dan RLS aktif pada semuanya.
 - Schema `private` **tidak** ada dalam daftar exposed schemas Data API.
 - `settings` berisi satu baris: jam 08:00–16:00, Senin–Jumat, toleransi 0, radius 100 m, retensi 30 hari. Koordinat kantor masih kosong sampai nilai sebenarnya dimasukkan.
-- Bucket `attendance-photos` dan `avatars` private; JPEG maksimal 204800 byte.
+- Bucket `attendance-photos` private/JPEG maksimal 204800 byte; `avatars` private/JPEG maksimal 5 MB setelah migrasi avatar.
 - Satu akun Auth administrator dan satu profil terkait; password pertama wajib diganti.
 
 Pengecekan API bukan pengganti tes RLS authenticated atau integrasi signed URL di layanan Supabase. Pengujian end-to-end dengan sesi pengguna nyata dilakukan setelah autentikasi tersedia.

@@ -29,9 +29,8 @@ try {
     ready &&= Boolean(valid);
   }
   const settings = await request('/rest/v1/settings?select=id&id=eq.1');
-  const departments = await request('/rest/v1/departments?select=id&limit=1');
-  const seeded = settings.ok && settings.data?.length === 1 && departments.ok && departments.data?.length > 0;
-  console.log(`Pengaturan dan departemen awal: ${seeded ? 'tersedia' : 'belum lengkap'}`);
+  const seeded = settings.ok && settings.data?.length === 1;
+  console.log(`Pengaturan kantor: ${seeded ? 'tersedia' : 'belum lengkap'}`);
   ready &&= Boolean(seeded);
   const admins = await request('/rest/v1/profiles?select=id&role=eq.administrator&is_active=eq.true&limit=1');
   const hasAdmin = admins.ok && admins.data?.length > 0;

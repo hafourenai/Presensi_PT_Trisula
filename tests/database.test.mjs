@@ -70,9 +70,9 @@ test('Migrasi dan kontrol akses database', async (t) => {
     await asUser(null, () => denied('select private.get_my_role()'), 'anon');
   });
 
-  await t.test('Seed idempotent dan pengaturan awal sesuai PRD', async () => {
+  await t.test('Seed idempotent dan pengaturan awal tersedia tanpa departemen contoh', async () => {
     await db.exec(seed);
-    assert.equal(await count('public.departments'), 5);
+    assert.equal(await count('public.departments'), 0);
     const [settings] = await rows('select * from public.settings');
     assert.equal(settings.work_start, '08:00:00');
     assert.equal(settings.work_end, '16:00:00');
@@ -141,7 +141,7 @@ test('Migrasi dan kontrol akses database', async (t) => {
       assert.equal(await count('public.settings'), 0);
       assert.equal(await count('public.audit_logs'), 0);
       assert.equal(await count('public.holidays'), 1);
-      assert.equal(await count('public.departments'), 5);
+      assert.equal(await count('public.departments'), 0);
     });
   });
 

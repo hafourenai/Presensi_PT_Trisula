@@ -351,8 +351,4 @@ $$;
 
 insert into public.settings (id) values (1) on conflict (id) do nothing;
 
-insert into public.departments (name)
-values ('Manajemen'), ('SDM'), ('Keuangan'), ('Operasional'), ('Teknologi Informasi')
-on conflict (name) do nothing;
-
 commit;

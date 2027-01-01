@@ -107,6 +107,31 @@ docker compose --profile tools run --build --rm admin-tools node scripts/migrate
 
 Volume PostgreSQL baru diinisialisasi dari `supabase/local_schema.sql`; volume yang sudah ada memerlukan migrasi eksplisit. Jangan pipe `supabase/migrations/*.sql` langsung ke `postgres:16-alpine`: role/fasilitas Supabase seperti `anon` tidak tersedia pada PostgreSQL biasa. Siapkan backup sebelum perubahan skema.
 
+## Bersihkan data pengujian (sisakan administrator)
+
+Jalankan dari direktori proyek **di VPS**. Prosedur ini menghapus akun selain administrator, presensi, perangkat, notifikasi, permintaan password, audit log, hari libur, departemen, dan semua foto pada dua bucket. Pengaturan kantor dan akun administrator tetap ada. Hentikan aplikasi selama reset agar tidak ada data baru ditulis di tengah proses.
+
+```sh
+set -o pipefail
+docker compose stop app
+docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists' | gzip > "presensi-before-reset-$(date +%F-%H%M).sql.gz"
+docker compose --profile tools run --build --rm admin-tools npm run db:reset:test
+```
+
+Pratinjau menampilkan kode proyek Supabase. Setelah memastikan proyek dan jumlah data sesuai, jalankan reset dengan kode itu:
+
+```sh
+docker compose --profile tools run --rm admin-tools npm run db:reset:test -- --execute --project-ref=KODE_PROYEK
+```
+
+Lalu jalankan isi [`supabase/reset-test-data-cloud.sql`](supabase/reset-test-data-cloud.sql) di **Supabase SQL Editor** untuk membersihkan tabel cloud lama, termasuk audit log yang tidak dapat dihapus lewat API. Hasil query terakhir harus menunjukkan `auth_users=1`, `profiles=1`, `settings=1`, dan tabel data uji lainnya `0`. Setelah itu:
+
+```sh
+docker compose start app
+```
+
+Jika ada langkah yang gagal, jangan jalankan `db:sync:local`: sinkronisasi itu dapat memasukkan kembali data cloud lama. Skrip reset aman dijalankan ulang setelah penyebab kegagalan diperbaiki.
+
 ## Administrator tunggal
 
 Role `administrator` bersifat singleton. Dari root repository, gunakan Bash, Docker Compose, dan `.env` yang sudah diisi:

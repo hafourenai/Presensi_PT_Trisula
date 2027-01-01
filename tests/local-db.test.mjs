@@ -36,7 +36,7 @@ test('Standalone local_schema.sql and createLocalDbClient support all app query 
     cacheTtlMs: 5000
   });
 
-  // 1. Default seeded settings and departments
+  // 1. Default settings; legacy department joins remain supported
   const { data: settings, error: settingsErr } = await db
     .from('settings')
     .select('*')
@@ -51,11 +51,12 @@ test('Standalone local_schema.sql and createLocalDbClient support all app query 
   assert.equal(cachedSettings.office_radius_m, 100);
   assert.equal(queryCount, beforeCacheCount, 'second identical settings read should hit cache');
 
+  await pg.exec("insert into public.departments (name) values ('Operasional'), ('SDM')");
   const { data: departments } = await db
     .from('departments')
     .select('*')
     .order('name', { ascending: true });
-  assert.equal(departments.length, 5);
+  assert.equal(departments.length, 2);
   const opsDept = departments.find((d) => d.name === 'Operasional');
   const sdmDept = departments.find((d) => d.name === 'SDM');
   assert.ok(opsDept && sdmDept);
