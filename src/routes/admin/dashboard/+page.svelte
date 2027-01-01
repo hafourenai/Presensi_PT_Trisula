@@ -154,7 +154,7 @@
   .metric > .muted { min-height: 19px; margin: 0; }
 
   .content-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: start; }
-  .activity { grid-column: span 8; min-width: 0; align-self: stretch; }
+  .activity { grid-column: span 8; min-width: 0; align-self: stretch; display: flex; flex-direction: column; }
   .side-column { grid-column: span 4; display: grid; grid-template-rows: auto auto; align-content: start; gap: 16px; min-width: 0; }
   .activity[data-row-count='0'], .activity[data-row-count='1'], .activity[data-row-count='2'], .activity[data-row-count='3'] { min-height: 530px; }
   .activity[data-row-count='4'] { min-height: 620px; }
@@ -221,7 +221,7 @@
   .empty small { color: var(--text-muted-accessible); font-size: 11px; }
   .empty-icon { width: 44px; height: 44px; display: grid; place-items: center; margin-bottom: 4px; border-radius: 14px; background: var(--surface-muted); color: var(--text-muted-accessible); }
   .empty.compact { min-height: 116px; padding: 16px; }
-  .pagination { padding: 16px 20px; border-top: 1px solid var(--border-subtle); color: var(--text-muted-accessible); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .pagination { margin-top: auto; padding: 16px 20px; border-top: 1px solid var(--border-subtle); color: var(--text-muted-accessible); font-size: 11px; font-variant-numeric: tabular-nums; }
   .pagination > div { gap: 10px; }
   .pagination button { padding: 6px; border: 1px solid var(--border-strong); border-radius: 10px; color: var(--text-secondary); background: var(--surface); cursor: pointer; }
   .pagination button:disabled { opacity: .45; cursor: default; }
