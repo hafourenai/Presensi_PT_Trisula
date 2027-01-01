@@ -114,7 +114,8 @@ Jalankan dari direktori proyek **di VPS**. Prosedur ini menghapus akun selain ad
 ```sh
 set -o pipefail
 docker compose stop app
-docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists' | gzip > "presensi-before-reset-$(date +%F-%H%M).sql.gz"
+mkdir -p /opt/presensi/backups
+docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists' | gzip > "/opt/presensi/backups/presensi-before-reset-$(date +%F-%H%M).sql.gz"
 docker compose --profile tools run --build --rm admin-tools npm run db:reset:test
 ```
 

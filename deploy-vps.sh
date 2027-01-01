@@ -20,6 +20,7 @@ fi
 git status
 if [[ -n "$(git status --porcelain)" ]]; then
   echo "Deployment dibatalkan: working tree memiliki perubahan lokal." >&2
+  echo "Jika ada file backup presensi-before-reset-*.sql.gz di repository, pindahkan ke /opt/presensi/backups/ lalu jalankan ulang." >&2
   exit 1
 fi
 
