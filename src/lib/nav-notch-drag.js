@@ -96,7 +96,9 @@ export function navNotchDrag(node, options) {
     options.onPreview(targetIndex);
     const selectionGeneration = generation;
     try {
-      Promise.resolve(options.onSelect(targetIndex)).catch(() => {
+      Promise.resolve(options.onSelect(targetIndex)).then(() => {
+        if (selectionGeneration === generation) reset();
+      }).catch(() => {
         if (selectionGeneration === generation) reset();
       });
     } catch { reset(); }

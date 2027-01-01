@@ -101,3 +101,13 @@ test('secondary pointers cannot complete a drag, and destruction removes listene
   h.action.destroy();
   assert.equal([...h.node.listeners.values(), ...h.view.listeners.values()].every((set) => set.size === 0), true);
 });
+
+test('completed navigation clears the temporary bubble position even before route props update', async () => {
+  const h = harness();
+  h.down(); h.move(300); h.up(300);
+  assert.equal(h.styles.has('--notch-x'), true);
+  await Promise.resolve();
+  assert.equal(h.styles.has('--notch-x'), false);
+  assert.equal(h.attributes.has('data-notch-pending'), false);
+  h.action.destroy();
+});

@@ -230,9 +230,14 @@
 .employee-bottom-nav.nav-active-0 { --notch-x: 16.6667%; }
 .employee-bottom-nav.nav-active-1 { --notch-x: 50%; }
 .employee-bottom-nav.nav-active-2 { --notch-x: 83.3333%; }
-.employee-bottom-nav:has(.nav-choice:nth-of-type(1):is(:hover, :focus-visible)) { --notch-x: 16.6667%; }
-.employee-bottom-nav:has(.nav-choice:nth-of-type(2):is(:hover, :focus-visible)) { --notch-x: 50%; }
-.employee-bottom-nav:has(.nav-choice:nth-of-type(3):is(:hover, :focus-visible)) { --notch-x: 83.3333%; }
+.employee-bottom-nav:has(.nav-choice:nth-of-type(1):focus-visible) { --notch-x: 16.6667%; }
+.employee-bottom-nav:has(.nav-choice:nth-of-type(2):focus-visible) { --notch-x: 50%; }
+.employee-bottom-nav:has(.nav-choice:nth-of-type(3):focus-visible) { --notch-x: 83.3333%; }
+@media (hover: hover) and (pointer: fine) {
+  .employee-bottom-nav:has(.nav-choice:nth-of-type(1):hover) { --notch-x: 16.6667%; }
+  .employee-bottom-nav:has(.nav-choice:nth-of-type(2):hover) { --notch-x: 50%; }
+  .employee-bottom-nav:has(.nav-choice:nth-of-type(3):hover) { --notch-x: 83.3333%; }
+}
 .employee-bottom-nav::before {
   content: '';
   position: absolute;
@@ -286,10 +291,10 @@
   color: var(--brand-primary);
   font-weight: 650;
 }
-.employee-bottom-nav .nav-choice:is(:hover, :focus-visible) {
+.employee-bottom-nav .nav-choice:focus-visible {
   color: var(--brand-primary);
 }
-.employee-bottom-nav:has(.nav-choice:is(:hover, :focus-visible)) .nav-choice-active:not(:is(:hover, :focus-visible)) {
+.employee-bottom-nav:has(.nav-choice:focus-visible) .nav-choice-active:not(:focus-visible) {
   color: #657084;
 }
 .employee-bottom-nav .nav-icon {
@@ -303,13 +308,19 @@
   margin-top: auto;
 }
 .employee-bottom-nav .nav-choice-active .nav-icon,
-.employee-bottom-nav .nav-choice:is(:hover, :focus-visible) .nav-icon {
+.employee-bottom-nav .nav-choice:focus-visible .nav-icon {
   color: var(--brand-primary);
   transform: translateY(-24px);
 }
-.employee-bottom-nav:has(.nav-choice:is(:hover, :focus-visible)) .nav-choice-active:not(:is(:hover, :focus-visible)) .nav-icon {
+.employee-bottom-nav:has(.nav-choice:focus-visible) .nav-choice-active:not(:focus-visible) .nav-icon {
   color: var(--brand-primary);
   transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .employee-bottom-nav .nav-choice:hover { color: var(--brand-primary); }
+  .employee-bottom-nav:has(.nav-choice:hover) .nav-choice-active:not(:hover) { color: #657084; }
+  .employee-bottom-nav .nav-choice:hover .nav-icon { transform: translateY(-24px); }
+  .employee-bottom-nav:has(.nav-choice:hover) .nav-choice-active:not(:hover) .nav-icon { transform: none; }
 }
 .employee-bottom-nav[data-notch-dragging] {
   transition: none;

@@ -56,6 +56,7 @@ test('mobile navigation cuts a moving semicircle for the selected destination', 
   assert.match(css, /mask-image: radial-gradient\(circle 37px at var\(--notch-x\) 0, transparent 36px, #000 37px\)/);
   assert.match(css, /\.nav-active-0 \{ --notch-x: 16\.6667%; \}/);
   assert.match(css, /\.nav-active-2 \{ --notch-x: 83\.3333%; \}/);
+  assert.match(css, /@media \(hover: hover\) and \(pointer: fine\)/);
   assert.match(css, /\.nav-choice > :last-child \{[\s\S]*margin-top: auto;/);
   assert.match(layout, /href="\/riwayat"[\s\S]*href="\/presensi\/mobile"[\s\S]*href="\/profil"/);
   assert.match(layout, /triggerAttendanceAction\(\)/);
