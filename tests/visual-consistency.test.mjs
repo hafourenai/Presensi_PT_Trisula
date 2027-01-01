@@ -37,8 +37,8 @@ test('dashboard uses a balanced Trisula palette and moves audit alerts out of th
   const dashboard = await readFile(new URL('../src/routes/admin/dashboard/+page.svelte', import.meta.url), 'utf8');
   const layout = await readFile(new URL('../src/routes/+layout.svelte', import.meta.url), 'utf8');
   assert.match(dashboard, /grid-template-columns: repeat\(12, minmax\(0, 1fr\)\)/);
-  assert.match(dashboard, /\.activity \{ grid-column: span 7/);
-  assert.match(dashboard, /\.side-column \{ grid-column: span 5/);
+  assert.match(dashboard, /\.activity \{ grid-column: span 8/);
+  assert.match(dashboard, /\.side-column \{ grid-column: span 4/);
   assert.match(dashboard, /height: 42px/);
   assert.match(dashboard, /var\(--text-muted\)/);
   assert.doesNotMatch(dashboard, /Pemberitahuan audit|status-pending|notifications li|cleanNotificationTitle/);

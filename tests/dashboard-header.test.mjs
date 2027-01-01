@@ -32,8 +32,8 @@ test('header bell stays immediately before profile identity and outside the dash
   assert.ok(identityIndex > fragmentEnd);
   assert.ok(identityIndex < layout.indexOf('title="Profil Saya"', menuIndex));
   assert.doesNotMatch(dashboard, /Pemberitahuan audit|panel notifications|notifications-title/);
-  assert.match(dashboard, /\.activity \{ grid-column: span 7/);
-  assert.match(dashboard, /\.side-column \{ grid-column: span 5/);
+  assert.match(dashboard, /\.activity \{ grid-column: span 8/);
+  assert.match(dashboard, /\.side-column \{ grid-column: span 4/);
   const server = await readFile(new URL('../src/routes/admin/dashboard/+page.server.js', import.meta.url), 'utf8');
   assert.doesNotMatch(server, /from\('notifications'\)/);
 });

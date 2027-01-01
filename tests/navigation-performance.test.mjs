@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { loadDashboard } from '../src/lib/server/dashboard.js';
 
 // Execute the real hook with network boundaries replaced, without booting a dev server.
 async function loadHook(getUser, getProfile) {
@@ -48,7 +49,7 @@ async function runLoader(path, expectedConcurrency, locals = {}) {
         peak = Math.max(peak, active);
         await new Promise(setImmediate);
         active--;
-        resolve({ data: table === 'settings' ? { office_lat: -6.2, office_lng: 106.816666, office_radius_m: 100 } : [], count: 0 });
+        resolve({ data: table === 'settings' ? { office_lat: -6.2, office_lng: 106.816666, office_radius_m: 100, work_days: [1, 2, 3, 4, 5] } : table === 'holidays' ? null : [], count: 0 });
       };
       return () => query;
     } });
@@ -56,18 +57,18 @@ async function runLoader(path, expectedConcurrency, locals = {}) {
   } };
   const source = await readFile(new URL(`../src/routes/${path}/+page.server.js`, import.meta.url), 'utf8');
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-  const load = await new AsyncFunction('supabaseAdmin',
+  const load = await new AsyncFunction('supabaseAdmin', 'loadDashboard',
     source.split('export const actions')[0].replace(/^import .*;\r?\n/gm, '').replace('export const load', 'const load') + '\nreturn load;'
-  )(client);
+  )(client, loadDashboard);
   const result = await load({ locals, url: new URL('http://localhost/') });
   assert.equal(peak, expectedConcurrency, `${path}: independent queries should overlap`);
   return result;
 }
 
-test('dashboard does not serialize its four remaining independent database reads', async () => {
-  const result = await runLoader('admin/dashboard', 4);
+test('dashboard loads employees, attendance, ranking, departments, settings and holiday concurrently', async () => {
+  const result = await runLoader('admin/dashboard', 6);
   assert.equal(result.summary.totalHadir, 0);
-  assert.deepEqual(result.recentAttendances, []);
+  assert.deepEqual(result.rows, []);
 });
 
 test('presensi loads attendance and settings concurrently', async () => {
