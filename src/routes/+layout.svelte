@@ -31,7 +31,9 @@
   let notificationMenu = $state(null);
   let notificationTrigger = $state(null);
   const unreadNotificationCount = $derived(data?.adminNotifications?.unreadCount ?? 0);
+  let notificationBadgeCount = $state(0);
   const adminAlerts = $derived(data?.adminNotifications?.alerts ?? []);
+  let notificationBusy = $state(false);
   const notificationTime = new Intl.DateTimeFormat('id-ID', {
     timeZone: 'Asia/Jakarta',
     day: 'numeric',
@@ -44,6 +46,40 @@
   function closeNotificationMenu() {
     notificationOpen = false;
   }
+
+  async function openNotifications() {
+    notificationOpen = !notificationOpen;
+    if (!notificationOpen || !notificationBadgeCount || notificationBusy) return;
+    notificationBadgeCount = 0;
+    notificationBusy = true;
+    try {
+      const response = await fetch('/api/admin/notifications', { method: 'PATCH' });
+      if (!response.ok) throw new Error('Notifikasi belum dapat diperbarui.');
+    } catch (cause) {
+      console.error(cause);
+    } finally {
+      notificationBusy = false;
+    }
+  }
+
+  async function clearNotifications() {
+    if (notificationBusy || !adminAlerts.length) return;
+    notificationBusy = true;
+    try {
+      const response = await fetch('/api/admin/notifications', { method: 'DELETE' });
+      if (!response.ok) throw new Error('Notifikasi belum dapat dibersihkan.');
+      await goto(page.url, { invalidateAll: true, replaceState: true, noScroll: true, keepFocus: true });
+    } catch (cause) {
+      console.error(cause);
+    } finally {
+      notificationBusy = false;
+    }
+  }
+
+  $effect(() => {
+    data?.adminNotifications?.unreadBadgeCount;
+    if (!notificationOpen) notificationBadgeCount = data?.adminNotifications?.unreadBadgeCount ?? 0;
+  });
 
   function handleOutsidePointer(event) {
     if (notificationMenu && !notificationMenu.contains(event.target)) closeNotificationMenu();
@@ -365,12 +401,12 @@
                 aria-label="Notifikasi pelanggaran dan audit"
                 aria-expanded={notificationOpen}
                 aria-controls="admin-notification-popover"
-                onclick={() => (notificationOpen = !notificationOpen)}
+                onclick={openNotifications}
               >
                 <Bell class="h-[18px] w-[18px]" />
-                {#if unreadNotificationCount > 0}
-                  <span class="notification-count" aria-label={`${unreadNotificationCount} notifikasi belum dibaca`}>
-                    {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
+                {#if notificationBadgeCount > 0}
+                  <span class="notification-count" aria-label={`${notificationBadgeCount} notifikasi belum dibaca`}>
+                    {notificationBadgeCount > 99 ? '99+' : notificationBadgeCount}
                   </span>
                 {/if}
               </button>
@@ -378,7 +414,10 @@
                 <section id="admin-notification-popover" class="notification-popover" aria-label="Notifikasi pelanggaran dan audit">
                   <header class="notification-popover__header">
                     <div><h2>Notifikasi</h2><p>{unreadNotificationCount} belum dibaca</p></div>
-                    <button type="button" class="notification-close" aria-label="Tutup notifikasi" onclick={() => { closeNotificationMenu(); notificationTrigger?.focus(); }}><X class="h-4 w-4" /></button>
+                    <div class="notification-actions">
+                      {#if adminAlerts.length}<button type="button" class="notification-clear" disabled={notificationBusy} onclick={clearNotifications}>Bersihkan</button>{/if}
+                      <button type="button" class="notification-close" aria-label="Tutup notifikasi" onclick={() => { closeNotificationMenu(); notificationTrigger?.focus(); }}><X class="h-4 w-4" /></button>
+                    </div>
                   </header>
                   {#if adminAlerts.length}
                     <ul class="notification-list">
@@ -539,6 +578,10 @@
   }
   .notification-popover__header h2 { color: var(--text-primary); font-size: 14px; font-weight: 700; }
   .notification-popover__header p { margin-top: 2px; color: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .notification-actions { display: flex; align-items: center; gap: 8px; }
+  .notification-clear { padding: 6px 9px; border: 1px solid var(--border-strong); border-radius: 9px; color: var(--brand-primary); font-size: 10px; font-weight: 700; }
+  .notification-clear:hover { background: var(--surface-muted); }
+  .notification-clear:disabled { opacity: .5; cursor: wait; }
   .notification-close { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; color: var(--text-muted); }
   .notification-close:hover { background: var(--surface-muted); color: var(--text-primary); }
   .notification-list { max-height: 410px; overflow-y: auto; }
@@ -551,7 +594,7 @@
   .notification-empty { padding: 28px 18px; color: var(--text-secondary); text-align: center; font-size: 12px; }
   .notification-footer { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-top: 1px solid var(--border-subtle); color: var(--brand-primary); font-size: 11px; font-weight: 700; }
   .notification-footer:hover { background: var(--surface-muted); }
-  .notification-trigger:focus-visible, .notification-close:focus-visible, .notification-footer:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand-primary) 30%, transparent); outline-offset: 2px; }
+  .notification-trigger:focus-visible, .notification-close:focus-visible, .notification-clear:focus-visible, .notification-footer:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand-primary) 30%, transparent); outline-offset: 2px; }
   @media (max-width: 639px) {
     .notification-popover {
       position: fixed;

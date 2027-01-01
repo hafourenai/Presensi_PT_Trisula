@@ -18,7 +18,7 @@ export const load = async ({ locals }) => {
     const targetFilter = profile.role === 'administrator'
       ? `target_role.eq.admin_hr,target_role.eq.administrator,user_id.eq.${user.id}`
       : `target_role.eq.admin_hr,user_id.eq.${user.id}`;
-    const [unreadResult, alertsResult] = await Promise.all([
+    const [unreadResult, alertsResult, badgeResult] = await Promise.all([
       supabaseAdmin
         .from('notifications')
         .select('id', { count: 'exact', head: true })
@@ -30,10 +30,15 @@ export const load = async ({ locals }) => {
         .or(targetFilter)
         .eq('is_read', false)
         .order('created_at', { ascending: false })
-        .limit(8)
+        .limit(8),
+      supabaseAdmin
+        .from('notifications')
+        .select('id', { count: 'exact', head: true })
+        .or(targetFilter)
+        .eq('is_read', false)
     ]);
 
-    const failedResult = unreadResult.error ? unreadResult : alertsResult;
+    const failedResult = unreadResult.error ? unreadResult : alertsResult.error ? alertsResult : badgeResult;
     if (failedResult.error) {
       console.error('Gagal memuat notifikasi admin:', failedResult.error);
       throw new Error('Notifikasi admin tidak dapat dimuat. Silakan muat ulang halaman.');
@@ -41,7 +46,8 @@ export const load = async ({ locals }) => {
 
     adminNotifications = {
       unreadCount: unreadResult.count || 0,
-      alerts: alertsResult.data || []
+      alerts: alertsResult.data || [],
+      unreadBadgeCount: badgeResult.count || 0
     };
   }
 

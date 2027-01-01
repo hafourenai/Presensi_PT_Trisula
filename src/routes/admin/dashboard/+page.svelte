@@ -73,7 +73,7 @@
     {/each}
   </section>
   <div class="content-grid">
-    <section class="panel activity" aria-labelledby="activity-title">
+    <section class="panel activity" data-row-count={visible.length} aria-labelledby="activity-title">
       <div class="section-heading activity-heading"><div><h2 id="activity-title">Status karyawan</h2><p class="muted">Seluruh karyawan aktif · prioritas belum presensi, terlambat, lalu tepat waktu.</p></div><span class="employee-count">{data.totalActiveEmployees} karyawan</span></div>
       <div class="table-toolbar">
         <label class="search"><Search size={16} /><span class="sr-only">Cari nama, NIP, atau departemen</span><input type="search" bind:value={query} oninput={resetPage} placeholder="Cari nama, NIP, departemen…" /></label>
@@ -154,8 +154,16 @@
   .metric > .muted { min-height: 19px; margin: 0; }
 
   .content-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: start; }
-  .activity { grid-column: span 8; min-width: 0; }
-  .side-column { grid-column: span 4; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .activity { grid-column: span 8; min-width: 0; align-self: stretch; }
+  .side-column { grid-column: span 4; display: grid; grid-template-rows: auto auto; align-content: start; gap: 16px; min-width: 0; }
+  .activity[data-row-count='0'], .activity[data-row-count='1'], .activity[data-row-count='2'], .activity[data-row-count='3'] { min-height: 530px; }
+  .activity[data-row-count='4'] { min-height: 620px; }
+  .activity[data-row-count='5'] { min-height: 710px; }
+  .activity[data-row-count='6'] { min-height: 800px; }
+  .activity[data-row-count='7'] { min-height: 890px; }
+  .activity[data-row-count='8'] { min-height: 980px; }
+  .activity[data-row-count='9'] { min-height: 1070px; }
+  .activity[data-row-count='10'] { min-height: 1160px; }
   .table-scroll { overflow-x: auto; }
   .distribution, .ranking { padding: 22px; }
   .section-heading .muted { margin-top: 2px; }
