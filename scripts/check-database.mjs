@@ -21,10 +21,11 @@ try {
   const result = await request('/storage/v1/bucket');
   for (const name of ['attendance-photos', 'avatars']) {
     const bucket = Array.isArray(result.data) ? result.data.find((item) => item.id === name) : null;
-    const valid = bucket && bucket.public === false && Number(bucket.file_size_limit) === 204800 &&
+    const expectedLimit = name === 'avatars' ? 5242880 : 204800;
+    const valid = bucket && bucket.public === false && Number(bucket.file_size_limit) === expectedLimit &&
       Array.isArray(bucket.allowed_mime_types) && bucket.allowed_mime_types.length === 1 &&
       bucket.allowed_mime_types[0] === 'image/jpeg';
-    console.log(`${name}: ${valid ? 'private, JPEG, maksimal 200 KB' : 'belum sesuai konfigurasi'}`);
+    console.log(`${name}: ${valid ? `private, JPEG, maksimal ${name === 'avatars' ? '5 MB' : '200 KB'}` : 'belum sesuai konfigurasi'}`);
     ready &&= Boolean(valid);
   }
   const settings = await request('/rest/v1/settings?select=id&id=eq.1');

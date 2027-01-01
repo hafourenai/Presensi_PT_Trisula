@@ -12,6 +12,7 @@
     CheckCircle2,
     XCircle
   } from '@lucide/svelte';
+  import ProfileAvatar from '$lib/components/ProfileAvatar.svelte';
 
   let { data } = $props();
 </script>
@@ -49,7 +50,7 @@
 
   <!-- Search & Filter Bar -->
   <div class="rounded-3xl border border-rule/90 bg-white p-4 shadow-xs">
-    <form method="GET" class="grid grid-cols-1 gap-3 sm:grid-cols-4">
+    <form method="GET" class="grid grid-cols-1 gap-3 sm:grid-cols-3">
       <div class="relative sm:col-span-2">
         <Search class="absolute inset-y-0 left-3.5 my-auto h-4 w-4 text-text-muted" />
         <input
@@ -59,18 +60,6 @@
           placeholder="Cari nama, NIP, atau email..."
           class="w-full rounded-xl border border-rule bg-paper/50 py-2.5 pl-10 pr-4 text-xs text-text-primary placeholder:text-text-muted hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10 transition"
         />
-      </div>
-
-      <div>
-        <select
-          name="dept"
-          class="w-full rounded-xl border border-rule bg-paper/50 px-3 py-2.5 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none transition"
-        >
-          <option value="">Semua Departemen</option>
-          {#each data.departments as d}
-            <option value={d.id} selected={data.filters.dept === d.id}>{d.name}</option>
-          {/each}
-        </select>
       </div>
 
       <div>
@@ -93,7 +82,7 @@
         <thead class="border-b border-surface-muted text-text-muted">
           <tr>
             <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Karyawan</th>
-            <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Departemen</th>
+            <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Jabatan</th>
             <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Lokasi Kerja</th>
             <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Role</th>
             <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Status</th>
@@ -105,24 +94,16 @@
             <tr class="transition-colors hover:bg-paper/70">
               <td class="align-middle px-4 py-3.5 max-w-[200px] sm:max-w-[280px]">
                 <div class="flex items-center gap-3 min-w-0">
-                  <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft font-bold text-xs text-brand-hover border border-brand-soft">
-                    {emp.full_name?.slice(0, 2) || 'KY'}
-                  </div>
+                  <ProfileAvatar id={emp.id} name={emp.full_name} photoPath={emp.photo_path} updatedAt={emp.updated_at} className="h-9 w-9 rounded-xl border border-brand-soft bg-brand-soft text-xs font-bold text-brand-hover" />
                   <div class="min-w-0 flex-1">
                     <p class="font-bold text-text-primary truncate">{emp.full_name}</p>
                     <p class="text-[11px] text-text-secondary truncate">{emp.nip} · {emp.email}</p>
                   </div>
                 </div>
               </td>
-              <td class="align-middle px-4 py-3.5 font-medium max-w-[140px] truncate">{emp.department?.name || '-'}</td>
+              <td class="align-middle px-4 py-3.5 font-medium max-w-[140px] truncate">{emp.position || '-'}</td>
               <td class="align-middle px-4 py-3.5 max-w-[150px] truncate">
-                {#if emp.work_lat && emp.work_lng}
-                  <span class="inline-flex items-center gap-1 rounded-md bg-brand-soft border border-brand-soft px-2 py-0.5 text-[10px] font-semibold text-brand-hover">
-                    <span>{emp.work_location_name || 'Lokasi Khusus'}</span>
-                  </span>
-                {:else}
-                  <span class="text-text-secondary text-[11px]">Kantor Pusat</span>
-                {/if}
+                <span class="text-text-secondary text-[11px]">Head Office</span>
               </td>
               <td class="align-middle px-4 py-3.5">
                 <span class="rounded-full bg-surface-muted px-2.5 py-0.5 text-[10px] font-bold text-text-primary capitalize">

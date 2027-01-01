@@ -1,12 +1,14 @@
 <script>
   import { onMount } from 'svelte';
   import { enhance } from '$app/forms';
+  import ProfileAvatar from '$lib/components/ProfileAvatar.svelte';
   import { User, Phone, MapPin, Briefcase, Building, Mail, Lock, CheckCircle2, AlertCircle } from '@lucide/svelte';
   import { getBrowserInfo, getOrCreateDeviceId } from '$lib/device.js';
 
   let { data, form } = $props();
 
   let loadingBio = $state(false);
+  let loadingPhoto = $state(false);
   let loadingPass = $state(false);
   let deviceId = $state('');
 
@@ -28,9 +30,7 @@
   <!-- Read-only Kepegawaian Card -->
   <div class="rounded-3xl border border-rule/80 bg-white p-6 shadow-xs sm:p-8">
     <div class="flex items-center gap-4 border-b border-surface-muted pb-6">
-      <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-xl font-bold text-white shadow-md shadow-emerald-600/20">
-        {data.profile?.full_name?.slice(0, 2) || 'US'}
-      </div>
+      <ProfileAvatar id={data.profile?.id} name={data.profile?.full_name} photoPath={data.profile?.photo_path} updatedAt={data.profile?.updated_at} className="h-16 w-16 rounded-2xl bg-brand-soft text-xl font-bold text-brand" />
       <div>
         <h2 class="text-lg font-bold text-text-primary">{data.profile?.full_name}</h2>
         <div class="mt-1 flex flex-wrap items-center gap-2">
@@ -40,13 +40,29 @@
       </div>
     </div>
 
+    {#if data.profile?.role === 'karyawan'}
+      <form method="POST" action="?/uploadPhoto" enctype="multipart/form-data" use:enhance={() => {
+        loadingPhoto = true;
+        return async ({ update }) => { loadingPhoto = false; await update(); };
+      }} class="mt-5 flex flex-wrap items-end gap-3">
+        <div class="min-w-[180px] flex-1">
+          <label for="profile-photo" class="block text-xs font-semibold text-text-primary">Foto profil</label>
+          <input id="profile-photo" name="photo" type="file" accept="image/jpeg" required class="mt-1.5 block w-full text-xs text-text-secondary file:mr-3 file:rounded-lg file:border-0 file:bg-brand-soft file:px-3 file:py-2 file:font-semibold file:text-brand" />
+          <p class="mt-1 text-[11px] text-text-muted">JPEG, maksimal 5 MB.</p>
+        </div>
+        <button type="submit" disabled={loadingPhoto} class="rounded-xl bg-brand px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-50">{loadingPhoto ? 'Mengunggah...' : 'Unggah foto'}</button>
+      </form>
+      {#if form?.successPhoto}<p class="mt-2 text-xs font-semibold text-emerald-700" role="status">Foto profil berhasil diperbarui.</p>{/if}
+      {#if form?.errorPhoto}<p class="mt-2 text-xs font-semibold text-red-700" role="alert">{form.errorPhoto}</p>{/if}
+    {/if}
+
     <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs">
       <div class="rounded-2xl bg-paper/70 p-4 border border-surface-muted">
-        <span class="text-text-muted">Departemen</span>
-        <p class="mt-1 font-semibold text-text-primary">{data.profile?.department?.name || 'Belum diatur'}</p>
+        <span class="text-text-muted">Lokasi Kerja</span>
+        <p class="mt-1 font-semibold text-text-primary">Head Office</p>
       </div>
       <div class="rounded-2xl bg-paper/70 p-4 border border-surface-muted">
-        <span class="text-text-muted">Jabatan / Posisi</span>
+        <span class="text-text-muted">Jabatan</span>
         <p class="mt-1 font-semibold text-text-primary">{data.profile?.position || 'Belum diatur'}</p>
       </div>
       <div class="rounded-2xl bg-paper/70 p-4 border border-surface-muted">

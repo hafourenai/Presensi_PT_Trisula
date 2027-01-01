@@ -74,16 +74,16 @@ test('presensi loads attendance and settings concurrently', async () => {
   await runLoader('presensi', 2, { safeGetSession: async () => ({ user: { id: 'employee-1' }, profile: {} }) });
 });
 
-test('employee list loads departments and employees concurrently', async () => {
-  await runLoader('admin/karyawan', 2);
+test('employee list no longer waits for a department dropdown', async () => {
+  await runLoader('admin/karyawan', 1);
 });
 
 test('settings loads holidays and configuration concurrently', async () => {
   await runLoader('admin/pengaturan', 2);
 });
 
-test('reports do not wait for filter dropdowns before querying attendance', async () => {
-  const result = await runLoader('admin/laporan', 4);
+test('reports load employee and settings filters concurrently with attendance', async () => {
+  const result = await runLoader('admin/laporan', 3);
   assert.deepEqual(result.attendances, []);
   assert.deepEqual(result.recap, []);
 });

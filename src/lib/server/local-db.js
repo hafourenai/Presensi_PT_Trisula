@@ -114,7 +114,7 @@ function buildSelectAndJoins(table, selectStr) {
     const isInner = raw.includes('profiles!inner');
     const joinType = isInner ? 'INNER JOIN' : 'LEFT JOIN';
     return {
-      selectSql: `${baseCols}, CASE WHEN p.id IS NOT NULL THEN jsonb_build_object('id', p.id, 'nip', p.nip, 'full_name', p.full_name, 'role', p.role, 'department_id', p.department_id, 'department', CASE WHEN d.id IS NOT NULL THEN jsonb_build_object('id', d.id, 'name', d.name) ELSE NULL END) ELSE NULL END AS profile`,
+      selectSql: `${baseCols}, CASE WHEN p.id IS NOT NULL THEN jsonb_build_object('id', p.id, 'nip', p.nip, 'full_name', p.full_name, 'role', p.role, 'position', p.position, 'photo_path', p.photo_path, 'updated_at', p.updated_at, 'department_id', p.department_id, 'department', CASE WHEN d.id IS NOT NULL THEN jsonb_build_object('id', d.id, 'name', d.name) ELSE NULL END) ELSE NULL END AS profile`,
       joinSql: `${joinType} public.profiles p ON p.id = t.user_id LEFT JOIN public.departments d ON d.id = p.department_id`
     };
   }

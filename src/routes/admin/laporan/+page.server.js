@@ -5,27 +5,17 @@ export const load = async ({ url }) => {
 
   const startDate = url.searchParams.get('startDate') || `${today.slice(0, 7)}-01`;
   const endDate = url.searchParams.get('endDate') || today;
-  const deptId = url.searchParams.get('dept') || '';
   const employeeId = url.searchParams.get('employeeId') || '';
   const status = url.searchParams.get('status') || '';
   const outsideOnly = url.searchParams.get('outsideOnly') === 'true';
 
-  // Query Presensi
-  // Gunakan inner join profiles jika memfilter departemen di query SQL
-  const profileSelect = deptId
-    ? 'profile:profiles!inner(id, nip, full_name, role, department_id, department:departments(id, name))'
-    : 'profile:profiles(id, nip, full_name, role, department_id, department:departments(id, name))';
-
+  // Query presensi untuk satu Head Office.
   let query = supabaseAdmin
     .from('attendances')
-    .select(`*, ${profileSelect}`)
+    .select('*, profile:profiles(id, nip, full_name, role, position)')
     .gte('work_date', startDate)
     .lte('work_date', endDate)
     .order('work_date', { ascending: false });
-
-  if (deptId) {
-    query = query.eq('profiles.department_id', deptId);
-  }
 
   if (employeeId) {
     query = query.eq('user_id', employeeId);
@@ -36,8 +26,7 @@ export const load = async ({ url }) => {
   }
 
   const results = await Promise.all([
-    supabaseAdmin.from('departments').select('*').order('name'),
-    supabaseAdmin.from('profiles').select('id, nip, full_name, role, department_id').order('full_name'),
+    supabaseAdmin.from('profiles').select('id, nip, full_name, role, position').order('full_name'),
     supabaseAdmin.from('settings').select('office_radius_m').eq('id', 1).single(),
     query
   ]);
@@ -48,7 +37,7 @@ export const load = async ({ url }) => {
     throw new Error('Data laporan presensi tidak dapat dimuat. Silakan muat ulang halaman.');
   }
 
-  const [{ data: departments }, { data: employees }, { data: settings }, { data: list }] = results;
+  const [{ data: employees }, { data: settings }, { data: list }] = results;
   const radiusM = settings?.office_radius_m || 100;
   let attendances = list || [];
 
@@ -71,7 +60,7 @@ export const load = async ({ url }) => {
         userId: uid,
         nip: r.profile?.nip || '-',
         fullName: r.profile?.full_name || 'Tanpa Nama',
-        departmentName: r.profile?.department?.name || '-',
+        position: r.profile?.position || '-',
         totalDays: 0,
         presentCount: 0,
         onTimeCount: 0,
@@ -119,12 +108,10 @@ export const load = async ({ url }) => {
   return {
     attendances,
     recap,
-    departments: departments || [],
     employees: employees || [],
     filters: {
       startDate,
       endDate,
-      deptId,
       employeeId,
       status,
       outsideOnly

@@ -17,19 +17,13 @@ export const load = async ({ params, locals }) => {
   // Profil Karyawan
   const { data: employee, error: empErr } = await supabaseAdmin
     .from('profiles')
-    .select('*, department:departments(name)')
+    .select('*')
     .eq('id', id)
     .single();
 
   if (empErr || !employee) {
     throw error(404, 'Karyawan tidak ditemukan.');
   }
-
-  // Departemen List
-  const { data: departments } = await supabaseAdmin
-    .from('departments')
-    .select('*')
-    .order('name', { ascending: true });
 
   // 10 Riwayat Presensi Terakhir
   const { data: recentAttendances } = await supabaseAdmin
@@ -50,13 +44,32 @@ export const load = async ({ params, locals }) => {
   return {
     employee,
     isAdministrator: actor?.role === 'administrator',
-    departments: departments || [],
     recentAttendances: recentAttendances || [],
     devices: devices || []
   };
 };
 
 export const actions = {
+  updatePosition: async ({ params, request, locals }) => {
+    const { user, profile: actor } = await locals.safeGetSession();
+    if (!user || !actor || !['administrator', 'admin_hr'].includes(actor.role)) {
+      return fail(403, { errorPosition: 'Akses ditolak.' });
+    }
+    if (!await targetCanBeManaged(params.id)) {
+      return fail(403, { errorPosition: 'Anda tidak dapat mengubah akun Administrator.' });
+    }
+    const formData = await request.formData();
+    const position = String(formData.get('position') || '').trim();
+    if (position.length > 100) return fail(400, { errorPosition: 'Jabatan maksimal 100 karakter.' });
+    const { error: updateError } = await supabaseAdmin.from('profiles')
+      .update({ position: position || null, updated_at: new Date().toISOString() })
+      .eq('id', params.id);
+    if (updateError) return fail(500, { errorPosition: 'Jabatan gagal disimpan.' });
+    supabaseAdmin.invalidateCache?.('profiles');
+    await createAuditLog({ actorId: user.id, action: 'update_employee_position', targetType: 'profiles', targetId: params.id });
+    return { successPosition: true };
+  },
+
   updateStatus: async ({ params, request, locals }) => {
     const { user, profile: actor } = await locals.safeGetSession();
     if (!user || !actor || !['administrator', 'admin_hr'].includes(actor.role)) {
@@ -115,50 +128,6 @@ export const actions = {
     } catch (error) {
       return fail(400, { errorReset: error.message });
     }
-  },
-
-  updateLocation: async ({ params, request, locals }) => {
-    const { user, profile: actor } = await locals.safeGetSession();
-    if (!user || !actor || !['administrator', 'admin_hr'].includes(actor.role)) {
-      return fail(403, { errorLocation: 'Akses ditolak.' });
-    }
-
-    const id = params.id;
-    if (!await targetCanBeManaged(id)) return fail(403, { errorLocation: 'Akun target tidak dapat dikelola melalui alur ini.' });
-    const formData = await request.formData();
-    const work_location_name = String(formData.get('work_location_name') || '').trim() || null;
-    const work_lat = formData.get('work_lat') ? parseFloat(String(formData.get('work_lat'))) : null;
-    const work_lng = formData.get('work_lng') ? parseFloat(String(formData.get('work_lng'))) : null;
-    const work_radius_m = formData.get('work_radius_m') ? parseInt(String(formData.get('work_radius_m')), 10) : null;
-
-    if ((work_lat !== null && work_lng === null) || (work_lat === null && work_lng !== null)) {
-      return fail(400, { errorLocation: 'Latitude dan Longitude harus diisi berpasangan atau dikosongkan keduanya.' });
-    }
-
-    const { error: updErr } = await supabaseAdmin
-      .from('profiles')
-      .update({
-        work_location_name,
-        work_lat,
-        work_lng,
-        work_radius_m,
-        updated_at: new Date().toISOString()
-      })
-      .eq('id', id);
-
-    if (updErr) {
-      return fail(500, { errorLocation: `Gagal memperbarui lokasi kerja: ${updErr.message}` });
-    }
-
-    await createAuditLog({
-      actorId: user.id,
-      action: 'update_employee_work_location',
-      targetType: 'profiles',
-      targetId: id,
-      detail: { work_location_name, work_lat, work_lng, work_radius_m }
-    });
-
-    return { successLocation: true };
   },
 
   deleteAccount: async ({ params, locals }) => {

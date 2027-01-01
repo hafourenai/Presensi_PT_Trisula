@@ -220,10 +220,10 @@ export async function POST({ request, locals, getClientAddress }) {
       return json({ success: false, message: `Batas presensi masuk telah ditutup pada ${settings?.work_end || '16:00'} WIB.` }, { status: 400 });
     }
 
-    // Tentukan koordinat target (utamakan profil khusus karyawan, fallback ke pengaturan kantor)
-    const targetLat = profile?.work_lat ?? settings?.office_lat;
-    const targetLng = profile?.work_lng ?? settings?.office_lng;
-    const targetRadius = profile?.work_radius_m ?? (settings?.office_radius_m ?? 100);
+    // Semua karyawan memakai satu titik Head Office.
+    const targetLat = settings.office_lat;
+    const targetLng = settings.office_lng;
+    const targetRadius = settings.office_radius_m ?? 100;
     if (
       !Number.isFinite(targetLat) || targetLat < -90 || targetLat > 90 ||
       !Number.isFinite(targetLng) || targetLng < -180 || targetLng > 180 ||

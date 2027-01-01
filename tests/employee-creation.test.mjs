@@ -1,32 +1,15 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { employeeLocation } from '../src/lib/server/employee-location.js';
-
-test('lokasi kosong diperbolehkan untuk karyawan kantor pusat', () => {
-  assert.deepEqual(employeeLocation(new FormData()), {
-    work_lat: null, work_lng: null, work_radius_m: null
-  });
-});
-
-test('koordinat harus berpasangan sebelum akun Auth dibuat', () => {
-  const form = new FormData();
-  form.set('work_lat', '-6.2');
-  assert.throws(() => employeeLocation(form), /berpasangan/);
-});
-
-test('koordinat tidak valid ditolak sebelum akun Auth dibuat', () => {
-  const form = new FormData();
-  form.set('work_lat', 'abc');
-  form.set('work_lng', '106');
-  assert.throws(() => employeeLocation(form), /Latitude/);
-});
-
-test('aksi pembuatan memvalidasi lokasi sebelum membuat akun dan tidak menaruh sandi di URL', async () => {
+test('new accounts always follow Head Office and do not expose the password in URLs', async () => {
   const source = await readFile(new URL('../src/routes/admin/karyawan/baru/+page.server.js', import.meta.url), 'utf8');
-  const validation = source.indexOf('employeeLocation(formData)');
-  const create = source.indexOf('auth.admin.createUser(');
-  assert.ok(validation >= 0 && validation < create);
+  const page = await readFile(new URL('../src/routes/admin/karyawan/baru/+page.svelte', import.meta.url), 'utf8');
+  assert.match(source, /department_id: null/);
+  assert.match(source, /work_lat: null/);
+  assert.match(source, /work_lng: null/);
+  assert.doesNotMatch(source, /formData\.get\('work_lat'\)/);
+  assert.match(page, /Head Office/);
+  assert.doesNotMatch(page, /name="department_id"|name="work_lat"/);
   assert.doesNotMatch(source, /[?&]pwd=/);
 });
 

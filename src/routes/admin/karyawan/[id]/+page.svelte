@@ -1,5 +1,6 @@
 <script>
   import { enhance } from '$app/forms';
+  import ProfileAvatar from '$lib/components/ProfileAvatar.svelte';
   import {
     ArrowLeft,
     KeyRound,
@@ -11,11 +12,8 @@
     ShieldAlert,
     MapPin,
     Trash2,
-    Link2,
     Smartphone,
     Laptop,
-    Crosshair,
-    ExternalLink,
     ShieldCheck,
     Check
   } from '@lucide/svelte';
@@ -26,70 +24,6 @@
   let showDeleteConfirm = $state(false);
   let deleteInputConfirm = $state('');
   let isDeleting = $state(false);
-
-  // Google Maps URL Resolver State
-  let mapsUrlInput = $state('');
-  let resolvingMaps = $state(false);
-  let mapsResolveMsg = $state('');
-  let mapsResolveSuccess = $state(false);
-  let editWorkLat = $state(data.employee.work_lat ?? '');
-  let editWorkLng = $state(data.employee.work_lng ?? '');
-  let gettingCurrentLocation = $state(false);
-
-  function useCurrentLocation() {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      mapsResolveSuccess = false;
-      mapsResolveMsg = 'Browser tidak mendukung geolokasi GPS.';
-      return;
-    }
-    gettingCurrentLocation = true;
-    mapsResolveMsg = '';
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        editWorkLat = pos.coords.latitude.toFixed(6);
-        editWorkLng = pos.coords.longitude.toFixed(6);
-        mapsResolveSuccess = true;
-        mapsResolveMsg = `Berhasil mengambil koordinat GPS saat ini (Akurasi: ±${Math.round(pos.coords.accuracy)}m)`;
-        gettingCurrentLocation = false;
-      },
-      (err) => {
-        mapsResolveSuccess = false;
-        mapsResolveMsg = 'Gagal mendeteksi lokasi GPS perangkat. Pastikan izin lokasi aktif.';
-        gettingCurrentLocation = false;
-      },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-    );
-  }
-
-  async function resolveMapsLink() {
-    if (!mapsUrlInput.trim()) return;
-    resolvingMaps = true;
-    mapsResolveMsg = '';
-    mapsResolveSuccess = false;
-
-    try {
-      const res = await fetch('/api/resolve-maps', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: mapsUrlInput.trim() })
-      });
-      const resJson = await res.json();
-      if (resJson.success) {
-        editWorkLat = resJson.lat.toString();
-        editWorkLng = resJson.lng.toString();
-        mapsResolveSuccess = true;
-        mapsResolveMsg = `Koordinat berhasil diekstrak: ${resJson.lat}, ${resJson.lng}`;
-      } else {
-        mapsResolveSuccess = false;
-        mapsResolveMsg = resJson.message || 'Gagal mengekstrak koordinat dari link.';
-      }
-    } catch (err) {
-      mapsResolveSuccess = false;
-      mapsResolveMsg = 'Koneksi gagal saat menghubungi server.';
-    } finally {
-      resolvingMaps = false;
-    }
-  }
 
   function formatTime(isoString) {
     if (!isoString) return '--:--';
@@ -134,7 +68,7 @@
     </a>
     <div>
       <h1 class="text-xl font-bold tracking-tight text-text-primary sm:text-2xl">{data.employee.full_name}</h1>
-      <p class="mt-0.5 text-xs text-text-secondary"><span data-nip>NIP: {data.employee.nip}</span> · {data.employee.department?.name || 'Tanpa Departemen'}</p>
+      <p class="mt-0.5 text-xs text-text-secondary"><span data-nip>NIP: {data.employee.nip}</span> · Head Office</p>
     </div>
   </div>
 
@@ -144,21 +78,23 @@
     </div>
   {/if}
 
-  {#if form?.successLocation}
-    <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800">
-      Pengaturan lokasi kerja khusus karyawan berhasil diperbarui.
-    </div>
-  {/if}
-
   {#if form?.successDevice}
     <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800">
       {form.successDevice}
     </div>
   {/if}
 
-  {#if form?.errorReset || form?.errorLocation || form?.errorDelete || form?.errorDevice || form?.error}
+  {#if form?.successPosition}
+    <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800" role="status">Jabatan berhasil diperbarui.</div>
+  {/if}
+
+  {#if form?.errorPosition}
+    <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-800" role="alert">{form.errorPosition}</div>
+  {/if}
+
+  {#if form?.errorReset || form?.errorDelete || form?.errorDevice || form?.error}
     <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-800">
-      {form.errorReset || form.errorLocation || form.errorDelete || form.errorDevice || form.error}
+      {form.errorReset || form.errorDelete || form.errorDevice || form.error}
     </div>
   {/if}
 
@@ -167,9 +103,7 @@
     <div class="space-y-6 lg:col-span-1">
       <div class="rounded-3xl border border-rule/80 bg-white p-6 shadow-xs">
         <div class="text-center">
-          <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-2xl font-bold text-white shadow-md shadow-emerald-600/20">
-            {data.employee.full_name?.slice(0, 2) || 'KY'}
-          </div>
+          <ProfileAvatar id={data.employee.id} name={data.employee.full_name} photoPath={data.employee.photo_path} updatedAt={data.employee.updated_at} className="mx-auto h-20 w-20 rounded-2xl bg-brand-soft text-2xl font-bold text-brand" />
           <h3 class="mt-4 font-bold text-text-primary">{data.employee.full_name}</h3>
           <p class="text-xs text-text-secondary">{data.employee.position || 'Karyawan'}</p>
           <div class="mt-2 flex justify-center gap-2">
@@ -307,155 +241,18 @@
 
     <!-- Kolom Kanan: Pengaturan Lokasi & Riwayat Presensi -->
     <div class="space-y-6 lg:col-span-2">
-      <!-- Lokasi Kerja Khusus Karyawan -->
       <div class="rounded-3xl border border-rule/80 bg-white p-6 shadow-xs">
-        <div class="flex items-center justify-between border-b border-surface-muted pb-4">
-          <div>
-            <h3 class="text-sm font-bold text-text-primary flex items-center gap-1.5">
-              <MapPin class="h-4 w-4 text-emerald-600" />
-              <span>Lokasi Penempatan Kerja</span>
-            </h3>
-            <p class="text-xs text-text-secondary">
-              Atur koordinat khusus untuk karyawan ini atau kosongkan untuk mengikuti lokasi default kantor
-            </p>
-          </div>
-        </div>
-
-        <form method="POST" action="?/updateLocation" class="mt-4 space-y-4 text-xs">
-          <!-- Input Cepat Link Google Maps -->
-          <div class="rounded-xl border border-emerald-200/70 bg-emerald-50/40 p-3 space-y-2">
-            <label for="maps_link_edit" class="block text-[11px] font-semibold text-emerald-950 flex items-center gap-1">
-              <Link2 class="h-3.5 w-3.5 text-emerald-700" />
-              <span>Tempel Link Google Maps (maps.app.goo.gl / google.com/maps)</span>
-            </label>
-            <div class="flex gap-2">
-              <input
-                id="maps_link_edit"
-                type="text"
-                bind:value={mapsUrlInput}
-                placeholder="Contoh: https://maps.app.goo.gl/3YJ3u9xY9ofUjGKU6"
-                class="flex-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none"
-              />
-              <button
-                type="button"
-                onclick={resolveMapsLink}
-                disabled={resolvingMaps || !mapsUrlInput.trim()}
-                class="rounded-xl bg-brand px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-40 whitespace-nowrap transition"
-              >
-                {resolvingMaps ? 'Mengambil...' : 'Ambil Koordinat'}
-              </button>
+        <h3 class="flex items-center gap-2 text-sm font-bold text-text-primary"><MapPin class="h-4 w-4 text-brand" />Lokasi Kerja</h3>
+        <p class="mt-2 text-xs text-text-secondary">Head Office · titik koordinat dan radius mengikuti Pengaturan kantor.</p>
+        {#if data.employee.role === 'karyawan'}
+          <form method="POST" action="?/updatePosition" class="mt-5 border-t border-surface-muted pt-4">
+            <label for="employee-position" class="block text-xs font-semibold text-text-primary">Jabatan</label>
+            <div class="mt-2 flex gap-2">
+              <input id="employee-position" name="position" type="text" maxlength="100" value={data.employee.position || ''} placeholder="Contoh: Staf Administrasi" class="min-w-0 flex-1 rounded-xl border border-rule px-3 py-2 text-xs text-text-primary" />
+              <button type="submit" class="rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-white">Simpan</button>
             </div>
-            {#if mapsResolveMsg}
-              <p class="text-[11px] font-medium {mapsResolveSuccess ? 'text-emerald-700' : 'text-red-600'}">
-                {mapsResolveMsg}
-              </p>
-            {/if}
-          </div>
-
-          <div>
-            <label for="work_location_name" class="block font-semibold uppercase tracking-wider text-text-primary">
-              Nama Lokasi / Cabang
-            </label>
-            <input
-              id="work_location_name"
-              name="work_location_name"
-              type="text"
-              value={data.employee.work_location_name || ''}
-              placeholder="Contoh: Cabang Surabaya / Proyek Gedung B / Rumah (WFH)"
-              class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 p-3 text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none"
-            />
-          </div>
-
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div>
-              <label for="work_lat" class="block font-semibold uppercase tracking-wider text-text-primary">
-                Latitude Khusus
-              </label>
-              <input
-                id="work_lat"
-                name="work_lat"
-                type="number"
-                step="any"
-                bind:value={editWorkLat}
-                placeholder="-6.200000"
-                class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 p-3 text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label for="work_lng" class="block font-semibold uppercase tracking-wider text-text-primary">
-                Longitude Khusus
-              </label>
-              <input
-                id="work_lng"
-                name="work_lng"
-                type="number"
-                step="any"
-                bind:value={editWorkLng}
-                placeholder="106.816666"
-                class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 p-3 text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label for="work_radius_m" class="block font-semibold uppercase tracking-wider text-text-primary">
-                Radius Khusus (m)
-              </label>
-              <input
-                id="work_radius_m"
-                name="work_radius_m"
-                type="number"
-                min="10"
-                max="50000"
-                value={data.employee.work_radius_m ?? ''}
-                placeholder="Default: 100"
-                class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 p-3 text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button
-              type="button"
-              onclick={useCurrentLocation}
-              disabled={gettingCurrentLocation}
-              class="inline-flex items-center gap-1.5 rounded-lg border border-rule bg-white px-2.5 py-1.5 text-[11px] font-semibold text-text-primary hover:bg-paper disabled:opacity-50 transition"
-            >
-              <Crosshair class="h-3 w-3 text-emerald-600 {gettingCurrentLocation ? 'animate-spin' : ''}" />
-              <span>{gettingCurrentLocation ? 'Mengambil GPS...' : 'Ambil Titik GPS Saya Saat Ini'}</span>
-            </button>
-            {#if editWorkLat && editWorkLng}
-              <a
-                href="https://www.google.com/maps?q={editWorkLat},{editWorkLng}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-lg border border-rule bg-white px-2.5 py-1.5 text-[11px] font-semibold text-brand hover:bg-brand-soft transition"
-              >
-                <ExternalLink class="h-3 w-3" />
-                <span>Cek di Google Maps</span>
-              </a>
-            {/if}
-          </div>
-
-          <div class="flex items-center justify-between pt-2">
-            <p class="text-[11px] text-text-muted">
-              {#if data.employee.work_lat && data.employee.work_lng}
-                <span class="inline-flex items-center gap-1 text-emerald-600 font-medium">
-                  <Check class="h-3 w-3" />
-                  <span>Menggunakan lokasi khusus ({data.employee.work_location_name || 'Khusus'})</span>
-                </span>
-              {:else}
-                <span>Mengikuti titik koordinat & radius default kantor utama</span>
-              {/if}
-            </p>
-            <button
-              type="submit"
-              class="rounded-xl bg-brand px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-brand-hover transition"
-            >
-              Simpan Lokasi
-            </button>
-          </div>
-        </form>
+          </form>
+        {/if}
       </div>
 
       <!-- Daftar Perangkat Terdaftar (Anti-Joki) -->

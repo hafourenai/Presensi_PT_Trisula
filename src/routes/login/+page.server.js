@@ -97,10 +97,10 @@ export const actions = {
       });
     }
 
-    // Ambil profil beserta departemen untuk notifikasi perangkat
+    // Ambil profil untuk notifikasi perangkat.
     const { data: profile } = await supabaseAdmin
       .from('profiles')
-      .select('*, department:departments(name)')
+      .select('*')
       .eq('id', data.user.id)
       .single();
 

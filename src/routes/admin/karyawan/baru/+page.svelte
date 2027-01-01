@@ -1,18 +1,11 @@
 <script>
   import { enhance } from '$app/forms';
-  import { UserPlus, ArrowLeft, ShieldAlert, KeyRound, Sparkles, MapPin, Link2, Check } from '@lucide/svelte';
+  import { UserPlus, ArrowLeft, ShieldAlert } from '@lucide/svelte';
 
-  let { data, form } = $props();
+  let { form } = $props();
   let loading = $state(false);
   let generatedPassword = $state('');
 
-  // Google Maps URL Resolver State
-  let mapsUrlInput = $state('');
-  let resolvingMaps = $state(false);
-  let mapsResolveMsg = $state('');
-  let mapsResolveSuccess = $state(false);
-  let workLatInput = $state('');
-  let workLngInput = $state('');
 
   function generateRandomPassword() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
@@ -23,35 +16,6 @@
     generatedPassword = pwd;
   }
 
-  async function resolveMapsLink() {
-    if (!mapsUrlInput.trim()) return;
-    resolvingMaps = true;
-    mapsResolveMsg = '';
-    mapsResolveSuccess = false;
-
-    try {
-      const res = await fetch('/api/resolve-maps', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: mapsUrlInput.trim() })
-      });
-      const data = await res.json();
-      if (data.success) {
-        workLatInput = data.lat.toString();
-        workLngInput = data.lng.toString();
-        mapsResolveSuccess = true;
-        mapsResolveMsg = `Koordinat berhasil ditemukan: ${data.lat}, ${data.lng}`;
-      } else {
-        mapsResolveSuccess = false;
-        mapsResolveMsg = data.message || 'Gagal mengekstrak koordinat dari link.';
-      }
-    } catch (err) {
-      mapsResolveSuccess = false;
-      mapsResolveMsg = 'Koneksi gagal saat menghubungi server.';
-    } finally {
-      resolvingMaps = false;
-    }
-  }
 </script>
 
 <svelte:head>
@@ -158,138 +122,29 @@
       </div>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-          <label for="department_id" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">
-            Departemen
-          </label>
-          <select
-            id="department_id"
-            name="department_id"
-            class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-3 py-3 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none"
-          >
-            <option value="">Pilih Departemen</option>
-            {#each data.departments as dept}
-              <option value={dept.id}>{dept.name}</option>
-            {/each}
-          </select>
+        <div class="rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs">
+          <span class="font-semibold uppercase tracking-wider text-text-primary">Lokasi Kerja</span>
+          <p class="mt-1 text-text-secondary">Head Office · mengikuti titik dan radius dari Pengaturan</p>
         </div>
-
         <div>
           <label for="position" class="block text-xs font-semibold uppercase tracking-wider text-text-primary">
-            Jabatan / Posisi
+            Jabatan
           </label>
           <input
             id="position"
             name="position"
             type="text"
-            placeholder="Contoh: Staff Operasional"
+            list="position-suggestions"
+            placeholder="Contoh: Staf Operasional"
             class="mt-1.5 w-full rounded-xl border border-rule bg-paper/50 px-4 py-3 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10"
           />
-        </div>
-      </div>
-
-      <!-- Lokasi Kerja Khusus (Opsional) -->
-      <div class="rounded-2xl border border-rule/80 bg-paper/50 p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h4 class="text-xs font-bold text-text-primary flex items-center gap-1.5">
-              <MapPin class="h-4 w-4 text-emerald-600" />
-              <span>Lokasi Penempatan Kerja Khusus (Opsional)</span>
-            </h4>
-            <p class="text-[11px] text-text-secondary">
-              Kosongkan jika karyawan mengikuti lokasi dan radius kantor pusat default.
-            </p>
-          </div>
-        </div>
-
-        <!-- Input Cepat Link Google Maps -->
-        <div class="rounded-xl border border-emerald-200/70 bg-emerald-50/40 p-3 space-y-2">
-          <label for="maps_link" class="block text-[11px] font-semibold text-emerald-950 flex items-center gap-1">
-            <Link2 class="h-3.5 w-3.5 text-emerald-700" />
-            <span>Tempel Link Google Maps (maps.app.goo.gl / google.com/maps)</span>
-          </label>
-          <div class="flex gap-2">
-            <input
-              id="maps_link"
-              type="text"
-              bind:value={mapsUrlInput}
-              placeholder="Contoh: https://maps.app.goo.gl/3YJ3u9xY9ofUjGKU6"
-              class="flex-1 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none"
-            />
-            <button
-              type="button"
-              onclick={resolveMapsLink}
-              disabled={resolvingMaps || !mapsUrlInput.trim()}
-              class="rounded-xl bg-brand px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-40 whitespace-nowrap transition"
-            >
-              {resolvingMaps ? 'Mengambil...' : 'Ambil Koordinat'}
-            </button>
-          </div>
-          {#if mapsResolveMsg}
-            <p class="text-[11px] font-medium {mapsResolveSuccess ? 'text-emerald-700' : 'text-red-600'}">
-              {mapsResolveMsg}
-            </p>
-          {/if}
-        </div>
-
-        <div>
-          <label for="work_location_name" class="block text-[11px] font-semibold uppercase tracking-wider text-text-primary">
-            Nama Lokasi / Cabang
-          </label>
-          <input
-            id="work_location_name"
-            name="work_location_name"
-            type="text"
-            placeholder="Contoh: Kantor Cabang Surabaya / Proyek A / WFH"
-            class="mt-1 w-full rounded-xl border border-rule bg-white px-3 py-2.5 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:outline-none"
-          />
-        </div>
-
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div>
-            <label for="work_lat" class="block text-[11px] font-semibold uppercase tracking-wider text-text-primary">
-              Latitude
-            </label>
-            <input
-              id="work_lat"
-              name="work_lat"
-              type="number"
-              step="any"
-              bind:value={workLatInput}
-              placeholder="-7.257472"
-              class="mt-1 w-full rounded-xl border border-rule bg-white px-3 py-2.5 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label for="work_lng" class="block text-[11px] font-semibold uppercase tracking-wider text-text-primary">
-              Longitude
-            </label>
-            <input
-              id="work_lng"
-              name="work_lng"
-              type="number"
-              step="any"
-              bind:value={workLngInput}
-              placeholder="112.752090"
-              class="mt-1 w-full rounded-xl border border-rule bg-white px-3 py-2.5 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label for="work_radius_m" class="block text-[11px] font-semibold uppercase tracking-wider text-text-primary">
-              Radius (Meter)
-            </label>
-            <input
-              id="work_radius_m"
-              name="work_radius_m"
-              type="number"
-              min="10"
-              max="50000"
-              placeholder="Contoh: 100"
-              class="mt-1 w-full rounded-xl border border-rule bg-white px-3 py-2.5 text-xs text-text-primary hover:border-border-strong focus:border-brand focus:outline-none"
-            />
-          </div>
+          <datalist id="position-suggestions">
+            <option value="Staf Operasional"></option>
+            <option value="Staf Administrasi"></option>
+            <option value="Supervisor"></option>
+            <option value="Manajer"></option>
+            <option value="Admin HR"></option>
+          </datalist>
         </div>
       </div>
 

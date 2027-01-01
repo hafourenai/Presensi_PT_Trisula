@@ -26,10 +26,9 @@ export const load = async ({ locals }) => {
   const attendance = attendanceResult.data;
   const settings = settingsResult.data;
 
-  // Tentukan lokasi target (prioritas profil khusus, fallback settings kantor)
-  const office_lat = profile?.work_lat ?? settings.office_lat;
-  const office_lng = profile?.work_lng ?? settings.office_lng;
-  const office_radius_m = profile?.work_radius_m ?? (settings.office_radius_m ?? 100);
+  const office_lat = settings.office_lat;
+  const office_lng = settings.office_lng;
+  const office_radius_m = settings.office_radius_m ?? 100;
   if (
     !profile ||
     !Number.isFinite(office_lat) || office_lat < -90 || office_lat > 90 ||
@@ -38,7 +37,7 @@ export const load = async ({ locals }) => {
   ) {
     throw new Error('Lokasi presensi tidak dapat diverifikasi. Hubungi administrator.');
   }
-  const location_name = profile?.work_location_name || 'Kantor Pusat';
+  const location_name = 'Head Office';
 
   return {
     today,
@@ -52,7 +51,7 @@ export const load = async ({ locals }) => {
       office_radius_m,
       late_tolerance_min: settings?.late_tolerance_min || 0,
       location_name,
-      is_custom_location: !!(profile?.work_lat && profile?.work_lng)
+      is_custom_location: false
     }
   };
 };

@@ -28,7 +28,7 @@ test('mobile and desktop use the same strict label and tolerance defaults', asyn
     const mobile = await runLoader('presensi/mobile', options);
     const desktop = await runLoader('presensi', options);
     assert.deepEqual(mobile.settings, desktop.settings);
-    assert.equal(mobile.settings.location_name, 'Kantor Pusat');
+    assert.equal(mobile.settings.location_name, 'Head Office');
     assert.equal(mobile.settings.late_tolerance_min, late_tolerance_min ?? 0);
     if (late_tolerance_min == null || late_tolerance_min === 0) {
       assert.equal(attendanceTime.getAttendanceWindow({
@@ -47,7 +47,7 @@ test('both loaders reject failed settings lookups instead of returning fallback 
   }
 });
 
-test('both loaders reject missing settings, profile and unverifiable work locations', async (t) => {
+test('both loaders reject missing settings, profile and unverifiable Head Office coordinates', async (t) => {
   t.mock.method(console, 'error', () => {});
   for (const route of ['presensi', 'presensi/mobile']) {
     await assert.rejects(runLoader(route, { settings: null }), /tidak dapat dimuat/);
@@ -59,11 +59,12 @@ test('both loaders reject missing settings, profile and unverifiable work locati
     ]) {
       await assert.rejects(runLoader(route, { settings }), /Lokasi presensi tidak dapat diverifikasi/);
     }
-    await assert.rejects(runLoader(route, { profile: { work_lat: -91, work_lng: 106 } }), /Lokasi presensi tidak dapat diverifikasi/);
+    const legacyOverride = await runLoader(route, { profile: { work_lat: -91, work_lng: 106 } });
+    assert.equal(legacyOverride.settings.office_lat, office.office_lat);
   }
 });
 
-test('missing employee overrides use the configured office; explicit overrides remain intact', async () => {
+test('all employees use the configured Head Office even with legacy location overrides', async () => {
   for (const profile of [
     { work_lat: null, work_lng: null, work_radius_m: null },
     { work_lat: -7, work_lng: 110, work_radius_m: 25, work_location_name: 'Cabang' }
@@ -71,6 +72,9 @@ test('missing employee overrides use the configured office; explicit overrides r
     const mobile = await runLoader('presensi/mobile', { profile });
     const desktop = await runLoader('presensi', { profile });
     assert.deepEqual(mobile.settings, desktop.settings);
+    assert.equal(mobile.settings.office_lat, office.office_lat);
+    assert.equal(mobile.settings.office_radius_m, office.office_radius_m);
+    assert.equal(mobile.settings.is_custom_location, false);
   }
   for (const route of ['presensi', 'presensi/mobile']) {
     const zero = await runLoader(route, { settings: { ...office, office_lat: 0, office_lng: 0 } });
@@ -193,11 +197,11 @@ test('API enforces office radius for check-in and checkout, including its bounda
   }
 });
 
-test('API honors employee target and radius overrides without a WFH label exemption', async () => {
-  const profile = { work_lat: 0, work_lng: 0, work_radius_m: 25, work_location_name: 'WFH' };
+test('API ignores legacy location overrides and enforces the Head Office radius', async () => {
+  const profile = { work_lat: -6.2, work_lng: 106.8, work_radius_m: 25, work_location_name: 'WFH' };
   for (const type of ['in', 'out']) {
-    for (const [lat, allowed] of [['0.0001', true], ['0.00045', false]]) {
-      const result = await runAttendance({ data: { ...office, work_end: '16:00' } }, profile, { type, fields: { lat, lng: '0' } });
+    for (const [lat, allowed] of [['0.0001', true], ['0.001', false]]) {
+      const result = await runAttendance({ data: zeroOffice }, profile, { type, fields: { lat, lng: '0' } });
       assert.equal(result.response.status, allowed ? 200 : 400);
       assert.equal(result.uploads, allowed ? 1 : 0);
       assert.equal(result.attendanceWrites, allowed ? 1 : 0);

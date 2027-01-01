@@ -101,13 +101,10 @@
     // Subtitle / Info Filter
     sheetDetail.mergeCells('A2:K2');
     const infoCell = sheetDetail.getCell('A2');
-    const deptLabel = data.filters.deptId
-      ? data.departments.find((d) => d.id === data.filters.deptId)?.name || 'Departemen Terpilih'
-      : 'Semua Departemen';
     const empLabel = data.filters.employeeId
       ? data.employees.find((e) => e.id === data.filters.employeeId)?.full_name || 'Karyawan Terpilih'
       : 'Semua Karyawan';
-    infoCell.value = `Periode: ${data.filters.startDate} s/d ${data.filters.endDate}   |   Departemen: ${deptLabel}   |   Karyawan: ${empLabel}   |   Total: ${data.attendances.length} Baris`;
+    infoCell.value = `Periode: ${data.filters.startDate} s/d ${data.filters.endDate}   |   Kantor: Head Office   |   Karyawan: ${empLabel}   |   Total: ${data.attendances.length} Baris`;
     infoCell.font = { name: 'Calibri', size: 9, italic: true, color: { argb: 'FF64748B' } };
     infoCell.alignment = { vertical: 'middle', horizontal: 'center' };
     sheetDetail.getRow(2).height = 18;
@@ -120,7 +117,7 @@
       'Tanggal',
       'NIP',
       'Nama Karyawan',
-      'Departemen',
+      'Jabatan',
       'Jam Masuk (WIB)',
       'Jam Pulang (WIB)',
       'Status',
@@ -157,7 +154,7 @@
         r.work_date,
         r.profile?.nip || '-',
         r.profile?.full_name || '-',
-        r.profile?.department?.name || '-',
+        r.profile?.position || '-',
         formatTime(r.check_in_at),
         formatTime(r.check_out_at),
         statusText,
@@ -245,7 +242,7 @@
       'No',
       'NIP',
       'Nama Karyawan',
-      'Departemen',
+      'Jabatan',
       'Total Hari',
       'Hadir',
       'Tepat Waktu',
@@ -276,7 +273,7 @@
         idx + 1,
         k.nip,
         k.fullName,
-        k.departmentName,
+        k.position,
         k.totalDays,
         k.presentCount,
         k.onTimeCount,
@@ -370,7 +367,7 @@
     const rekapRows = data.recap.map((k) => [
       k.nip,
       k.fullName,
-      k.departmentName,
+      k.position,
       String(k.totalDays),
       String(k.presentCount),
       String(k.onTimeCount),
@@ -386,7 +383,7 @@
         [
           'NIP',
           'Nama',
-          'Departemen',
+          'Jabatan',
           'Total',
           'Hadir',
           'Tepat',
@@ -413,7 +410,7 @@
       r.work_date,
       r.profile?.nip || '-',
       r.profile?.full_name || '-',
-      r.profile?.department?.name || '-',
+      r.profile?.position || '-',
       formatTime(r.check_in_at),
       formatTime(r.check_out_at),
       r.status === 'tepat_waktu' ? 'Tepat' : r.status === 'terlambat' ? 'Telat' : 'Absen',
@@ -423,7 +420,7 @@
 
     autoTable(doc, {
       head: [
-        ['Tanggal', 'NIP', 'Nama', 'Departemen', 'Masuk', 'Pulang', 'Status', 'Telat', 'Jarak']
+        ['Tanggal', 'NIP', 'Nama', 'Jabatan', 'Masuk', 'Pulang', 'Status', 'Telat', 'Jarak']
       ],
       body: detailRows,
       startY: 18,
@@ -497,17 +494,8 @@
         </div>
 
         <div>
-          <label for="dept" class="block font-semibold uppercase tracking-wider text-text-secondary mb-1">Departemen</label>
-          <select
-            id="dept"
-            name="dept"
-            class="w-full rounded-xl border border-rule bg-paper/50 p-2.5 text-xs text-text-primary focus:outline-none"
-          >
-            <option value="">Semua Departemen</option>
-            {#each data.departments as d}
-              <option value={d.id} selected={data.filters.deptId === d.id}>{d.name}</option>
-            {/each}
-          </select>
+          <span class="block font-semibold uppercase tracking-wider text-text-secondary mb-1">Kantor</span>
+          <p class="rounded-xl border border-rule bg-paper/50 p-2.5 text-xs text-text-primary">Head Office</p>
         </div>
 
         <div>
@@ -556,7 +544,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          {#if data.filters.deptId || data.filters.employeeId || data.filters.status || data.filters.outsideOnly}
+          {#if data.filters.employeeId || data.filters.status || data.filters.outsideOnly}
             <a
               href="/admin/laporan"
               class="inline-flex items-center gap-1 rounded-xl border border-rule bg-white px-3 py-2.5 text-xs font-semibold text-text-secondary hover:bg-paper"
@@ -622,7 +610,7 @@
             <thead class="border-b border-surface-muted text-text-muted">
               <tr>
                 <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Karyawan</th>
-                <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Departemen</th>
+                <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Jabatan</th>
                 <th class="whitespace-nowrap px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider">Total Hari</th>
                 <th class="whitespace-nowrap px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider">Tepat Waktu</th>
                 <th class="whitespace-nowrap px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider">Terlambat</th>
@@ -639,7 +627,7 @@
                     <p class="font-semibold text-text-primary truncate">{k.fullName}</p>
                     <p class="text-[11px] text-text-muted truncate">{k.nip}</p>
                   </td>
-                  <td class="align-middle px-4 py-3 max-w-[120px] sm:max-w-[180px] truncate">{k.departmentName}</td>
+                  <td class="align-middle px-4 py-3 max-w-[120px] sm:max-w-[180px] truncate">{k.position}</td>
                   <td class="align-middle px-4 py-3 text-center font-medium">{k.totalDays}</td>
                   <td class="align-middle px-4 py-3 text-center">
                     <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
@@ -708,7 +696,7 @@
               <tr>
                 <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Tanggal</th>
                 <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Karyawan</th>
-                <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Departemen</th>
+                <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Jabatan</th>
                 <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Jam Masuk</th>
                 <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Jam Pulang</th>
                 <th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Status</th>
@@ -725,7 +713,7 @@
                     <p class="font-semibold text-text-primary truncate">{r.profile?.full_name || '-'}</p>
                     <p class="text-[11px] text-text-muted truncate">{r.profile?.nip || '-'}</p>
                   </td>
-                  <td class="align-middle px-4 py-3 max-w-[120px] sm:max-w-[180px] truncate">{r.profile?.department?.name || '-'}</td>
+                  <td class="align-middle px-4 py-3 max-w-[120px] sm:max-w-[180px] truncate">{r.profile?.position || '-'}</td>
                   <td class="align-middle px-4 py-3 font-mono font-medium whitespace-nowrap">{formatTime(r.check_in_at)}</td>
                   <td class="align-middle px-4 py-3 font-mono font-medium whitespace-nowrap">{formatTime(r.check_out_at)}</td>
                   <td class="align-middle px-4 py-3 whitespace-nowrap">

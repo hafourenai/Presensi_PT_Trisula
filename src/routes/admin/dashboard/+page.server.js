@@ -12,12 +12,12 @@ export const load = async () => {
       .eq('is_active', true),
     supabaseAdmin
       .from('attendances')
-      .select('*, profile:profiles(nip, full_name, role, department:departments(name))')
+      .select('*, profile:profiles(nip, full_name, role, position, photo_path, updated_at)')
       .eq('work_date', today),
     supabaseAdmin.from('settings').select('office_radius_m').eq('id', 1).single(),
     supabaseAdmin
       .from('attendances')
-      .select('user_id, late_minutes, profile:profiles(nip, full_name, department:departments(name))')
+      .select('user_id, late_minutes, profile:profiles(nip, full_name, position)')
       .gte('work_date', monthStart)
       .lte('work_date', today)
       .eq('status', 'terlambat')
@@ -63,7 +63,7 @@ export const load = async () => {
       lateCounts[item.user_id] = {
         name: item.profile.full_name,
         nip: item.profile.nip,
-        dept: item.profile.department?.name || '-',
+        position: item.profile.position || 'Karyawan',
         count: 0,
         totalMinutes: 0
       };

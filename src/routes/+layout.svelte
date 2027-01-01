@@ -5,6 +5,7 @@
   import { goto } from '$app/navigation';
   import { navNotchDrag } from '$lib/nav-notch-drag.js';
   import PageSkeleton from '$lib/components/PageSkeleton.svelte';
+  import ProfileAvatar from '$lib/components/ProfileAvatar.svelte';
   import { triggerAttendanceAction } from '$lib/attendance-action.js';
   import {
     LayoutDashboard,
@@ -411,7 +412,11 @@
             class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand hover:bg-paper border border-rule font-bold text-xs transition"
             title="Profil Saya"
           >
-            <UserCircle class="h-5 w-5" />
+            {#if isKaryawan}
+              <ProfileAvatar id={data.profile?.id} name={data.profile?.full_name} photoPath={data.profile?.photo_path} updatedAt={data.profile?.updated_at} className="h-full w-full rounded-full text-xs" />
+            {:else}
+              <UserCircle class="h-5 w-5" />
+            {/if}
           </a>
           {#if isKaryawan}
             <form method="POST" action="/auth/logout" class="shrink-0">

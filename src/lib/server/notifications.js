@@ -48,7 +48,7 @@ export async function alertUnrecognizedDevice({
     : '[Peringatan] Presensi dari Perangkat Tidak Dikenal';
   const employeeName = profile?.full_name || 'Karyawan';
   const nip = profile?.nip || '-';
-  const dept = profile?.department?.name || profile?.department_name || '-';
+  const position = profile?.position || '-';
 
   const userMsg = isLoginContext
     ? `Akun Anda login pada ${dateStr} pukul ${timeStr} WIB menggunakan perangkat berbeda / belum terdaftar (${deviceName || browser || 'Perangkat Baru'}). Jika bukan Anda, segera hubungi HR/Administrator.`
@@ -83,7 +83,7 @@ export async function alertUnrecognizedDevice({
 ━━━━━━━━━━━━━━━━━━
 Karyawan: <b>${escapeHtml(employeeName)}</b>
 NIP: <b>${escapeHtml(nip)}</b>
-Departemen: <b>${escapeHtml(dept)}</b>
+Jabatan: <b>${escapeHtml(position)}</b>
 Waktu: <b>${dateStr} ${timeStr} WIB</b>
 Perangkat: <b>${escapeHtml(deviceName || 'Tidak Dikenal')}</b>
 Browser/OS: <b>${escapeHtml(browser || '-')} / ${escapeHtml(os || '-')}</b>

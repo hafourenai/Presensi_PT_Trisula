@@ -2,11 +2,6 @@ import { fail, redirect } from '@sveltejs/kit';
 import { supabaseAdmin } from '$lib/server/admin.js';
 import { createAuditLog } from '$lib/server/audit.js';
 
-export const load = async () => {
-  const { data: departments } = await supabaseAdmin.from('departments').select('*').order('name');
-  return { departments: departments || [] };
-};
-
 export const actions = {
   default: async ({ request, locals }) => {
     const { user, profile: actor } = await locals.safeGetSession();
@@ -26,7 +21,7 @@ export const actions = {
       return fail(400, { error: 'Format CSV harus berisi baris header dan minimal 1 baris data.' });
     }
 
-    // Header expected: NIP,Nama,Email,Password,Departemen,Jabatan
+    // Format baru memakai Jabatan; format lama dengan kolom Departemen tetap diterima.
     const rows = lines.slice(1);
     const results = {
       success: 0,
@@ -34,17 +29,11 @@ export const actions = {
       errors: []
     };
 
-    // Ambil mapping departemen
-    const { data: depts } = await supabaseAdmin.from('departments').select('id, name');
-    const deptMap = {};
-    (depts || []).forEach((d) => {
-      deptMap[d.name.toLowerCase()] = d.id;
-    });
-
     for (let i = 0; i < rows.length; i++) {
       const line = rows[i];
       const parts = line.split(',').map((p) => p.trim());
-      const [nip, full_name, email, password, deptName, position] = parts;
+      const [nip, full_name, email, password] = parts;
+      const position = parts.length >= 6 ? parts[5] : parts[4];
 
       if (!nip || !full_name || !email || !password) {
         results.failed++;
@@ -65,15 +54,13 @@ export const actions = {
           continue;
         }
 
-        const deptId = deptName ? deptMap[deptName.toLowerCase()] || null : null;
-
         const { error: profErr } = await supabaseAdmin.from('profiles').insert({
           id: authUser.user.id,
           nip,
           full_name,
           email: email.toLowerCase(),
           role: 'karyawan',
-          department_id: deptId,
+          department_id: null,
           position: position || null,
           must_change_password: true,
           is_active: true

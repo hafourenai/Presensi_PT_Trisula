@@ -1,5 +1,6 @@
 <script>
   import CountUp from '$lib/components/CountUp.svelte';
+  import ProfileAvatar from '$lib/components/ProfileAvatar.svelte';
   import { ArrowUpRight, Search, Users, Clock, UserCheck, Calendar, MapPin, ShieldAlert, ChevronLeft, ChevronRight } from '@lucide/svelte';
 
   let { data } = $props();
@@ -26,7 +27,7 @@
   const rows = $derived.by(() => {
     const term = query.trim().toLocaleLowerCase('id-ID');
     return data.recentAttendances.filter((item) => {
-      const text = `${item.profile?.full_name || ''} ${item.profile?.nip || ''} ${item.profile?.department?.name || ''}`.toLocaleLowerCase('id-ID');
+      const text = `${item.profile?.full_name || ''} ${item.profile?.nip || ''} ${item.profile?.position || ''}`.toLocaleLowerCase('id-ID');
       return (!term || text.includes(term)) && (status === 'all' || item.status === status);
     }).toSorted((a, b) => sort === 'name'
       ? (a.profile?.full_name || '').localeCompare(b.profile?.full_name || '', 'id-ID')
@@ -36,7 +37,6 @@
   const currentPage = $derived(Math.min(page, pages - 1));
   const visible = $derived(rows.slice(currentPage * pageSize, (currentPage + 1) * pageSize));
   function resetPage() { page = 0; }
-  function initials(name = '') { return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase() || 'KY'; }
 </script>
 
 <svelte:head><title>Dashboard Kehadiran — Presensi Karyawan</title></svelte:head>
@@ -68,7 +68,7 @@
         <a class="text-link" href="/admin/laporan">Lihat semua <ArrowUpRight size={14} /></a>
       </div>
       <div class="table-toolbar">
-        <label class="search"><Search size={16} /><span class="sr-only">Cari nama, NIP, atau departemen</span><input type="search" bind:value={query} oninput={resetPage} placeholder="Cari nama, NIP, departemen…" /></label>
+        <label class="search"><Search size={16} /><span class="sr-only">Cari nama, NIP, atau jabatan</span><input type="search" bind:value={query} oninput={resetPage} placeholder="Cari nama, NIP, jabatan…" /></label>
         <div class="filters">
           <label><span class="sr-only">Filter status</span><select bind:value={status} onchange={resetPage}><option value="all">Semua status</option><option value="tepat_waktu">Tepat waktu</option><option value="terlambat">Terlambat</option></select></label>
           <label><span class="sr-only">Urutan presensi</span><select bind:value={sort} onchange={resetPage}><option value="latest">Terbaru</option><option value="name">Nama A–Z</option></select></label>
@@ -77,12 +77,12 @@
       <div class="table-scroll">
         <table>
           <caption class="sr-only">Sepuluh check-in terbaru, dengan filter lokal dan lima baris per halaman</caption>
-          <thead><tr><th scope="col">Karyawan</th><th scope="col">Departemen</th><th scope="col">Status</th><th scope="col" aria-sort={sort === 'latest' ? 'descending' : 'none'}>Masuk (WIB)</th><th scope="col">Catatan</th></tr></thead>
+          <thead><tr><th scope="col">Karyawan</th><th scope="col">Jabatan</th><th scope="col">Status</th><th scope="col" aria-sort={sort === 'latest' ? 'descending' : 'none'}>Masuk (WIB)</th><th scope="col">Catatan</th></tr></thead>
           <tbody>
             {#each visible as item (item.id)}
               <tr>
-                <td><div class="employee"><span class="avatar">{initials(item.profile?.full_name)}</span><div class="person"><strong>{item.profile?.full_name || 'Tanpa nama'}</strong><span>{item.profile?.nip || '—'}</span></div></div></td>
-                <td>{item.profile?.department?.name || '—'}</td>
+                <td><div class="employee"><span class="avatar"><ProfileAvatar id={item.user_id} name={item.profile?.full_name} photoPath={item.profile?.photo_path} updatedAt={item.profile?.updated_at} className="h-full w-full rounded-[11px]" /></span><div class="person"><strong>{item.profile?.full_name || 'Tanpa nama'}</strong><span>{item.profile?.nip || '—'}</span></div></div></td>
+                <td>{item.profile?.position || '—'}</td>
                 <td><span class:late={item.status === 'terlambat'} class="status">{#if item.status === 'terlambat'}Terlambat <CountUp value={item.late_minutes || 0} />m{:else}{item.status === 'tepat_waktu' ? 'Tepat waktu' : 'Tidak hadir'}{/if}</span></td>
                 <td class="numeric">{item.check_in_at ? time.format(new Date(item.check_in_at)) : '—'}</td>
                 <td><div class="flags">{#if item.is_unrecognized_device}<span>Perangkat asing</span>{/if}{#if item.is_suspicious_location}<span>Lokasi mencurigakan</span>{/if}{#if !item.is_unrecognized_device && !item.is_suspicious_location}<span class="muted">—</span>{/if}</div></td>
@@ -121,7 +121,7 @@
         {#if data.topLateList.length}
           <ol class="ranking-list">
             {#each data.topLateList as item, index}
-              <li><span class="rank">{index + 1}</span><div class="person"><strong>{item.name}</strong><span>{item.dept}</span></div><div class="late-count"><strong><CountUp value={item.count} /> kali</strong><span><CountUp value={item.totalMinutes} /> menit</span></div></li>
+              <li><span class="rank">{index + 1}</span><div class="person"><strong>{item.name}</strong><span>{item.position}</span></div><div class="late-count"><strong><CountUp value={item.count} /> kali</strong><span><CountUp value={item.totalMinutes} /> menit</span></div></li>
             {/each}
           </ol>
         {:else}

@@ -2,14 +2,14 @@
   import { enhance } from '$app/forms';
   import { ArrowLeft, Upload, Download, CheckCircle2, AlertCircle, FileSpreadsheet } from '@lucide/svelte';
 
-  let { data, form } = $props();
+  let { form } = $props();
   let loading = $state(false);
-  let csvText = $state(`NIP,Nama,Email,Password,Departemen,Jabatan
-KRY002,Budi Santoso,budi@perusahaan.com,Password123,Teknologi Informasi,Software Engineer
-KRY003,Siti Rahma,siti@perusahaan.com,Password123,Keuangan,Staff Akuntansi`);
+  let csvText = $state(`NIP,Nama,Email,Password,Jabatan
+KRY002,Budi Santoso,budi@perusahaan.com,Password123,Staf Operasional
+KRY003,Siti Rahma,siti@perusahaan.com,Password123,Staf Administrasi`);
 
   function downloadTemplate() {
-    const template = `NIP,Nama,Email,Password,Departemen,Jabatan\nKRY002,Budi Santoso,budi@perusahaan.com,Password123,Teknologi Informasi,Software Engineer\nKRY003,Siti Rahma,siti@perusahaan.com,Password123,Keuangan,Staff Akuntansi`;
+    const template = `NIP,Nama,Email,Password,Jabatan\nKRY002,Budi Santoso,budi@perusahaan.com,Password123,Staf Operasional\nKRY003,Siti Rahma,siti@perusahaan.com,Password123,Staf Administrasi`;
     const blob = new Blob([template], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -74,7 +74,7 @@ KRY003,Siti Rahma,siti@perusahaan.com,Password123,Keuangan,Staff Akuntansi`);
   <div class="rounded-3xl border border-rule/80 bg-white p-4 shadow-xs sm:p-8">
     <h3 class="text-sm font-bold text-text-primary">Format dan Teks CSV</h3>
     <p class="mt-1 text-xs text-text-secondary">
-      Pastikan baris pertama adalah nama kolom: <code class="break-all font-mono">NIP,Nama,Email,Password,Departemen,Jabatan</code>
+      Semua akun yang diimpor ditempatkan di Head Office. Baris pertama: <code class="break-all font-mono">NIP,Nama,Email,Password,Jabatan</code>
     </p>
 
     <form

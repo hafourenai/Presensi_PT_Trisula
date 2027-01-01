@@ -1,18 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { supabaseAdmin } from '$lib/server/admin.js';
 import { createAuditLog } from '$lib/server/audit.js';
-import { employeeLocation } from '$lib/server/employee-location.js';
-
-export const load = async () => {
-  const { data: departments } = await supabaseAdmin
-    .from('departments')
-    .select('*')
-    .order('name', { ascending: true });
-
-  return {
-    departments: departments || []
-  };
-};
 
 export const actions = {
   default: async ({ request, locals }) => {
@@ -26,9 +14,7 @@ export const actions = {
     const full_name = String(formData.get('full_name') || '').trim();
     const email = String(formData.get('email') || '').trim().toLowerCase();
     const role = String(formData.get('role') || 'karyawan');
-    const department_id = String(formData.get('department_id') || '') || null;
     const position = String(formData.get('position') || '').trim() || null;
-    const work_location_name = String(formData.get('work_location_name') || '').trim() || null;
     const initialPassword = String(formData.get('password') || '').trim();
 
     if (!nip || !full_name || !email || !initialPassword) {
@@ -37,13 +23,6 @@ export const actions = {
 
     if (!['admin_hr', 'karyawan'].includes(role)) {
       return fail(400, { error: 'Role akun tidak valid. Administrator hanya dapat ditetapkan melalui rotasi CLI.' });
-    }
-
-    let location;
-    try {
-      location = employeeLocation(formData);
-    } catch (error) {
-      return fail(400, { error: error.message });
     }
 
     // Buat akun di Supabase Auth
@@ -66,10 +45,12 @@ export const actions = {
       full_name,
       email,
       role,
-      department_id,
+      department_id: null,
       position,
-      work_location_name,
-      ...location,
+      work_location_name: null,
+      work_lat: null,
+      work_lng: null,
+      work_radius_m: null,
       must_change_password: true,
       is_active: true
     });

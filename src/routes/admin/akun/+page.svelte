@@ -1,6 +1,6 @@
 <script>
   import { enhance } from '$app/forms';
-  import { ShieldCheck, UserCheck, UserX, Shield, CheckCircle2, AlertCircle, Trash2, MapPin, Smartphone, ShieldAlert } from '@lucide/svelte';
+  import { ShieldCheck, UserCheck, UserX, Shield, CheckCircle2, AlertCircle, Trash2, Smartphone, ShieldAlert } from '@lucide/svelte';
 
   let { data, form } = $props();
 
@@ -154,14 +154,7 @@
                 <p class="text-[11px] text-text-muted truncate">{acc.nip} · {acc.email}</p>
               </td>
               <td class="align-middle px-4 py-3.5 max-w-[140px] truncate">
-                {#if acc.work_lat && acc.work_lng}
-                  <span class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-                    <MapPin class="h-3 w-3" />
-                    <span>{acc.work_location_name || 'Khusus'}</span>
-                  </span>
-                {:else}
-                  <span class="text-text-muted text-[11px]">Kantor Pusat</span>
-                {/if}
+                <span class="text-text-muted text-[11px]">Head Office</span>
               </td>
               <td class="align-middle px-4 py-3.5 whitespace-nowrap">
                 {#if userDevs.length === 0}

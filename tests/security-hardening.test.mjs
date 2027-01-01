@@ -144,13 +144,13 @@ test('HR employee actions cannot mutate administrator, missing or unverifiable t
     locals: { safeGetSession: async () => ({ user: { id: employeeId }, profile: { role: 'admin_hr' } }) } };
   for (const result of [{ data: { role: 'administrator' } }, { data: null }, { error: { code: 'offline' } }]) {
     db.from = dbResult({ profiles: result }, writes).from;
-    for (const name of ['updateStatus', 'updateLocation', 'setPrimaryDevice', 'deleteDevice', 'resetAllDevices']) {
+    for (const name of ['updatePosition', 'updateStatus', 'setPrimaryDevice', 'deleteDevice', 'resetAllDevices']) {
       assert.equal((await actions[name](event)).status, 403, name);
     }
   }
   assert.equal(writes.length, 0);
   db.from = dbResult({ profiles: { data: { role: 'karyawan' } } }, writes).from;
-  for (const name of ['updateStatus', 'updateLocation', 'setPrimaryDevice', 'deleteDevice', 'resetAllDevices']) {
+  for (const name of ['updatePosition', 'updateStatus', 'setPrimaryDevice', 'deleteDevice', 'resetAllDevices']) {
     assert.notEqual((await actions[name](event)).status, 403, name);
   }
   assert.ok(writes.length > 0);
@@ -248,7 +248,7 @@ test('Telegram device alerts escape user-controlled HTML while retaining the mes
   const alert = new Function('supabaseAdmin', 'sendTelegramAlert', strip(await read('lib/server/notifications.js')) + '\nreturn alertUnrecognizedDevice;')(
     dbResult({ notifications: { data: { id: 'notice' } } }), async (value) => { message = value; }
   );
-  await alert({ user: { id: employeeId }, profile: { full_name: '<a href="evil">Fake HR</a>', nip: '<b>1</b>', department_name: 'A&B' },
+  await alert({ user: { id: employeeId }, profile: { full_name: '<a href="evil">Fake HR</a>', nip: '<b>1</b>', position: 'A&B' },
     deviceName: '<a href="evil">click</a>', browser: '<b>fake</b>', os: '<i>os</i>', dateStr: '2026-12-29', timeStr: '08:00' });
   assert.doesNotMatch(message, /<a href/);
   assert.match(message, /&lt;a href=/);

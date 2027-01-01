@@ -29,7 +29,7 @@ export const load = async ({ locals }) => {
   const [{ data: accounts }, { data: devices }] = await Promise.all([
     supabaseAdmin
       .from('profiles')
-      .select('*, department:departments(name)')
+      .select('*')
       .order('created_at', { ascending: false }),
     supabaseAdmin
       .from('user_devices')
